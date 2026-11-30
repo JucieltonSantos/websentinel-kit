@@ -23,6 +23,12 @@ pnpm run demo
 
 O último comando pressupõe script de demonstração a ser criado; o caminho de saída da extensão e o endereço local da demo devem ser registrados na documentação real. Carregar o diretório resultante como extensão não empacotada em `chrome://extensions` em modo de desenvolvedor. O comando da demo ainda não está disponível; o resultado dos cenários futuros não foi demonstrado pela validação da Foundation.
 
+A decisão B permite planejar validação parcial por fonte em um mesmo contexto confirmado. Se headers
+não puderem ser associados, registrar cobertura insuficiente e validar outras fontes apenas quando suas
+identidades forem comprovadas; perda da identidade essencial interrompe a análise. Isso não substitui
+os cenários integrais abaixo: RF-002a e o cenário de reload da US1 permanecem não demonstrados, e regras
+permanentemente `NOT_EVALUATED` não representam capacidades entregues.
+
 ## Cenários de ponta a ponta
 
 1. Abrir a demo local, acionar a extensão e iniciar análise. Se a resposta não tiver sido observada, confirmar instrução para recarregar manualmente; verificar que não ocorre reload nem requisição de teste automática.

@@ -2,7 +2,7 @@
 
 **Branch de referência do Spec Kit**: `001-web-security-poc` | **Data**: 2026-11-26 | **Especificação**: [spec.md](spec.md)
 
-**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004–005, componentes futuros, checkpoint técnico e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
+**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004 teve encerramento experimental parcial aprovado, sem aprovação integral de capacidades; SPIKE-005, componentes futuros, checkpoint técnico e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
 
 ## Resumo
 
@@ -30,13 +30,31 @@ Extensão Chrome MV3 local-first com Side Panel em React e análise passiva volu
 | IX independência de IA | Núcleo e fallback funcionam offline; IA nunca modifica findings. | Condicional: provar modelo local, consentimento, fontes e conformidade MV3/CWS antes de ativar IA. |
 | XI testes; XII código aberto | Testes positivos, negativos, borda, builds e documentação. | Planejados; nenhuma execução ou reprodutibilidade foi demonstrada. |
 
-**Resultado da revisão de design original**: nenhuma violação deliberada identificada. Desde então, o SPIKE-001 validou a stack para desenvolvimento nos limites do checkpoint da Foundation; os SPIKE-002 e SPIKE-003 foram aprovados apenas nos limites de seus relatórios; SPIKE-004 e SPIKE-005 ainda não foram comprovados. Validações condicionais são bloqueios para afirmar conformidade e disponibilizar as partes afetadas, não autorização para ampliar escopo. Se um bloqueio não puder ser resolvido, interromper e revisar com o responsável.
+**Resultado da revisão de design original**: nenhuma violação deliberada identificada. Desde então, o SPIKE-001 validou a stack para desenvolvimento nos limites do checkpoint da Foundation; os SPIKE-002 e SPIKE-003 foram aprovados apenas nos limites de seus relatórios; o encerramento experimental parcial do SPIKE-004 foi aprovado sem comprovar as capacidades integrais, e SPIKE-005 ainda não foi comprovado. Validações condicionais são bloqueios para afirmar conformidade e disponibilizar as partes afetadas, não autorização para ampliar escopo. Se um bloqueio não puder ser resolvido, interromper e revisar com o responsável.
 
 ### Resultado do SPIKE-003 e dependência de identidade
 
 A revisão documental da T010 aceitou como limitação experimental a ausência de demonstração de recusa nativa separada da permissão `cookies`; ausência e revogação foram testadas, sem equipará-las à recusa. O responsável aprovou explicitamente o encerramento da T010 com essas limitações em 2026-11-27. O relatório do spike preserva a ocorrência de diagnóstico CDP e os limites da revisão de privacidade; isso não modifica os requisitos constitucionais. Nenhuma permissão HTTP adicional para o produto foi aprovada.
 
-A T011 deve validar a associação entre aba, documento principal confirmado, store e chave de partição aplicáveis, ou demonstrar interrupção segura sem mistura. Não são necessárias consultas a lojas ou partições alheias ao documento. T023 depende também da aprovação de T011 e exige associação comprovada para o contexto de coleta; interrupção segura, isoladamente, não comprova capacidade de coleta. Identidade ou cobertura insuficiente impede `PASSED` e ausência conclusiva; uma ocorrência aplicável comprovada pode sustentar `FAILED` mesmo com cobertura parcial, conforme RF-004.
+A T011 investigou a associação entre aba, documento principal confirmado, store e chave de partição aplicáveis e a interrupção segura sem mistura, com os limites registrados no SPIKE-004. Não são necessárias consultas a lojas ou partições alheias ao documento. T023 depende também da aprovação técnica aplicável de T011 e exige associação comprovada para o contexto de coleta; interrupção segura, isoladamente, não comprova capacidade de coleta. Identidade ou cobertura insuficiente impede `PASSED` e ausência conclusiva; uma ocorrência aplicável comprovada pode sustentar `FAILED` mesmo com cobertura parcial, conforme RF-004.
+
+### Decisão arquitetural B — fontes independentes em um contexto
+
+O responsável aprovou análise parcial por capacidade, sem reduzir as dez regras, duas correlações ou
+RAG local. Cada fonte deve comprovar identidade, aplicabilidade e cobertura próprias dentro do mesmo
+`scanId`, aba e documento principal confirmado. Quando headers não puderem ser associados, descartar
+seus fatos e tratar a fonte como indisponível se a identidade essencial do documento permanecer
+comprovada; a perda dessa identidade interrompe a análise. Resultados observáveis de outras fontes
+continuam condicionados à comprovação própria, às permissões e a RF-004. Nunca correlacionar contextos
+distintos ou incertos, nem usar IA para inferir evidência ausente.
+
+Os SPIKEs 002 e 004 não comprovaram associação segura entre resposta e documento. Após experimentos
+independentes e revisão explícita dos critérios, o responsável aprovou o encerramento experimental de
+T011 com resultado parcial; isso não aprova integralmente identidade ou coleta, nem libera T021,
+T023, T024 ou T025. T013 permanece pendente e deve avaliar gates e bloqueios por capacidade; as
+dependências formais e aprovações técnicas aplicáveis permanecem. RF-002a e o cenário de reload da
+US1 não foram demonstrados. Incremento parcial não demonstra por si só a conclusão de US1/PoC integral,
+nem regras permanentemente `NOT_EVALUATED` contam como capacidades entregues.
 
 ## Estrutura do projeto
 
@@ -115,4 +133,4 @@ A geração é opcional para o usuário, mas sua capacidade local e a recuperaç
 
 ## Acompanhamento de complexidade e riscos
 
-Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram executados e aprovados em seus limites; SPIKE-004, SPIKE-005 e o checkpoint técnico permanecem pendentes. Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.
+Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram aprovados em seus limites; a investigação SPIKE-004 foi encerrada com resultado parcial, sem aprovação integral de capacidades. SPIKE-005 e o checkpoint técnico permanecem pendentes. Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.

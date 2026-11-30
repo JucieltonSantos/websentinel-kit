@@ -30,6 +30,22 @@
   recuperação semântica e inferência local devem ser demonstradas para concluir US3 e a PoC integral.
   O fallback determinístico não substitui o RAG, e o scanner funciona sem IA.
 
+## Decisão arquitetural — análise parcial por capacidade
+
+O responsável aprovou a alternativa B: uma análise mantém um único contexto autorizado, identificado
+por `scanId`, aba e documento principal confirmado; cada fonte tem requisitos próprios de identidade,
+aplicabilidade e cobertura. Evidência cuja associação não possa ser comprovada é descartada. Se a
+resposta principal não puder ser associada, headers são fonte indisponível enquanto a identidade
+essencial do documento continuar comprovada; se essa identidade for perdida ou comprometer o contexto
+autorizado, a análise é interrompida com segurança. Não correlacionar contextos diferentes ou incertos.
+
+A decisão preserva RF-004 e sua precedência, as dez regras, as duas correlações e o RAG local. IA não
+infere evidências indisponíveis. Um incremento parcial informa as fontes e regras não avaliadas e não
+constitui conclusão integral da PoC; regras permanentemente `NOT_EVALUATED` não são capacidades
+funcionais entregues. O vínculo resposta–documento permanece bloqueado pelo SPIKE-004: RF-002a e o
+cenário 5 de US1, inclusive a observação da resposta após reload, permanecem vigentes e não demonstrados.
+A decisão não aprova alteração de escopo, relaxamento de critérios ou implementação definitiva.
+
 ## Cenários de usuário e testes
 
 Público: desenvolvedores frontend e full stack, profissionais de Application Security e Web Security.
