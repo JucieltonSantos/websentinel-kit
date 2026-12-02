@@ -1,58 +1,23 @@
-# Modelo de dados da PoC
+# Modelo de dados — V1
 
-Os nomes de campos são contratos técnicos propostos em inglês; as explicações são em português. Schemas concretos serão definidos sem carregar dados sensíveis. Os objetos são transitórios, exceto a base de conhecimento empacotada e eventual cache do modelo, que nunca contêm evidências.
+Dados transitórios, exceto base de conhecimento empacotada. Não persistir evidência ou dados sensíveis.
 
-## ScanContext
+## ScanContext e identidade
 
-`scanId` aleatório por análise; `tabId`, `frameId` (sempre zero), `documentId` confirmado, `navigationId` interno e `origin` sanitizada quando necessária; `startedAt` e fase. Identidade de solicitação principal é correlacionada por `requestId` transitório; `documentId` pode estar ausente antes de commit. Nunca usar a identidade não confirmada para unir evidências. Identificadores não são histórico nem prova de correspondência por si só.
+`scanId`, `tabId`, `frameId` zero, `documentId` confirmado, `navigationId` interno, origem sanitizada, instante e fase. A identidade é conferida com metadados nativos e contexto confiável. Estados existentes `IDLE → WAITING_PERMISSION → WAITING_RESPONSE_OR_RELOAD → COLLECTING → EVALUATING → COMPLETED`, ou `INTERRUPTED` a partir de estado ativo. `WAITING_RESPONSE_OR_RELOAD` é identificador legado de espera por identidade, não exige resposta HTTP ou reload. Mudança de contexto, perda essencial de autorização, aba ou worker interrompe; não misturar evidências. Ausência de snapshot atômico e ABA permanecem limitações.
 
-Estados de análise: `IDLE → WAITING_PERMISSION → WAITING_RESPONSE_OR_RELOAD → COLLECTING → EVALUATING → COMPLETED`; `INTERRUPTED` a partir de qualquer estado ativo. Transições dependem de gesto, concessão, resposta/reload e identidade; alteração não esperada, perda de worker/aba/permissão ou timeout interrompe. A fase não é estado de regra. Em resposta não observada, regras dependentes recebem `NOT_EVALUATED`; outras podem ser avaliadas com evidência adequada. Resultados parciais são identificados como tal.
+## Evidence e Coverage
 
-Na fase `WAITING_RESPONSE_OR_RELOAD`, o estado transitório de associação é `AWAITING_RESPONSE`,
-`AWAITING_COMMIT` ou `IDENTITY_CONFIRMED`: `documentId` não é presumido antes do commit. Antes da
-confirmação, reter apenas IDs e fatos já sanitizados em memória; nunca armazenar evidência bruta
-sensível para associação posterior. Somente associar após comprovar correspondência; descartar
-eventos não associáveis. Redirects, reload, navegação concorrente e reinício do worker são gates do
-SPIKE-004; perda de identidade interrompe a análise ou resulta em `NOT_EVALUATED`.
+`Evidence`: IDs opacos, `scanId`, `documentId`, `kind`, `source`, `observedAt`, `limitations`, fatos tipados e sanitizados. Para V1, storage contém somente `area` e `jwtLike`; recurso contém `scheme`, `external`, `hasIntegrity` opcional e `state`. Não transportar tokens, chaves ou valores de storage, URLs completas ou DOM bruto. Schemas legados de header/meta/cookie podem permanecer para compatibilidade contratual, mas suas fontes não são coletadas na V1.
 
-## Evidence e cobertura
+`Coverage`: fonte, estado `COMPLETE`, `PARTIAL` ou `UNAVAILABLE`, motivo e limites. Cobertura completa descreve uma fotografia suficiente, não cobertura futura; erros, truncamento ou identidade incerta impedem declarar completude. Aplicar precedência RF-004; `FAILED` pode ocorrer com cobertura parcial quando a condição aplicável for comprovada.
 
-`Evidence`: `evidenceId` opaco por análise; `scanId`, `documentId`, `kind`, `facts` tipados e sanitizados, `source` (header/meta/storage/cookie/recurso), `observedAt` e limitações. União fechada de fatos: presença/ausência de header com CSP normalizada em diretivas permitidas; `jwtLike` e área; cookie candidato e flags booleanas; recurso com esquema, origem sanitizada e estado conhecido; script externo com `hasIntegrity`; nunca valores ou conteúdos arbitrários. Indisponibilidade não é fato de ausência. CSP e nomes de origem só são representados por tokens de lista permitida ou por sinal seguro; campos desconhecidos e payload bruto são rejeitados.
+## Avaliação e resultado
 
-`Coverage`: `source` identifica a fonte; `status` é `COMPLETE`, `PARTIAL` ou `UNAVAILABLE`;
-`reason` registra motivo e `limits` as limitações aplicáveis. Completa apenas se a inspeção integral
-do recorte terminou sem erro, truncamento, permissão ausente ou identidade incerta. `COMPLETE`
-descreve fotografia, não cobertura futura. Para cookie, distinguir loja e partição; somente afirmar
-completa se todas as aplicáveis foram demonstravelmente consultadas. Limites atingidos => `PARTIAL`.
-Uma evidência positiva aplicável comprovada pode gerar `FAILED` parcial; `NOT_APPLICABLE` é possível
-quando a inaplicabilidade é comprovada e os dados faltantes são irrelevantes. Caso contrário,
-`PARTIAL`/`UNAVAILABLE` não permitem `PASSED` ou ausência conclusiva.
+Cada `RuleEvaluation` tem `ruleId`, `scanId`, `status`, `evidenceIds`, `coverage`, `reason` e `findingIds`. Cada `ScanResult` completo ou interrompido contém exatamente uma avaliação de SEC-005, SEC-006, SEC-009 e SEC-010. Na interrupção, avaliações sem evidência suficiente são `NOT_EVALUATED`; não criar avaliações das regras adiadas. Um `Finding` contém IDs, severidade, confianças de evidência e risco, justificativa e `remediationId`, vinculados ao mesmo contexto. SEC-010 é LOW e as demais MEDIUM; confiança do risco é LOW para SEC-005/006 e MEDIUM para SEC-009/010.
 
-## RuleEvaluation e Finding
+`ScanResult` contém `context`, `status`, `incomplete`, quatro avaliações, findings, `correlations` vazio, cobertura e limitações. Contratos de correlação legados não representam capacidade V1.
 
-`RuleEvaluation`: `ruleId` SEC-001…SEC-010, `scanId`, `status` ∈ `PASSED | FAILED | NOT_APPLICABLE | NOT_EVALUATED`, `evidenceIds`, `coverage`, `reason`, `findingIds`. Exatamente uma por regra por análise completa; análise interrompida preenche ausentes como `NOT_EVALUATED`. `FAILED` exige evidência positiva e pelo menos um finding; demais estados não inventam finding. `NOT_APPLICABLE` exige inaplicabilidade demonstrada, não falta de acesso.
+## Conhecimento e recomendação
 
-`Finding`: `findingId` opaco, `ruleId`, `scanId`, `evidenceIds`, `severity`, `evidenceConfidence`, `riskConfidence`, `technicalJustification`, `remediationId`. Referências devem resolver para evidências do mesmo scan/documento. `Severity`: `LOW` para SEC-010 e `MEDIUM` para outras regras. `EvidenceConfidence`: `HIGH` se observação direta validada, `MEDIUM` se efeito depende de interpretação. `RiskConfidence`: `LOW` em SEC-005…008 e `MEDIUM` nas demais. Critérios de RF-005b prevalecem. A IA nunca altera essas propriedades.
-
-## CorrelationResult e ScanResult
-
-`CorrelationResult`: `correlationId` COR-001 ou COR-002, `scanId`, `documentId`, `findingIds`, `evidenceIds`, `explanation`; só existe para os pares positivos da especificação e valida que todos têm identidade idêntica. Não adicionar severidade implícita ou afirmar XSS/exploração.
-
-`ScanResult`: `context`, `status` terminal, `incomplete` booleano, `evaluations` com dez
-`RuleEvaluation`, `findings`, `correlations`, `coverage` e `limitations`. Em progresso, ainda não é
-resultado final. Nenhum objeto de contexto pode conter URL completa, query, fragmento, credencial,
-token, valor de cookie, conteúdo da página ou texto de header não autorizado.
-
-## Fonte, índice e recomendação
-
-`KnowledgeSource`: `sourceId` identifica um dos cinco documentos, `title`, `canonicalUrl`,
-`revision`, `hash` e `license`. Cada `KnowledgeChunk` possui `chunkId`, `sourceId`, revisão, texto
-e localização. `EmbeddingIndex`: `modelVersion`, `parameters`, `chunkVectors` normalizados e
-`queryVectors` para as dez consultas canônicas; valores e dimensões são finitos e consistentes em
-JSON local. Fonte/revisão e hashes são validados antes do uso; falha desabilita recuperação afetada.
-Não incluir conteúdo de aplicações na base.
-
-`Recommendation`: `findingId`, `mode` (`DETERMINISTIC` ou `LOCAL_AI`), texto como dado não confiável,
-`references` a fonte/revisão/chunk efetivamente usado e limitações. A existência da referência é
-verificada; não garante sustentação semântica. Saída inválida ou timeout aciona fallback determinístico;
-se fonte ausente, indicar limitação sem inventar referência.
+Quatro fontes: `html5`, `xss`, `third-party-js`, `csp`; cada fonte tem título, URL canônica, revisão, hash e licença; chunks têm fonte, revisão e ID. O formato de ID aceita letras minúsculas, números e hífen, inclusive IDs como `html5-006`, com até 160 caracteres; validação sintática não comprova existência. Índice fixa modelo, parâmetros, vetores de chunks e quatro consultas canônicas, dimensões e finitude. Validar fonte/revisão/ID e integridade antes do uso. Referência existente não comprova sustentação semântica. Recomendações V1 usam apenas modo `DETERMINISTIC`, com referências verificáveis e limitações; `LOCAL_AI` é rejeitado no contrato de mensagem da V1.

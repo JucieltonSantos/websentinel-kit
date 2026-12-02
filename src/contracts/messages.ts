@@ -3,8 +3,8 @@ import { coverageSchema, evidenceSchema, idSchema } from './scan';
 import { findingSchema, scanResultSchema, validateScanResult } from './results';
 const base = { version: z.literal(1), requestId: idSchema, scanId: idSchema, documentId: idSchema.optional() };
 const boundedText = z.string().min(1).max(500).regex(/^[a-zA-Z0-9 .,;:()_-]+$/);
-const referenceSchema = z.strictObject({ sourceId: z.enum(['csp', 'session', 'xss', 'html5', 'third-party-js']), revision: boundedText, chunkId: idSchema });
-const recommendationSchema = z.strictObject({ findingId: idSchema, mode: z.enum(['DETERMINISTIC', 'LOCAL_AI']), text: boundedText, references: z.array(referenceSchema).max(1000), limitations: z.array(boundedText).max(1000) });
+const referenceSchema = z.strictObject({ sourceId: z.enum(['csp', 'xss', 'html5', 'third-party-js']), revision: boundedText, chunkId: z.string().min(1).max(160).regex(/^[a-z0-9-]+$/) });
+const recommendationSchema = z.strictObject({ findingId: idSchema, mode: z.literal('DETERMINISTIC'), text: boundedText, references: z.array(referenceSchema).max(1000), limitations: z.array(boundedText).max(1000) });
 const messageSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...base, type: z.literal('START_SCAN'), payload: z.strictObject({ tabId: z.number().int().nonnegative() }) }),
   z.strictObject({ ...base, type: z.literal('COLLECT'), documentId: idSchema, payload: z.strictObject({ categories: z.array(z.enum(['header','meta','storage','cookie','resource'])).max(5) }) }),

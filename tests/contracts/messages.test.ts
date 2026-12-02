@@ -23,6 +23,23 @@ describe('message contracts', () => {
   });
 });
 
+describe('V1 recommendation references', () => {
+  const background = { id: extensionId, url: `chrome-extension://${extensionId}/background.js` };
+  const active = { tabId: 1, scanId, documentId };
+  const explanation = { version: 1, type: 'EXPLANATION', requestId: scanId, scanId, documentId, payload: { findingId: scanId, mode: 'DETERMINISTIC', text: 'Review the finding', references: [{ sourceId: 'html5', revision: 'revision-1', chunkId: 'html5-006' }], limitations: [] } };
+  it('accepts a fixed V1 source and an actual source chunk identifier', () => {
+    expect(validateMessage(explanation, background, extensionId, active)).toBe(true);
+  });
+  it('rejects a deferred source and malformed chunk identifiers', () => {
+    const reference = explanation.payload.references[0];
+    expect(validateMessage({ ...explanation, payload: { ...explanation.payload, references: [{ ...reference, sourceId: 'session', chunkId: scanId }] } }, background, extensionId, active)).toBe(false);
+    expect(validateMessage({ ...explanation, payload: { ...explanation.payload, references: [{ ...reference, chunkId: 'html5/secret?token=1' }] } }, background, extensionId, active)).toBe(false);
+  });
+  it('rejects generative recommendation mode in V1', () => {
+    expect(validateMessage({ ...explanation, payload: { ...explanation.payload, mode: 'LOCAL_AI', references: [] } }, background, extensionId, active)).toBe(false);
+  });
+});
+
 describe('content sender context', () => {
   it('accepts a content sender only for the active tab and document', () => {
     const input = { version: 1, type: 'EVIDENCE', requestId: scanId, scanId, documentId, payload: { evidence: [], coverage: [] } };
@@ -52,7 +69,7 @@ describe('message origin and shape', () => {
   });
   it('rejects a result message without trusted evidence for referenced findings', () => {
     const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
-    const evaluations = Array.from({ length: 10 }, (_, i) => ({ ruleId: `SEC-${String(i + 1).padStart(3, '0')}`, scanId, status: 'PASSED', evidenceIds: ['33333333-3333-4333-8333-333333333333'], coverage, reason: 'Observed', findingIds: [] }));
+    const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map(ruleId => ({ ruleId, scanId, status: 'PASSED', evidenceIds: ['33333333-3333-4333-8333-333333333333'], coverage, reason: 'Observed', findingIds: [] }));
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [], correlations: [], coverage: [coverage], limitations: [] };
     const input = { version: 1, type: 'SCAN_RESULT', requestId: scanId, scanId, documentId, payload: result };
@@ -67,7 +84,7 @@ describe('explanation request references', () => {
     const evidence = { evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] };
     const input = { version: 1, type: 'REQUEST_EXPLANATION', requestId: scanId, scanId, documentId, payload: { finding, evidence: [evidence], chunks: [] } };
     const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
-    const evaluations = Array.from({ length: 10 }, (_, i) => ({ ruleId: `SEC-${String(i + 1).padStart(3, '0')}`, scanId, status: i === 4 ? 'FAILED' : 'PASSED', evidenceIds: i === 4 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 4 ? [finding.findingId] : [] }));
+    const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [finding.findingId] : [] }));
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };
     const active = { tabId: 1, documentId, scanId, result, evidence: [evidence] };

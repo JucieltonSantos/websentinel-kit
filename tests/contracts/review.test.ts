@@ -11,7 +11,7 @@ const findingId = '44444444-4444-4444-8444-444444444444';
 const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
 const evidence = { evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] };
 const finding = { findingId, ruleId: 'SEC-005', scanId, evidenceIds: [evidenceId], severity: 'MEDIUM', evidenceConfidence: 'HIGH', riskConfidence: 'LOW', technicalJustification: 'Potential risk', remediationId: 'SEC-005' };
-const evaluations = Array.from({ length: 10 }, (_, i) => ({ ruleId: `SEC-${String(i + 1).padStart(3, '0')}`, scanId, status: i === 4 ? 'FAILED' : 'PASSED', evidenceIds: i === 4 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 4 ? [findingId] : [] }));
+const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [findingId] : [] }));
 const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
 const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };
 const input = { version: 1, type: 'REQUEST_EXPLANATION', requestId: scanId, scanId, documentId, payload: { finding, evidence: [evidence], chunks: [] } };
@@ -98,7 +98,7 @@ describe('result and evidence isolation', () => {
     expect(validateMessage(msg, subframe, extensionId, active)).toBe(false);
   });
   it('allows incomplete coverage with an otherwise completed lifecycle', () => {
-    const limited = { ...result, incomplete: true, evaluations: evaluations.map((entry, index) => index === 0 ? { ...entry, status: 'NOT_EVALUATED', coverage: { ...coverage, status: 'UNAVAILABLE' } } : entry), coverage: [{ ...coverage, status: 'UNAVAILABLE' }] };
+    const limited = { ...result, incomplete: true, evaluations: evaluations.map((entry, index) => index === 1 ? { ...entry, status: 'NOT_EVALUATED', coverage: { ...coverage, status: 'UNAVAILABLE' } } : entry), coverage: [{ ...coverage, status: 'UNAVAILABLE' }] };
     expect(validateScanResult(limited, [evidence])).toBe(true);
   });
 });

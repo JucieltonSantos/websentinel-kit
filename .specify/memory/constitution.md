@@ -1,13 +1,3 @@
-<!--
-Relatório de impacto da sincronização (remover antes do commit)
-Alteração de versão: 2.0.0 → 2.1.0
-Princípios modificados: IV. Privacy by Design; IX. Independência de IA.
-Seções adicionadas: nenhuma.
-Seções removidas: nenhuma.
-Outras alterações: plano de migração dos trabalhos existentes incluído.
-Pendências de placeholders: nenhuma.
--->
-
 # Constituição do WebSentinelKit
 
 ## Princípios Fundamentais
@@ -89,16 +79,18 @@ instruções de build DEVEM descrever os passos necessários para reproduzi-lo.
 O WebSentinelKit é uma extensão de código aberto para Chrome, local-first e uma pequena prova de
 conceito, não uma plataforma comercial completa de segurança. Seu escopo aprovado compreende:
 
-- 10 regras determinísticas de segurança.
-- 2 regras de correlação de riscos.
-- 5 documentos de conhecimento da OWASP.
-- RAG local com fallback determinístico.
+- 4 regras determinísticas: SEC-005, SEC-006, SEC-009 e SEC-010.
+- 4 fontes OWASP: HTML5 Security, Cross Site Scripting Prevention, Third Party JavaScript
+  Management e Content Security Policy.
+- Recuperação semântica local real com fallback determinístico; geração por IA não integra a V1.
 - Uma interface no Chrome Side Panel.
 - Testes automatizados.
 - Uma aplicação vulnerável mínima para demonstração.
 
-Qualquer expansão desse escopo DEVE receber aprovação explícita do responsável pelo projeto antes da
-implementação.
+Headers, cookies, demais regras, correlações e inferência generativa ficam adiados para incrementos
+futuros, sujeitos à resolução de bloqueios e aprovação aplicável. A evolução incremental DEVE
+preservar os princípios de segurança, privacidade, identidade e privilégio mínimo. Qualquer expansão
+desse escopo DEVE receber aprovação explícita do responsável pelo projeto antes da implementação.
 
 ## Fluxo e Padrões de Engenharia
 
@@ -141,8 +133,12 @@ necessários à operação das ferramentas DEVEM ser preservados.
 Para a migração à versão 2.1.0, trabalhos existentes afetados DEVEM ser revisados e adequados aos
 requisitos de privacidade e IA dos princípios IV e IX antes de sua aceitação sob esta constituição.
 
+A migração para a versão 3.0.0 reconcilia especificação, planejamento, contratos e testes com as
+quatro regras e fontes da V1; o planejamento anterior permanece no histórico Git na tag
+`v0.2.0-technical-validation`. Resultados e bloqueios históricos não são reclassificados.
+
 Especificações, planos e alterações DEVEM ser revisados quanto à conformidade com estes princípios e
 com o escopo antes da aceitação. Revisores DEVEM registrar e resolver violações; qualquer exceção
 proposta exige uma emenda aprovada à constituição, e não uma dispensa não documentada.
 
-**Versão**: 2.1.0 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-11-26
+**Versão**: 3.0.0 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-12-02
