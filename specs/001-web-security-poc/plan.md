@@ -2,7 +2,7 @@
 
 **Branch de referência do Spec Kit**: `001-web-security-poc` | **Data**: 2026-11-26 | **Especificação**: [spec.md](spec.md)
 
-**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004 e SPIKE-005 tiveram encerramento experimental parcial aprovado, sem aprovação integral de capacidades; componentes futuros, checkpoint técnico e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
+**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004 e SPIKE-005 tiveram encerramento experimental parcial aprovado, sem aprovação integral de capacidades; T013 foi aprovada como checkpoint técnico com bloqueios preservados; componentes futuros e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
 
 ## Resumo
 
@@ -51,7 +51,7 @@ distintos ou incertos, nem usar IA para inferir evidência ausente.
 Os SPIKEs 002 e 004 não comprovaram associação segura entre resposta e documento. Após experimentos
 independentes e revisão explícita dos critérios, o responsável aprovou o encerramento experimental de
 T011 com resultado parcial; isso não aprova integralmente identidade ou coleta, nem libera T021,
-T023, T024 ou T025. T013 permanece pendente e deve avaliar gates e bloqueios por capacidade; as
+T023, T024 ou T025. T013 aprovou decisões por capacidade com bloqueios preservados em [technical-spikes.md](../../docs/checkpoints/technical-spikes.md); as
 dependências formais e aprovações técnicas aplicáveis permanecem. RF-002a e o cenário de reload da
 US1 não foram demonstrados. Incremento parcial não demonstra por si só a conclusão de US1/PoC integral,
 nem regras permanentemente `NOT_EVALUATED` contam como capacidades entregues.
@@ -112,10 +112,14 @@ avaliados no SPIKE-004 antes de consolidar a solução.
 
 - Manifesto proposto: `sidePanel`, `activeTab`, `scripting`, `webRequest`, `webNavigation`; `cookies` como opcional para SEC-007/008, solicitada com gesto do usuário e quando necessário. Validar instalação, avisos e se as APIs podem ser opcionais no Chrome alvo. Não incluir `tabs`, `storage`, `webRequestBlocking` ou `<all_urls>` obrigatórios sem comprovação. Se `activeTab` não permitir cookies ou resposta na origem necessária, solicitar host exato como permissão opcional apenas com consentimento; ausência resulta em cobertura limitada, não acesso amplo automático.
 - `activeTab` não concede observação genérica de sub-recursos de terceiros; não solicitar acesso de terceiros apenas para aumentar cobertura. Usar referências do DOM e relatar carregamento/desfecho desconhecido. O evento de resposta não observado é diferente de header ausente.
-- Para a observação da resposta principal, a evidência do SPIKE-002 favorece `activeTab` por gesto e listener único registrado sincronamente. Não exigir host obrigatório nem solicitar host opcional preventivamente; não depender de reload da extensão. Evidência indisponível permanece `NOT_EVALUATED`. Esta orientação é limitada às condições de [SPIKE-002](../../docs/spikes/002-http-headers.md) e não substitui a aprovação do checkpoint T013 nem a validação de identidade pelo SPIKE-004.
+- Para a observação da resposta principal, a evidência do SPIKE-002 favorece `activeTab` por gesto e listener único registrado sincronamente. Não exigir host obrigatório nem solicitar host opcional preventivamente; não depender de reload da extensão. Evidência indisponível permanece `NOT_EVALUATED`. Esta orientação é limitada às condições de [SPIKE-002](../../docs/spikes/002-http-headers.md) e não elimina os bloqueios de T021 nem substitui a validação de identidade integrada.
 - Toda mensagem é validada por schema estrito, versão e limite de tamanho; rejeitar chaves extras e remetentes externos; conferir extensão, tabId, frameId e documentId compatíveis. Não aceitar ordens da página. O painel renderiza texto como texto, sem HTML gerado ou links não validados.
 - Limites iniciais a validar: 30 s para aguardar reload, 10 s para coleta após documento pronto, 5 s por coleta, 1 MiB por mensagem sanitizada, até 1.000 itens por categoria; excedentes tornam cobertura parcial e impedem `PASSED`. IA: uma solicitação por vez, 30 s de geração e contexto sanitizado máximo de 16 KiB; timeout gera fallback. Estes limites são proposta técnica, não metas comprovadas.
 - URLs, nomes e metadados podem conter segredos: usar apenas enums/flags e identificadores locais opacos; para referências de recursos exibir no máximo origem sem credenciais ou consulta, e somente se sanitizada; não transferir texto de CSP bruto sem validação de lista permitida.
+
+## Continuidade após T013
+
+O responsável aprovou desenvolvimento incremental por capacidade, priorizando testes e fixtures de coleta, sanitização na origem, DOM/storage/recursos, motor determinístico, correlações puras, fallback e recuperação semântica. Essa orientação respeita as dependências formais e não autoriza iniciar tarefas nesta sessão. T021, T023–T026, T053–T055 e T069–T070 e seus bloqueios transitivos permanecem bloqueados. O Gate A recebeu GO com restrições para desenvolvimento de T068/T052 após suas dependências; novas avaliações de qualidade exigem critérios objetivos previamente propostos e aprovados. O Gate B segue inconclusivo. US1, US2 e US3 não estão concluídas e a viabilidade integral da PoC não foi demonstrada.
 
 ## IA local e conhecimento
 
@@ -133,4 +137,4 @@ A geração é opcional para o usuário, mas sua capacidade local e a recuperaç
 
 ## Acompanhamento de complexidade e riscos
 
-Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram aprovados em seus limites; as investigações SPIKE-004 e SPIKE-005 foram encerradas com resultados parciais, sem aprovação integral de capacidades. O checkpoint técnico permanece pendente. Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.
+Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram aprovados em seus limites; as investigações SPIKE-004 e SPIKE-005 foram encerradas com resultados parciais, sem aprovação integral de capacidades. O checkpoint técnico T013 foi aprovado em 02/12/2026 com as restrições e bloqueios em [technical-spikes.md](../../docs/checkpoints/technical-spikes.md). Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.

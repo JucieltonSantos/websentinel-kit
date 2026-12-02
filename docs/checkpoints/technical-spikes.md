@@ -1,0 +1,56 @@
+# Checkpoint — validação técnica dos spikes (T013)
+
+**Aprovação humana:** 02/12/2026, pelo responsável pelo projeto.
+
+**Estado inicial:** T013 pendente; T008–T012 concluídas, com T011 e T012 encerradas experimentalmente com resultados parciais. Foundation aprovada; 71 tarefas, 13 concluídas e 58 pendentes.
+
+**Estado:** T013 concluída como checkpoint de investigação e decisão técnica; a fase de investigação técnica está encerrada. A aprovação não elimina bloqueios, não aprova distribuição e não conclui US1, US2 ou US3. A viabilidade integral da PoC ainda não foi demonstrada e nenhum requisito obrigatório foi removido.
+
+O responsável aprovou explicitamente D01–D12, o desenvolvimento incremental independente por capacidade e esta reconciliação. Aprovações anteriores da Foundation, dos SPIKE-001–003 nos seus limites e do encerramento parcial dos SPIKE-004–005 permanecem válidas conforme seus relatórios; encerramento de investigação não é aprovação integral de capacidade. Este checkpoint não autoriza iniciar implementação nesta sessão.
+
+## Evidências consolidadas
+
+- [SPIKE-001 — stack](../spikes/001-stack.md): WXT/MV3, React, TypeScript strict, Tailwind, Zod, Vitest e pnpm aprovados para desenvolvimento; Side Panel e worker confirmados manualmente pelo responsável. Playwright observou worker e página do painel, não a abertura nativa automatizada. Builds coincidiram no mesmo sistema, inclusive cópia limpa com store preexistente; outro ambiente e distribuição não foram demonstrados. Licenças e avisos exigem auditoria do pacote final.
+- [SPIKE-002 — headers](../spikes/002-http-headers.md): `activeTab` após gesto, listener síncrono no worker e observação passiva `webRequest` com projeção sanitizada foram validados em recortes limitados. Observação não recupera resposta anterior nem comprova associação ao documento. Permissões opcionais e reinicialização mantêm os limites do relatório; estado em memória pode ser perdido.
+- [SPIKE-003 — cookies](../spikes/003-cookies.md): permissões, ausência/revogação, flags `HttpOnly`/`Secure` e sanitização foram testados em recortes com cobertura parcial. Recusa nativa separada de `cookies` não foi demonstrada; store e partition key integradas ainda exigem prova. HTTPS isolado não demonstrou visibilidade do cookie sem `Secure` na fixture; nenhuma permissão HTTP adicional é aprovada. O diagnóstico CDP histórico e sua ressalva de privacidade permanecem no relatório.
+- [SPIKE-004 — identidade](../spikes/004-identity.md): documento, DOM/storage, store/partição e isolamento têm demonstrações sintéticas parciais. Em reload controlado, evento de headers sem `documentId` impediu vínculo comprovado à navegação resultante. Término forçado mostrou perda de estado; suspensão natural, comunicação de perda e perda efetiva de autorização global são inconclusivas. Revogação de `cookies` foi exercitada em recorte limitado. Não há snapshot atômico; duas leituras iguais não eliminam ABA ou mudanças entre operações assíncronas.
+- [SPIKE-005 — RAG](../spikes/005-local-rag.md): Gate A gerou embeddings reais com `Xenova/all-MiniLM-L6-v2`, revisão `b93c588d2682bc2c3ced0fae8a50f3f48004185a`, e recuperação local em Node. Hit@3 **0,700**, Precision@3 **0,267**, sem resultado relevante no top 3 para SEC-001, SEC-005 e SEC-006; 11 de 159 trechos excederam 512 tokens e foram truncados. Nenhum limiar foi aprovado previamente. Hash de consistência não autentica origem; execução no Chrome, licença da revisão para distribuição e reprodução integral não foram demonstradas. Gate B gerou texto real pela Prompt API, mas teve qualidade técnica insuficiente, saída estruturada completa não comprovada, 48.834 ms em um caso e timeout em 30 s em outro. Um esquema booleano funcionou no recorte. Uma referência não autorizada apareceu em tentativa de injeção; a saída bruta foi rejeitada por JSON inválido antes da verificação da referência, e análise posterior do objeto extraído confirmou rejeição pelo validador. Fallback foi acionado nos casos registrados. Privacidade integral e geração offline permanecem inconclusivas.
+
+## Decisões arquiteturais aprovadas
+
+Os pareceres referem-se às capacidades indicadas, não a aprovação de produto ou distribuição. Responsável pelas decisões: responsável pelo projeto; implementação e validação futuras seguem as tarefas citadas e seus checkpoints.
+
+| ID | Capacidade, requisitos e parecer | Restrições, tarefas, critérios e riscos residuais |
+|---|---|---|
+| D01 | **GO** — stack e Foundation para desenvolvimento; RNF-001/004. | Evidência e limites em SPIKE-001/Foundation. T014 concluída; T060 deve auditar bundle, CSP, licenças, políticas e reprodução. Risco: diferenças entre ambientes e distribuição. |
+| D02 | **GO com restrições** — estratégia passiva e sanitizada de observação de headers; RF-002/006. | Listener e gesto nos recortes demonstrados; não aprova vínculo nem libera T021. T016/T021: requerer dependências e tratamento seguro do contexto. Risco: perda de evento/estado após reinício. |
+| D03 | **NO-GO** — usar headers sem associação comprovada ao documento; RF-002a/002b. | T021/T024/T025/T026 bloqueadas. Comprovar vínculo para reload, redirects, concorrência e ciclo do worker; descartar fatos não associáveis. Risco: mistura entre documentos. |
+| D04 | **GO com restrições** — desenvolver DOM, storage e recursos; RF-002b/006. | T017/T019/T020/T022 e integração T024/T025: exigir identidade e remetente nativos, revalidação e cobertura; rejeitar ambiguidade. Riscos: concorrência, atualidade e ABA. Não aprova integração definitiva. |
+| D05 | **GO com restrições** — estratégia conservadora de cookies; RF-006a, SEC-007/008. | T018/T023/T025: não libera T023; comprovar aba/documento/store/partição, permissões e cobertura do contexto. Sem varrer contextos alheios ou aprovar host HTTP adicional. Risco: visibilidade incompleta. |
+| D06 | **Inconclusivo** — identidade global e ciclo integrado MV3; RF-002b/007. | T024/T025: demonstrar navegação, operações assíncronas, reinício, comunicação e perda de autorização. Risco: perda silenciosa ou mistura de contextos. |
+| D07 | **GO com restrições** — motor e correlações puros; RF-003–005/007. | T027–T043/T067 após dependências: TDD, precedência RF-004, mesmo contexto e checkpoints próprios. Fixtures não provam cobertura real. |
+| D08 | **GO com restrições** — direção de desenvolvimento da recuperação semântica; RF-009. | T050/T068/T052/T071 após dependências: critérios objetivos previamente propostos e aprovados para novas avaliações, validação de referências no recuperador, execução no Chrome, licença/proveniência e reprodução em dois ambientes. Não aprova qualidade definitiva, modelo para distribuição ou autenticidade do índice; não autoriza download imediato. Risco: trechos irrelevantes ou sem sustentação. |
+| D09 | **Inconclusivo** — aprovação integral de inferência; **NO-GO** — apresentar sem revisão as recomendações inadequadas observadas; RF-008/009/009a/009b. | T053/T054/T055/T069/T070 bloqueadas: demonstrar qualidade técnica, estrutura, referências, tempo, privacidade e comportamento seguro. Risco: texto incorreto ou inventado. |
+| D10 | **GO com restrições** — validação defensiva e fallback; **NO-GO** — alegar resistência integral a prompt injection; RF-009b. | T045/T051 e, após gates, T053/T069: validar estrutura e referências usadas, testar injeções e falhas; referência válida não prova sustentação semântica. Risco: desvio semântico. |
+| D11 | **Inconclusivo** — privacidade integral e inferência offline; RF-006/009a. | T069/T070: instrumentar canais e processos aplicáveis com canários e demonstrar geração sem rede. Risco: canais não observados e dependência do ambiente. |
+| D12 | **NO-GO** — distribuição do produto nesta etapa. | T060/T062: auditar pacote final, fontes, modelo, licenças, CSP, permissões, políticas e reprodução. Risco: obrigações ou incompatibilidades não identificadas. |
+
+### Gate A e Gate B
+
+A aprovação humana específica de D08 permite que T068 e T052 avancem futuramente após suas dependências formais, independentemente do Gate B. Antes de qualquer nova avaliação de qualidade, critérios objetivos devem ser propostos e aprovados; não definir retroativamente critérios para aprovar as métricas existentes. O GO experimental anterior não comprova qualidade definitiva, execução no Chrome, autenticidade, licença de distribuição ou reprodutibilidade integral; não autoriza downloads nem aprova o Gate B.
+
+O Gate B permanece inconclusivo para aprovação integral. Geração real demonstrada não valida recomendações, privacidade ou funcionamento offline. A falha de formato e a verificação posterior da referência em P3 não devem ser confundidas. Fallback e controles defensivos não aprovam a inferência integral.
+
+## Bloqueios, requisitos e viabilidade
+
+Permanecem bloqueadas T021, T023–T026, T053–T055 e T069–T070, assim como suas dependentes transitivas, até satisfazerem os respectivos critérios e aprovações. T052/T068 não estão bloqueadas pelo Gate B, mas dependem das tarefas e condições próprias; T071 exige T052/T068 e dois ambientes limpos. A decisão B permite outras fontes apenas com identidade essencial comprovada; indisponibilidade da fonte não é perda global de identidade. Perda da identidade essencial interrompe a análise. Aplicar RF-004: `NOT_APPLICABLE` comprovado, depois `FAILED` comprovado mesmo com cobertura parcial, depois `NOT_EVALUATED` por insuficiência e `PASSED` somente com cobertura suficiente.
+
+RF-002a e cenário 5 de US1, incluindo resposta após reload e vínculo ao novo documento, continuam não demonstrados. US1, US2 e US3 permanecem incompletas. Dez regras determinísticas, duas correlações, cinco fontes OWASP, recuperação semântica real, inferência local real, ausência de backend próprio e banco vetorial, privacidade local-first, permissões mínimas, fallback determinístico e critérios de aceitação permanecem obrigatórios. Resultados parciais ou regras permanentemente `NOT_EVALUATED` não constituem conclusão integral. A arquitetura é uma direção plausível, mas a viabilidade integral da PoC permanece não demonstrada. Qualquer alteração de escopo ou requisitos exige revisão humana explícita.
+
+## Continuidade aprovada
+
+Em incrementos pequenos com SDD, TDD, KISS e YAGNI, priorizar: (1) testes unitários e fixtures de coleta; (2) sanitização na origem; (3) DOM, storage e recursos; (4) motor determinístico e testes das dez regras; (5) correlações puras; (6) fallback determinístico; (7) recuperação semântica. Esta orientação não substitui dependências formais nem checkpoints, não libera capacidades bloqueadas e não autoriza iniciar tarefas nesta sessão. T024 depende formalmente de T021–T023, embora a identidade seja necessária para aceitar evidências integradas: módulos podem ser testados isoladamente, sem declarar integração concluída. Não há caminho crítico calculado sem estimativas.
+
+## Pendência administrativa
+
+O último push informou mudança de endereço do repositório. Em 02/12/2026, `git remote -v` mostrou `origin` configurado como `git@github-personal:jucieltonsantos/websentinel-kit.git` para fetch e push. O novo endereço oficial não foi confirmado; não alterar o remoto sem autorização explícita e confirmação do endereço.
