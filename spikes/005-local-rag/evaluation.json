@@ -1,0 +1,317 @@
+{
+  "methodology": "predeclared source+section labels; binary hit and relevant count / 3",
+  "results": [
+    {
+      "ruleId": "SEC-001",
+      "hitAt3": 0,
+      "precisionAt3": 0,
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-036",
+          "section": "References",
+          "score": 0.6972890719087746,
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-029",
+          "section": "Strict Policy",
+          "score": 0.6530368342018651,
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-017",
+          "section": "Strict CSP",
+          "score": 0.6405866621722953,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-002",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "xss",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "xss-015",
+          "section": "XSS Prevention Rules Summary",
+          "score": 0.6256063545076196,
+          "relevant": false
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-020",
+          "section": "MarTechSec",
+          "score": 0.6175574790144878,
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-006",
+          "section": "3. Restricting Unsafe JavaScript",
+          "score": 0.6170413158247829,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-003",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-033",
+          "section": "Upgrading insecure requests",
+          "score": 0.5204097012339688,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-011",
+          "section": "Transport Layer Security",
+          "score": 0.47633212408146686,
+          "relevant": true
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-029",
+          "section": "Strict Policy",
+          "score": 0.37578603674449007,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-004",
+      "hitAt3": 1,
+      "precisionAt3": 0.6666666666666666,
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-034",
+          "section": "Preventing framing attacks (clickjacking, cross-site leaks)",
+          "score": 0.7251924923753681,
+          "relevant": true
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-011",
+          "section": "Sandboxed frames",
+          "score": 0.6030691392221056,
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-009",
+          "section": "Defense against framing attacks",
+          "score": 0.592803175547123,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-005",
+      "hitAt3": 0,
+      "precisionAt3": 0,
+      "top": [
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-024",
+          "section": "Use Case",
+          "score": 0.5724211910319121,
+          "relevant": false
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-002",
+          "section": "Major risks",
+          "score": 0.567237039317533,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-022",
+          "section": "Duration",
+          "score": 0.549737410061937,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-006",
+      "hitAt3": 0,
+      "precisionAt3": 0,
+      "top": [
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-002",
+          "section": "Major risks",
+          "score": 0.5672898029914181,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-033",
+          "section": "Manage Session ID as Any Other User Input",
+          "score": 0.5584883937325757,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-026",
+          "section": "Duration",
+          "score": 0.5468837450113007,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-007",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-014",
+          "section": "HttpOnly Attribute",
+          "score": 0.7022506403205078,
+          "relevant": true
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006",
+          "section": "Local Storage",
+          "score": 0.5938102009383244,
+          "relevant": false
+        },
+        {
+          "sourceId": "xss",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "xss-014",
+          "section": "Other Controls",
+          "score": 0.5179392351983604,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-008",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-013",
+          "section": "Secure Attribute",
+          "score": 0.7767991826027392,
+          "relevant": true
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-011",
+          "section": "Transport Layer Security",
+          "score": 0.6951178778585987,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-037",
+          "section": "Considerations When Using Multiple Cookies",
+          "score": 0.6496346820710582,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-009",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-033",
+          "section": "Upgrading insecure requests",
+          "score": 0.5923497178320146,
+          "relevant": true
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-011",
+          "section": "Transport Layer Security",
+          "score": 0.5402666828770238,
+          "relevant": false
+        },
+        {
+          "sourceId": "session",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "session-013",
+          "section": "Secure Attribute",
+          "score": 0.4747099589641972,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-010",
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-015",
+          "section": "Subresource Integrity",
+          "score": 0.5985736170398115,
+          "relevant": true
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-010",
+          "section": "Security Problems with requesting Tags",
+          "score": 0.5337832585958231,
+          "relevant": false
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-004",
+          "section": "Risk 2: Execution of arbitrary code on client systems",
+          "score": 0.5272283540588701,
+          "relevant": false
+        }
+      ]
+    }
+  ],
+  "macroHitAt3": 0.7,
+  "macroPrecisionAt3": 0.26666666666666666
+}

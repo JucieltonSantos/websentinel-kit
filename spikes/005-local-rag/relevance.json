@@ -1,0 +1,122 @@
+[
+  {
+    "ruleId": "SEC-001",
+    "query": "The main document has no effective Content Security Policy. How should a CSP be delivered?",
+    "relevant": [
+      [
+        "csp",
+        "1. Content-Security-Policy Header"
+      ],
+      [
+        "csp",
+        "3. Content-Security-Policy Meta Tag"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-002",
+    "query": "The Content Security Policy permits unsafe-eval. How can unsafe JavaScript evaluation be restricted?",
+    "relevant": [
+      [
+        "csp",
+        "3. Restricting Unsafe JavaScript"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-003",
+    "query": "An HTTPS website is missing Strict-Transport-Security. How does HSTS enforce HTTPS?",
+    "relevant": [
+      [
+        "session",
+        "Transport Layer Security"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-004",
+    "query": "A page has insufficient protection against framing and clickjacking. How can frame ancestors be restricted?",
+    "relevant": [
+      [
+        "csp",
+        "Defense against framing attacks"
+      ],
+      [
+        "csp",
+        "Preventing framing attacks (clickjacking, cross-site leaks)"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-005",
+    "query": "A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?",
+    "relevant": [
+      [
+        "session",
+        "HTML5 Web Storage API"
+      ],
+      [
+        "html5",
+        "Local Storage"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-006",
+    "query": "A JWT-like value is present in sessionStorage and may be accessible to JavaScript. What are the risks?",
+    "relevant": [
+      [
+        "session",
+        "HTML5 Web Storage API"
+      ],
+      [
+        "html5",
+        "Local Storage"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-007",
+    "query": "A potential session cookie does not have the HttpOnly attribute. How can access from scripts be restricted?",
+    "relevant": [
+      [
+        "session",
+        "HttpOnly Attribute"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-008",
+    "query": "A potential session cookie does not have the Secure attribute. How can transport over HTTP be prevented?",
+    "relevant": [
+      [
+        "session",
+        "Secure Attribute"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-009",
+    "query": "An HTTPS document references an HTTP resource. How can insecure or mixed content be prevented?",
+    "relevant": [
+      [
+        "csp",
+        "Upgrading insecure requests"
+      ],
+      [
+        "html5",
+        "Web Messaging"
+      ]
+    ]
+  },
+  {
+    "ruleId": "SEC-010",
+    "query": "An external script is missing an integrity attribute. How does Subresource Integrity protect a third-party script?",
+    "relevant": [
+      [
+        "third-party-js",
+        "Subresource Integrity"
+      ]
+    ]
+  }
+]

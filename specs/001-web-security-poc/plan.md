@@ -2,7 +2,7 @@
 
 **Branch de referência do Spec Kit**: `001-web-security-poc` | **Data**: 2026-11-26 | **Especificação**: [spec.md](spec.md)
 
-**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004 teve encerramento experimental parcial aprovado, sem aprovação integral de capacidades; SPIKE-005, componentes futuros, checkpoint técnico e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
+**Estado**: plano de referência para o desenvolvimento da PoC; Foundation e SPIKE-001 aprovados nos limites registrados em `docs/checkpoints/foundation.md`; SPIKE-002 aprovado nos limites de `docs/spikes/002-http-headers.md`. SPIKE-003 aprovado com limitações em `docs/spikes/003-cookies.md`; SPIKE-004 e SPIKE-005 tiveram encerramento experimental parcial aprovado, sem aprovação integral de capacidades; componentes futuros, checkpoint técnico e distribuição permanecem pendentes de validação e aprovação. O plano não amplia o escopo.
 
 ## Resumo
 
@@ -30,7 +30,7 @@ Extensão Chrome MV3 local-first com Side Panel em React e análise passiva volu
 | IX independência de IA | Núcleo e fallback funcionam offline; IA nunca modifica findings. | Condicional: provar modelo local, consentimento, fontes e conformidade MV3/CWS antes de ativar IA. |
 | XI testes; XII código aberto | Testes positivos, negativos, borda, builds e documentação. | Planejados; nenhuma execução ou reprodutibilidade foi demonstrada. |
 
-**Resultado da revisão de design original**: nenhuma violação deliberada identificada. Desde então, o SPIKE-001 validou a stack para desenvolvimento nos limites do checkpoint da Foundation; os SPIKE-002 e SPIKE-003 foram aprovados apenas nos limites de seus relatórios; o encerramento experimental parcial do SPIKE-004 foi aprovado sem comprovar as capacidades integrais, e SPIKE-005 ainda não foi comprovado. Validações condicionais são bloqueios para afirmar conformidade e disponibilizar as partes afetadas, não autorização para ampliar escopo. Se um bloqueio não puder ser resolvido, interromper e revisar com o responsável.
+**Resultado da revisão de design original**: nenhuma violação deliberada identificada. Desde então, o SPIKE-001 validou a stack para desenvolvimento nos limites do checkpoint da Foundation; os SPIKE-002 e SPIKE-003 foram aprovados apenas nos limites de seus relatórios; o encerramento experimental parcial dos SPIKE-004 e SPIKE-005 foi aprovado sem aprovação integral das capacidades. Validações condicionais são bloqueios para afirmar conformidade e disponibilizar as partes afetadas, não autorização para ampliar escopo. Se um bloqueio não puder ser resolvido, interromper e revisar com o responsável.
 
 ### Resultado do SPIKE-003 e dependência de identidade
 
@@ -133,4 +133,4 @@ A geração é opcional para o usuário, mas sua capacidade local e a recuperaç
 
 ## Acompanhamento de complexidade e riscos
 
-Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram aprovados em seus limites; a investigação SPIKE-004 foi encerrada com resultado parcial, sem aprovação integral de capacidades. SPIKE-005 e o checkpoint técnico permanecem pendentes. Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.
+Nenhuma exceção à constituição proposta. Riscos ainda não resolvidos: acesso completo a cookies particionados e seu contexto, visibilidade de respostas/cache, identidade entre `webRequest` e navegação, capacidade e conformidade de runtimes/modelos, custo de embeddings, e viabilidade de reconstruir builds. Os SPIKE-001, SPIKE-002 e SPIKE-003 foram aprovados em seus limites; as investigações SPIKE-004 e SPIKE-005 foram encerradas com resultados parciais, sem aprovação integral de capacidades. O checkpoint técnico permanece pendente. Se não for possível satisfazer os requisitos, marcar a capacidade indisponível e submeter a limitação ao responsável antes de afirmar conclusão da PoC.

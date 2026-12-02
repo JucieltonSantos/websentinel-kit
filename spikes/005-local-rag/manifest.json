@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "WebSentinelKit SPIKE-005",
+  "version": "0.0.1",
+  "description": "Isolated synthetic local AI availability probe.",
+  "permissions": ["sidePanel"],
+  "action": {"default_title": "SPIKE-005"},
+  "background": {"service_worker": "background.js"},
+  "side_panel": {"default_path": "sidepanel.html"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'self'"}
+}
