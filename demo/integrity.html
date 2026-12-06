@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>WebSentinelKit SRI control</title></head><body>
+<h1>WebSentinelKit declared SRI control</h1>
+<p>This page declares an external controlled script with a nonempty integrity attribute. The scanner checks presence, not hash validity or browser enforcement.</p>
+<p><a href="/">Positive page</a> · <a href="/clean.html">Clean page</a></p>
+<script>
+localStorage.removeItem('synthetic-fixture');
+localStorage.removeItem('synthetic-local-fixture');
+sessionStorage.removeItem('synthetic-session-fixture');
+</script>
+<script src="http://127.0.0.1:4180/controlled.js" crossorigin="anonymous" integrity="sha384-2pHscFO3ntfmhlHRfOvzJCnbO6wb+qaQFxe2KHxll0oCnyj1fnF8ZB2RYvvJ9Pgx"></script>
+</body></html>

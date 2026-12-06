@@ -23,4 +23,16 @@ Recebedores validam `sender.id` e superfície; content script exige `tabId`, `fr
 
 ## Interface e conhecimento
 
-Side Panel em inglês apresenta progresso, quatro estados, cobertura, findings, duas confianças e recomendação. Renderizar conteúdo como texto e validar links. `retrieve(ruleId) → chunks[]` utiliza quatro consultas canônicas e índice local pré-computado, similaridade, desempate estável e validação de fonte, revisão, chunk, dimensão e integridade. `fallback(ruleId, chunksDisponíveis)` é determinístico e informa limitações. Referência válida não comprova sustentação: exigir revisão humana. Geração por LLM é adiada e não integra a V1.
+Side Panel apresenta progresso, quatro estados, cobertura, findings, duas confianças e recomendação; V13 acrescenta en-US padrão e pt-BR alternativo, conforme RF-011. Renderizar conteúdo como texto e validar links. `retrieve(ruleId) → chunks[]` utiliza quatro consultas canônicas e índice local pré-computado, similaridade, desempate estável e validação de fonte, revisão, chunk, dimensão e integridade. `fallback(ruleId, chunksDisponíveis)` é determinístico e informa limitações. Referência válida não comprova sustentação: exigir revisão humana. Geração por LLM é adiada e não integra a V1.
+
+### Recuperação implementada na V11
+
+`getRelatedKnowledge(ruleId)` retorna AVAILABLE com três trechos rastreáveis ou UNAVAILABLE vazio. Não recebe ScanResult, contexto, URL ou texto livre e não envia mensagens ao coletor. O JSON e o manifesto são artefatos do pacote; sua verificação não autentica um pacote inteiro adulterado. A seção de recuperação é independente do contrato final ScanResult e das recomendações determinísticas. Falha não modifica finding, severidade, confiança, cobertura nem avaliação.
+
+### Internacionalização planejada na V13
+
+O seletor altera somente a projeção visual do estado já disponível. `ScanResult`, envelopes, enums, IDs e dados de evidência permanecem inalterados; não traduzir valores canônicos nem reexecutar coleta/análise/recuperação por troca de idioma. Dicionários locais TypeScript traduzem os textos previstos, sem serviço externo. Traduções de hits são vinculadas a ID/revisão/hash, identificadas como tradução, com opção de original e fallback para ele. Renderização continua textual e links versionados permanecem os da fonte original. Locale não é aceito como consulta ou entrada de `getRelatedKnowledge(ruleId)` e não muda o ranking.
+
+### Contexto pai de SEC-006
+
+Somente o retorno de conhecimento de SEC-006 acrescenta `expansion` opcional, separado de `hits`: AVAILABLE com pais deduplicados ou UNAVAILABLE com lista vazia. Os hits mantêm IDs, textos, scores e ordenação; nenhum score é transferido ao pai. A expansão recebe apenas hits e artefatos locais confiáveis, sem dados da página. Índice pai ou referência inválida não transforma uma recuperação válida em finding diferente e não remove a recomendação determinística. O painel identifica texto original, proveniência e nota do produto separadamente. Trata-se de estado de apresentação, não alteração de ScanResult ou de mensagens de coleta.

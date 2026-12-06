@@ -21,3 +21,23 @@ Cada `RuleEvaluation` tem `ruleId`, `scanId`, `status`, `evidenceIds`, `coverage
 ## Conhecimento e recomendação
 
 Quatro fontes: `html5`, `xss`, `third-party-js`, `csp`; cada fonte tem título, URL canônica, revisão, hash e licença; chunks têm fonte, revisão e ID. O formato de ID aceita letras minúsculas, números e hífen, inclusive IDs como `html5-006`, com até 160 caracteres; validação sintática não comprova existência. Índice fixa modelo, parâmetros, vetores de chunks e quatro consultas canônicas, dimensões e finitude. Validar fonte/revisão/ID e integridade antes do uso. Referência existente não comprova sustentação semântica. Recomendações V1 usam apenas modo `DETERMINISTIC`, com referências verificáveis e limitações; `LOCAL_AI` é rejeitado no contrato de mensagem da V1.
+
+## Integração do scanner V06–V09
+
+`ScanResult` passa a ser a única representação de resultado. A porta do painel transporta resultado e evidências sanitizadas para resolver os IDs de evidência, validando o contrato final e seus vínculos; fases `IDLE`, `SCANNING`, `INTERRUPTED` e `ERROR` são estados de apresentação, não resultados alternativos. São mantidas quatro coberturas, uma por regra: as duas de storage distinguem as áreas pelo motivo, e as de recursos distinguem referências gerais de declarações de scripts. `incomplete` é verdadeiro quando alguma cobertura é parcial ou indisponível; o término do processamento não implica cobertura completa.
+
+Recursos coletados neste incremento usam exclusivamente `REFERENCED`. `hasIntegrity` aparece somente em declarações de scripts HTTP(S), de modo que recursos de mídia não são tratados como scripts pela SEC-010. Nenhuma evidência contém endereço ou conteúdo do recurso. Recomendações estáticas são selecionadas pelo `remediationId`, sem alterar finding, severidade ou confianças.
+
+### Artefatos de recuperação V10–V11
+
+O derivado `knowledge/v1/index.json` fixa quatro fontes e consultas, modelo e parâmetros, e 193 chunks com `parentChunkId`, `chunkId`, seção, texto, SHA-256 e vetor de 384 dimensões. O manifesto empacotado fixa hash integral e registro independente das referências. `KnowledgeHit` entrega texto, cosseno, fonte, revisão, ID, título, URL e licença; vetores não são enviados à interface. A recuperação recebe somente ruleId e não compõe ou altera ScanResult. Seu estado AVAILABLE/UNAVAILABLE pertence apenas à seção de conhecimento e não cria novos estados de avaliação.
+
+## Internacionalização planejada — V13
+
+`Locale` é a união TypeScript `en-US | pt-BR`, com padrão en-US, mantida somente como estado de apresentação do painel. Dicionários tipados compartilham chaves; não transportar locale com evidências nem acrescentá-lo ao ScanResult. Enums e identificadores continuam canônicos; somente rótulos e mensagens apresentados são localizados. O mesmo resultado é reexibido sem alterar dados ou iniciar análise.
+
+Tradução OWASP local associa `sourceId`, `revision`, `chunkId` e hash do texto original ao texto traduzido e ao idioma. Preserva o original, autoria, licença e referência. Se a associação não corresponder ao hit atual ou faltar tradução, renderizar original com indicação. Nenhum vetor ou ranking é produzido para a tradução; o locale não faz parte da chave/entrada do recuperador. O código dessa representação será implementado apenas na V13.
+
+### ParentContext — somente apresentação de SEC-006
+
+`ParentContext` contém fonte, revisão, ID do pai, seção, texto integral original, título, URL/licença e lista de IDs dos filhos recuperados associados. Não contém score, vetor ou rótulo de relevância novo. O mapa filho–pai é obtido do registro de referências congelado, não inferido de proximidade textual. O corpus pai original e seu SHA-256 são reutilizados; referências e hashes de texto são validados antes de uso. Cada pai aparece uma vez por expansão. `expansion` opcional no estado de conhecimento pode ser AVAILABLE com contextos ou UNAVAILABLE vazio; ausência desse campo mantém o comportamento das três outras regras. Não altera ScanResult ou o contrato final de quatro avaliações.

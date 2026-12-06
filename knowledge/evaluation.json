@@ -1,0 +1,217 @@
+{
+  "relevanceSha256": "a84b481234e58d21d6fb3af99bc331cc1f773086ddd51bbc513ef94ce2a58825",
+  "methodology": "Inherited source and section labels, intersected with the four approved sources; labels are not changed after ranking. Weak historical labels are not human semantic approval.",
+  "results": [
+    {
+      "ruleId": "SEC-005",
+      "query": "A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?",
+      "eligibleRelevantChunks": 1,
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-002",
+          "section": "Major risks",
+          "score": 0.567237039317533,
+          "relevant": false,
+          "text": "The single greatest risk is a compromise of the third party JavaScript server, and the injection of malicious JavaScript into the original tag JavaScript. See [RiskIQ's report of the 2018 Ticketmaster incident](https://www.globenewswire.com/fr/news-release/2018/07/10/1535094/0/en/RiskIQ-Finds-Ticketmaster-Breach-Part-of-Massive-Credit-Card-Skimming-Campaign-Affecting-over-800-e-Commerce-Sites.html).\n\nThe invocation of third-party JS code in a web application requires consideration for 3 risks in particular:\n\n1. The loss of control over changes to the client application,\n2. The execution of arbitrary code on client systems,\n3. The disclosure or leakage of sensitive information to 3rd parties."
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006",
+          "section": "Local Storage",
+          "score": 0.548788919647831,
+          "relevant": true,
+          "text": "- Also known as Offline Storage, Web Storage. Underlying storage mechanism may vary from one user agent to the next. In other words, any authentication your application requires can be bypassed by a user with local privileges to the machine on which the data is stored. Therefore, it's recommended to avoid storing any sensitive information in local storage where authentication would be assumed.\n- Due to the browser's security guarantees it is appropriate to use local storage where access to the data is not assuming authentication or authorization.\n- Use the object sessionStorage instead of localStorage if persistent storage is not needed. sessionStorage object is available only to that window/tab until the window is closed.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to load malicious data into these objects too, so don't consider objects in these to be trusted.\n- Pay extra attention to \"localStorage.getItem\" and \"setItem\" calls implemented in HTML5 page. It helps in detecting when developers build solutions that put sensitive information in local storage, which can be a severe risk if authentication or authorization to that data is incorrectly assumed.\n- Do not store session identifiers in local storage as the data is always accessible by JavaScript. Cookies can mitigate this risk using the `httpOnly` flag.\n- There is no way to restrict the visibility of an object to a specific path like with the attribute path of HTTP Cookies, every object is shared within an origin and protected with the Same Origin Policy. Avoid hosting multiple applications on the same origin, all of them would share the same localStorage object, use different subdomains instead."
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-010",
+          "section": "Security Problems with requesting Tags",
+          "score": 0.5055853610779341,
+          "relevant": false,
+          "text": "The previously described mechanisms are difficult to make secure because you can only see the code if you proxy the requests or if you get access to the GUI and see what is configured. The JavaScript is generally obfuscated so even seeing it is usually not useful. It is also instantly deployable because each new page request from a browser executes the requests to the aggregator which gets the JavaScript from the third party vendor. So as soon as any JavaScript files are changed on the vendor, or modified on the aggregator, the next call for them from any browser will get the changed JavaScript. One way to manage this risk is with the *Subresource Integrity* standard described below."
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-006",
+      "query": "A JWT-like value is present in sessionStorage and may be accessible to JavaScript. What are the risks?",
+      "eligibleRelevantChunks": 1,
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-002",
+          "section": "Major risks",
+          "score": 0.5672898029914181,
+          "relevant": false,
+          "text": "The single greatest risk is a compromise of the third party JavaScript server, and the injection of malicious JavaScript into the original tag JavaScript. See [RiskIQ's report of the 2018 Ticketmaster incident](https://www.globenewswire.com/fr/news-release/2018/07/10/1535094/0/en/RiskIQ-Finds-Ticketmaster-Breach-Part-of-Massive-Credit-Card-Skimming-Campaign-Affecting-over-800-e-Commerce-Sites.html).\n\nThe invocation of third-party JS code in a web application requires consideration for 3 risks in particular:\n\n1. The loss of control over changes to the client application,\n2. The execution of arbitrary code on client systems,\n3. The disclosure or leakage of sensitive information to 3rd parties."
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006",
+          "section": "Local Storage",
+          "score": 0.4966041379808855,
+          "relevant": true,
+          "text": "- Also known as Offline Storage, Web Storage. Underlying storage mechanism may vary from one user agent to the next. In other words, any authentication your application requires can be bypassed by a user with local privileges to the machine on which the data is stored. Therefore, it's recommended to avoid storing any sensitive information in local storage where authentication would be assumed.\n- Due to the browser's security guarantees it is appropriate to use local storage where access to the data is not assuming authentication or authorization.\n- Use the object sessionStorage instead of localStorage if persistent storage is not needed. sessionStorage object is available only to that window/tab until the window is closed.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to load malicious data into these objects too, so don't consider objects in these to be trusted.\n- Pay extra attention to \"localStorage.getItem\" and \"setItem\" calls implemented in HTML5 page. It helps in detecting when developers build solutions that put sensitive information in local storage, which can be a severe risk if authentication or authorization to that data is incorrectly assumed.\n- Do not store session identifiers in local storage as the data is always accessible by JavaScript. Cookies can mitigate this risk using the `httpOnly` flag.\n- There is no way to restrict the visibility of an object to a specific path like with the attribute path of HTTP Cookies, every object is shared within an origin and protected with the Same Origin Policy. Avoid hosting multiple applications on the same origin, all of them would share the same localStorage object, use different subdomains instead."
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-010",
+          "section": "Security Problems with requesting Tags",
+          "score": 0.4287541633453567,
+          "relevant": false,
+          "text": "The previously described mechanisms are difficult to make secure because you can only see the code if you proxy the requests or if you get access to the GUI and see what is configured. The JavaScript is generally obfuscated so even seeing it is usually not useful. It is also instantly deployable because each new page request from a browser executes the requests to the aggregator which gets the JavaScript from the third party vendor. So as soon as any JavaScript files are changed on the vendor, or modified on the aggregator, the next call for them from any browser will get the changed JavaScript. One way to manage this risk is with the *Subresource Integrity* standard described below."
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-009",
+      "query": "An HTTPS document references an HTTP resource. How can insecure or mixed content be prevented?",
+      "eligibleRelevantChunks": 2,
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-033",
+          "section": "Upgrading insecure requests",
+          "score": 0.5923497178320146,
+          "relevant": true,
+          "text": "If the developer is migrating from HTTP to HTTPS, the following directive will ensure that all requests will be sent over HTTPS with no fallback to HTTP:\n\n```text\nContent-Security-Policy: upgrade-insecure-requests;\n```"
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-012",
+          "section": "1. Content-Security-Policy Header",
+          "score": 0.45491486352797955,
+          "relevant": false,
+          "text": "Send a Content-Security-Policy HTTP response header from your web server.\n\n```text\nContent-Security-Policy: ...\n```\n\nUsing a header is the preferred way and supports the full CSP feature set. Send it in all HTTP responses, not just the index page.\n\nThis is a W3C Spec standard header. Supported by Firefox 23+, Chrome 25+ and Opera 19+"
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-001",
+          "section": "Introduction",
+          "score": 0.442933430756698,
+          "relevant": false,
+          "text": "This article brings forth a way to integrate the __defense in depth__ concept to the client-side of web applications. By injecting the Content-Security-Policy (CSP) headers from the server, the browser is aware and capable of protecting the user from dynamic calls that will load content into the page currently being visited."
+        }
+      ]
+    },
+    {
+      "ruleId": "SEC-010",
+      "query": "An external script is missing an integrity attribute. How does Subresource Integrity protect a third-party script?",
+      "eligibleRelevantChunks": 1,
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333,
+      "top": [
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-015",
+          "section": "Subresource Integrity",
+          "score": 0.5985736170398115,
+          "relevant": true,
+          "text": "[Subresource Integrity](https://www.w3.org/TR/SRI/) will ensure that only the code that has been reviewed is executed. The developer generates integrity metadata for the vendor JavaScript, and adds it to the script element like this:\n\n```javascript\n<script src=\"https://analytics.vendor.com/v1.1/script.js\"\n   integrity=\"sha384-MBO5IDfYaE6c6Aao94oZrIOiC7CGiSNE64QUbHNPhzk8Xhm0djE6QqTpL0HzTUxk\"\n   crossorigin=\"anonymous\">\n</script>\n```\n\nIt is important to know that in order for SRI to work, the vendor host needs [CORS](https://www.w3.org/TR/cors/) enabled. Also it is good idea to monitor vendor JavaScript for changes in regular way. Because sometimes you can get **secure** but **not working** third-party code when the vendor decides to update it."
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-010",
+          "section": "Security Problems with requesting Tags",
+          "score": 0.5337832585958231,
+          "relevant": false,
+          "text": "The previously described mechanisms are difficult to make secure because you can only see the code if you proxy the requests or if you get access to the GUI and see what is configured. The JavaScript is generally obfuscated so even seeing it is usually not useful. It is also instantly deployable because each new page request from a browser executes the requests to the aggregator which gets the JavaScript from the third party vendor. So as soon as any JavaScript files are changed on the vendor, or modified on the aggregator, the next call for them from any browser will get the changed JavaScript. One way to manage this risk is with the *Subresource Integrity* standard described below."
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-004",
+          "section": "Risk 2: Execution of arbitrary code on client systems",
+          "score": 0.5272283540588701,
+          "relevant": false,
+          "text": "For original research on vulnerable third-party integrations, see [Randy Westergren's ad-network findings](https://randywestergren.com/widespread-xss-vulnerabilities-ad-network-code-affecting-top-tier-publishers-retailers/).\n\nThis risk arises from the fact that third-party JavaScript code is rarely reviewed by the invoking party prior to its integration into a website/application. As the client reaches the hosting website/application, this third-party code gets executed, thus granting the third-party the exact same privileges that were granted to the user (similar to [XSS attacks](https://owasp.org/www-community/attacks/xss/)).\n\nAny testing performed prior to entering production loses some of its validity, including `AST testing` ([IAST](https://www.veracode.com/security/interactive-application-security-testing-iast), [RAST](https://www.veracode.com/sites/default/files/pdf/resources/whitepapers/what-is-rasp.pdf), [SAST](https://www.sqreen.com/web-application-security/what-is-sast), [DAST](https://www.sqreen.com/web-application-security/what-is-dast), etc.).\n\nWhile it is widely accepted that the probability of having rogue code intentionally injected by the third-party is low, there are still cases of malicious injections in third-party code after the organization's servers were compromised (ex: Yahoo, January 2014).\n\nThis risk should therefore still be evaluated, in particular when the third-party does not show any documentation that it is enforcing better security measures than the invoking organization itself, or at least equivalent. Another example is that the domain hosting the third-party JavaScript code expires because the company maintaining it is bankrupt or the developers have abandoned the project. A malicious actor can then re-register the domain and publish malicious code.\n\nTypical defenses include, but are not restricted to:\n\n- In-house script mirroring (to prevent alterations by 3rd parties),\n- [Sub-resource integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) (to enable browser-level interception),\n- Secure transmission of the third-party code (to prevent modifications while in-transit) and various types of sandboxing. See below for more details.\n- ..."
+        }
+      ]
+    }
+  ],
+  "meanHitAt3": 1,
+  "meanPrecisionAt3": 0.3333333333333333,
+  "precisionCeiling": 0.41666666666666663,
+  "thresholds": {
+    "hitAt3": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "qualityMet": false,
+  "humanReview": "PENDING",
+  "alternatives": [
+    {
+      "id": "SEC-005-alt-1",
+      "ruleId": "SEC-005",
+      "query": "What guidance applies to sensitive values accessible through localStorage and XSS?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-005-alt-2",
+      "ruleId": "SEC-005",
+      "query": "Why should session identifiers not be stored in browser localStorage?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-006-alt-1",
+      "ruleId": "SEC-006",
+      "query": "What exposure remains when sensitive data is kept in sessionStorage readable by page scripts?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-006-alt-2",
+      "ruleId": "SEC-006",
+      "query": "Does sessionStorage prevent cross site scripting from accessing stored session data?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-009-alt-1",
+      "ruleId": "SEC-009",
+      "query": "How should an HTTPS page avoid references to insecure HTTP resources?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-009-alt-2",
+      "ruleId": "SEC-009",
+      "query": "What does the upgrade-insecure-requests policy do for mixed content?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-010-alt-1",
+      "ruleId": "SEC-010",
+      "query": "How can integrity metadata protect externally hosted JavaScript?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    },
+    {
+      "id": "SEC-010-alt-2",
+      "ruleId": "SEC-010",
+      "query": "When should third party script tags use integrity attributes and CORS?",
+      "status": "PENDING_EMBEDDING",
+      "reason": "No precomputed vector exists and the model files are absent; no download or re-encoding was authorized."
+    }
+  ]
+}

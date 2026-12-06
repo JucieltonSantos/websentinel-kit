@@ -1,0 +1,1660 @@
+{
+  "version": 1,
+  "indexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "indexBytes": 1726771,
+  "chunks": 193,
+  "dimensions": 384,
+  "model": {
+    "id": "Xenova/all-MiniLM-L6-v2",
+    "revision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "dimensions": 384,
+    "parameters": {
+      "dtype": "q8",
+      "device": "cpu",
+      "pooling": "mean",
+      "normalize": true,
+      "truncation": true,
+      "tokenizerMaxLength": 512
+    }
+  },
+  "sourceRevision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+  "corpusSha256": "f8c82aeff7d83fdcce816ee75a723c2bed2ed389cfb855e8bde0c5fa11070150",
+  "relevanceSha256": "814b1d9676ae9dd6aeaef34dc9c7e32ee7491d51c8c9cc6c54fff5d3d1289ac2",
+  "generation": {
+    "library": "@huggingface/transformers",
+    "version": "4.3.2",
+    "offline": true,
+    "chunking": {
+      "version": "paragraph-180-v1",
+      "maxTokensIncludingTitle": 180,
+      "overlapTokens": 0,
+      "policy": "Uniform across all parent chunks; pack paragraphs, split long paragraphs at whitespace; embed section title plus body.",
+      "originalCorpusSha256": "f9262ce8321466ac9a990db164f34782cec7d98cb6eb8dc9d569d80b27a167ba"
+    },
+    "canonicalVectorsReused": true,
+    "newChunkVectors": 193,
+    "alternativeVectors": 8
+  },
+  "quality": {
+    "metricsMet": true,
+    "meanHitAt3": 1,
+    "meanPrecisionAt3": 0.5833333333333333,
+    "humanReview": "PENDING"
+  },
+  "modelLicense": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "embeddingRevision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "license": "Apache-2.0",
+    "licenseEvidenceRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "licenseEvidenceUrl": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+    "licenseEvidenceSha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+    "licenseObservation": "Embedding revision model card has no explicit license. A later Apache-2.0 model card publishes the same four file Git blob IDs and the same quantized weight SHA-256. No weights are bundled with the extension.",
+    "files": [
+      {
+        "file": "config.json",
+        "bytes": 650,
+        "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+        "gitBlobSha1": "72147e4ff4426ebedbfa2146c4a0999def51a313"
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 711661,
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "gitBlobSha1": "c17ed520ed8438736732a54957a69306b8822215"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "bytes": 366,
+        "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "gitBlobSha1": "37fca74771bc76a8e01178ce3a6055a0995f8093"
+      },
+      {
+        "file": "onnx/model_quantized.onnx",
+        "bytes": 22972370,
+        "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+        "gitBlobSha1": "bdb02d11c4446148e92a9210ab4d1013b3450a72"
+      }
+    ],
+    "totalBytes": 23685047
+  },
+  "sources": [
+    {
+      "sourceId": "csp",
+      "title": "Content Security Policy",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "4d5e2f4d1c42ae58672fabb8088b2254ce5e6990432b58e110604942f14b34d0",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "xss",
+      "title": "Cross Site Scripting Prevention",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e4bbeced6010bb9029061910e97f01f4391cb8b89d1a0f31a390ca5a00a5e9a8",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "html5",
+      "title": "HTML5 Security",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e60bd4a55f5233938ffcbb3fdf429f13cdc663b8e659a77aeb633bc1e37d2c96",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "third-party-js",
+      "title": "Third Party Javascript Management",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "2fe93a65dc1fb97535ecefb22e927ed9c5b84fcfca1b4336e8965c49a01e3715",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.md"
+    }
+  ],
+  "references": [
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-001",
+      "chunkId": "csp-001-001",
+      "section": "Introduction",
+      "hash": "93f74f680edd3ab5226e1a3e385921654af4c518e770b3218fb89317ebb92dea"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-002",
+      "chunkId": "csp-002-001",
+      "section": "Context",
+      "hash": "e9dc09b5b60118012e1107924e4890fdfd3ce7c2672fe5950440ca1521d6f82a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-003",
+      "chunkId": "csp-003-001",
+      "section": "Defense against XSS",
+      "hash": "03daba788696f6f7ed929240a6382675db7f458571b25ad9eed5e6fdf646a24a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-004",
+      "chunkId": "csp-004-001",
+      "section": "1. Restricting Inline Scripts",
+      "hash": "0818e44fad6bd7bdc8a65f3310103c6132693a9bf13648b5649c4a4752a292d1"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-005",
+      "chunkId": "csp-005-001",
+      "section": "2. Restricting Remote Scripts",
+      "hash": "be6a91a51fa611266b4588fcfbdff3a85ab3ce185dd974180062816644a389b2"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-006",
+      "chunkId": "csp-006-001",
+      "section": "3. Restricting Unsafe JavaScript",
+      "hash": "7097d4355e893d80b1c59b690c4e3eb6809a159779c97308e1cb725b118a926e"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-007",
+      "chunkId": "csp-007-001",
+      "section": "4. Restricting Form submissions",
+      "hash": "28d63db7298d3264ce4d336a2b47b15c51103b905f5b3509f3f1f6c1b7a53d20"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-008",
+      "chunkId": "csp-008-001",
+      "section": "5. Restricting Objects",
+      "hash": "01574cc8bfdcae6c8d20ce7f791313fe5107986e176d55cfcd17169bb24b71ce"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-009",
+      "chunkId": "csp-009-001",
+      "section": "Defense against framing attacks",
+      "hash": "87501a74120cbdc3e6ff5d17178b2fbbf8673b896a5c190759e27c269c40ee2b"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-010",
+      "chunkId": "csp-010-001",
+      "section": "Defense in Depth",
+      "hash": "26244e96dd2bb5bf0997f408b9b990752fbcd36a5f4dcbac55f4b28151fad6fa"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-010",
+      "chunkId": "csp-010-002",
+      "section": "Defense in Depth",
+      "hash": "9465cafd4fcb8d23747a022b99cd103d28156585364006277f113bba91477f2a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-011",
+      "chunkId": "csp-011-001",
+      "section": "Policy Delivery",
+      "hash": "cea200a79ebb8a7b44e19f5688f794150653e2c3a919e74552061277fdbf9df6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-012",
+      "chunkId": "csp-012-001",
+      "section": "1. Content-Security-Policy Header",
+      "hash": "664e512a9a53147fa7d0bc72555c065bc5bc2f166fc1b36cd9252c4bf804754c"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-013",
+      "chunkId": "csp-013-001",
+      "section": "2. Content-Security-Policy-Report-Only Header",
+      "hash": "270887591f2b59dcb19336f9f5297cef5bf756ac6cf4a5051676e9cc4661e9b3"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-013",
+      "chunkId": "csp-013-002",
+      "section": "2. Content-Security-Policy-Report-Only Header",
+      "hash": "ede271d5c4342b8206394e4687b21914eddde2130bad722c1c3ddbc4c6b6a37a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-013",
+      "chunkId": "csp-013-003",
+      "section": "2. Content-Security-Policy-Report-Only Header",
+      "hash": "a23f5a81441cee9c4a50853ffb610e8b34e055344b4b86df436d300fad000d1f"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-014",
+      "chunkId": "csp-014-001",
+      "section": "3. Content-Security-Policy Meta Tag",
+      "hash": "0b24e99c415706af4c99f973e5c80b9e69f36f262bb8064f2e14d878d47047bc"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-014",
+      "chunkId": "csp-014-002",
+      "section": "3. Content-Security-Policy Meta Tag",
+      "hash": "b2feb55aba8034e1984a5a32295391a956100fe30796d36d612104b3c3ffc00b"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-015",
+      "chunkId": "csp-015-001",
+      "section": "WARNING",
+      "hash": "996efc2a046270a48993151fcb05df1b5abaacc90f71bbc4d4be7188175bac09"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-016",
+      "chunkId": "csp-016-001",
+      "section": "CSP Types (granular/allowlist based or strict)",
+      "hash": "21080d1cf90c3e3a14837c556947efdde7c2938b66c7a1663e0a5c4553ed3b67"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-017",
+      "chunkId": "csp-017-001",
+      "section": "Strict CSP",
+      "hash": "e9a06a0d58bfb95b402fef416b615690f5e23903bf2ac120335664d3c7473150"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-018",
+      "chunkId": "csp-018-001",
+      "section": "Nonce based",
+      "hash": "aa590bb2d3319bbe1eb398243f7469dfb8dcf1825b6217bb93e6f4e41100d679"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-019",
+      "chunkId": "csp-019-001",
+      "section": "Warning",
+      "hash": "7316270d2744b01b86fa3ba1afcee1a16f10dcdc0ae757c5847024dc2d0566e8"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-020",
+      "chunkId": "csp-020-001",
+      "section": "Hashes",
+      "hash": "e4cef4046d99ab5d647d328a430332decbb4cca4c5001ab344426567f764e9e1"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-020",
+      "chunkId": "csp-020-002",
+      "section": "Hashes",
+      "hash": "e0730bdfdc8c441668f2b2087351e9cd8b43e15cd479e39cc796e55cd1944896"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-021",
+      "chunkId": "csp-021-001",
+      "section": "Note",
+      "hash": "44bc1fa841b39863e865059978e97e41f1577647ff30dae427d074deb629348e"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-022",
+      "chunkId": "csp-022-001",
+      "section": "strict-dynamic",
+      "hash": "ecbfcc98a3ec48abb711c5df8df62136437166a2182f7b0f809403097f113d1d"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-023",
+      "chunkId": "csp-023-001",
+      "section": "Detailed CSP Directives",
+      "hash": "2d2674e5a94155651ceb0b0795540e04d976c29ffade5e05b1cf024fa6541a5f"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-024",
+      "chunkId": "csp-024-001",
+      "section": "Fetch Directives",
+      "hash": "2f44564cad3bc03f6c57686d56c88ffb53c12274372f656895fa14bf3f2d4795"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-024",
+      "chunkId": "csp-024-002",
+      "section": "Fetch Directives",
+      "hash": "6911392b8bdb8bb326c95aabcae3f052cd0c9fadc8439f7a96cfd0346fe9d69c"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-024",
+      "chunkId": "csp-024-003",
+      "section": "Fetch Directives",
+      "hash": "d665c8bf5a2142fd6ca72f0c5286105f2677049e10cae38bd9a34607c31dccf0"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-024",
+      "chunkId": "csp-024-004",
+      "section": "Fetch Directives",
+      "hash": "572e0da9c06cd9b037e5817cdd88705782ec21581420029235c43e2c6c2a51f7"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-025",
+      "chunkId": "csp-025-001",
+      "section": "Document Directives",
+      "hash": "7ea783d5a5cbd99686df9ab61ba3460f86d19321761fdf75fd178de4dc0f0836"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-025",
+      "chunkId": "csp-025-002",
+      "section": "Document Directives",
+      "hash": "31e3c3b83addb160be73ec5c48580254029de2d7fc8e520db9eb84e96cb33b43"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-025",
+      "chunkId": "csp-025-003",
+      "section": "Document Directives",
+      "hash": "509377f9e4aee7bb0cfe91bcaf27586f6fcab5273ea0840cb38b69c0355482ef"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-026",
+      "chunkId": "csp-026-001",
+      "section": "Navigation Directives",
+      "hash": "b658f62095fca0f6a66bf70eb1cc239bffb32872e89ffd9de7eea0f5475dd8b6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-027",
+      "chunkId": "csp-027-001",
+      "section": "Reporting Directives",
+      "hash": "5c1ef3066fb8495e5648e567fc62ef498d210ae17ac73a5cc08b5af36fe27d95"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-027",
+      "chunkId": "csp-027-002",
+      "section": "Reporting Directives",
+      "hash": "f3e65ac39e7fe99c2ef2ff852a38f1d14a2d4db6e87519cc67a6148de6eda69f"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-027",
+      "chunkId": "csp-027-003",
+      "section": "Reporting Directives",
+      "hash": "ca4cf953ffd34692c3a734f0f62e0710d677da87eaedf4a5f73cc9cb5dee489a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-028",
+      "chunkId": "csp-028-001",
+      "section": "Special Directive Sources",
+      "hash": "aa6812d8eea9a11147db257f447b8689a988d0e588383a1c6eaade1976b8739c"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-028",
+      "chunkId": "csp-028-002",
+      "section": "Special Directive Sources",
+      "hash": "352d0cab190b2a90c497ddb6f8fb35729e853281089fb7471ea102c83be986ec"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-029",
+      "chunkId": "csp-029-001",
+      "section": "Strict Policy",
+      "hash": "d9532c3c93db75ce13a3298faca2d00b0d445dbbd8804ad47596cd092841e2c5"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-030",
+      "chunkId": "csp-030-001",
+      "section": "Nonce-based Strict Policy",
+      "hash": "54471c2ea256da243619928990c8f257706dc9af3be7b0e8a2cffc1902b35d87"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-031",
+      "chunkId": "csp-031-001",
+      "section": "Hash-based Strict Policy",
+      "hash": "6ccd43bdb415fde7f7c2de8aef3403b05994c581ee9484b9478f87f2b734b3d6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-032",
+      "chunkId": "csp-032-001",
+      "section": "Basic non-Strict CSP Policy",
+      "hash": "120265684c83b68d3a82a3228adea1937e166ca37c020f2994ee54fbcec6409e"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-032",
+      "chunkId": "csp-032-002",
+      "section": "Basic non-Strict CSP Policy",
+      "hash": "7200f2b2fdb724edcd9307899bec8c19c3f6704082666118f346b22c713b94f9"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-033",
+      "chunkId": "csp-033-001",
+      "section": "Upgrading insecure requests",
+      "hash": "c3fc1eba16d1d082111839890f4d0ba8ef4d445b10bd5fe6cd4457bb82bc0360"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-034",
+      "chunkId": "csp-034-001",
+      "section": "Preventing framing attacks (clickjacking, cross-site leaks)",
+      "hash": "425f3f833d2b24a51c8d6c5bb814870fde1bae38630f22c12f51a59a29f4aaa4"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-035",
+      "chunkId": "csp-035-001",
+      "section": "Refactoring inline code",
+      "hash": "a0c829c1c3ea86753e54a0fed7d724f35de7f3261e17536355c54acfabd7692d"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-035",
+      "chunkId": "csp-035-002",
+      "section": "Refactoring inline code",
+      "hash": "d848d97dc0a9406c7fb619b6ba21943318f73c18d1c80f8a3c7c7c8e4e516731"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "csp-036",
+      "chunkId": "csp-036-001",
+      "section": "References",
+      "hash": "c4e9d534544120c263c291cbd14eacf102fe0a1fc30fc1ed593a67f3babcb860"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-001",
+      "chunkId": "xss-001-001",
+      "section": "Introduction",
+      "hash": "445699eb8fdbc8d8ecceee3cd6c8f11849f327390ebf6b88c4f2a11d5a70bb1c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-002",
+      "chunkId": "xss-002-001",
+      "section": "Framework Security",
+      "hash": "4fd6a4d21da87411ab2b1b0e788c3daba29a92108fb78d0b6d5162b782256fa1"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-002",
+      "chunkId": "xss-002-002",
+      "section": "Framework Security",
+      "hash": "01e01bbda4b33a98e90436e9451bdade402608f5126d3549876ba2cc06149f2f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-002",
+      "chunkId": "xss-002-003",
+      "section": "Framework Security",
+      "hash": "014bbc8ca3b4f8eadc8006b58e8069cebde7c9af3c7464222028489c4ab60152"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-003",
+      "chunkId": "xss-003-001",
+      "section": "XSS Defense Philosophy",
+      "hash": "470e1e0fef305015db3840e1e07624c93e1fd31374a552760d5bd1301b710b6f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-003",
+      "chunkId": "xss-003-002",
+      "section": "XSS Defense Philosophy",
+      "hash": "120b7e8901887c67b83c0464f77c6e996355a0f429404b20ca9d56a6f7957eb6"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-004",
+      "chunkId": "xss-004-001",
+      "section": "Output Encoding",
+      "hash": "bed1ac0905deca0fd2ea27032e51db06671fb2954829aa014880e13488ddae05"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-004",
+      "chunkId": "xss-004-002",
+      "section": "Output Encoding",
+      "hash": "99501908869643f770748707ec2479cfd0257295ad907be577439cac994146b0"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-005",
+      "chunkId": "xss-005-001",
+      "section": "Output Encoding for “HTML Contexts”",
+      "hash": "1be4ddebecef6597246924da0227f94c48bb012243ef01048c0461cf5eb6ef29"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-005",
+      "chunkId": "xss-005-002",
+      "section": "Output Encoding for “HTML Contexts”",
+      "hash": "05025cda0d848b8a1c45b414d0ec89d571df8e003708963112cb419eebf96b9c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-005",
+      "chunkId": "xss-005-003",
+      "section": "Output Encoding for “HTML Contexts”",
+      "hash": "d21f0f88865683109df7aa9ad35a5c274d3ba8a50ff91c3d30f62ff8dde9fc95"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-006",
+      "chunkId": "xss-006-001",
+      "section": "Output Encoding for “HTML Attribute Contexts”",
+      "hash": "d81a1d55a347bc1b8656c21abf0612859dce52822335e1aad7a50e4c510ec425"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-006",
+      "chunkId": "xss-006-002",
+      "section": "Output Encoding for “HTML Attribute Contexts”",
+      "hash": "93848ead80580ac671f5370da15e1b504a9457c8f49aee5098310a39f60b0853"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-006",
+      "chunkId": "xss-006-003",
+      "section": "Output Encoding for “HTML Attribute Contexts”",
+      "hash": "3246a9eddce236ee27e68451df06b11dd731e2823942fb803fb7fd35dfc3be1e"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-006",
+      "chunkId": "xss-006-004",
+      "section": "Output Encoding for “HTML Attribute Contexts”",
+      "hash": "179223a16e583d51907c68fb78f92d81f8b8f1f4159d010d81b4ea245062939b"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-007",
+      "chunkId": "xss-007-001",
+      "section": "Output Encoding for “JavaScript Contexts”",
+      "hash": "9c1b8e0d5019bc2c32c163bf79818daf593441660b4291842c7408358e985fa0"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-007",
+      "chunkId": "xss-007-002",
+      "section": "Output Encoding for “JavaScript Contexts”",
+      "hash": "1b92d7c1d8f46ac7c6de4e82881d67935c343b9ec28bf5a4bd0b0ad3db89efa6"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-007",
+      "chunkId": "xss-007-003",
+      "section": "Output Encoding for “JavaScript Contexts”",
+      "hash": "94ca9bb477613348575f61de86856da6c7c0c95d6435ea74445cb1572dbc5176"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-008",
+      "chunkId": "xss-008-001",
+      "section": "Output Encoding for “CSS Contexts”",
+      "hash": "7933fdc004e85a5e3721d907202aa257136e2b03f731a183c127e6bc3f840b15"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-008",
+      "chunkId": "xss-008-002",
+      "section": "Output Encoding for “CSS Contexts”",
+      "hash": "326f430e4e3a65f2743e106cc8b9df27b644f259c331a870aeca32b91bc2b3e1"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-009",
+      "chunkId": "xss-009-001",
+      "section": "Output Encoding for “URL Contexts”",
+      "hash": "f30bc9c1edd0c487c5cd4d16e6ddf020c6d5e5df6341c242545099919f0186eb"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-010",
+      "chunkId": "xss-010-001",
+      "section": "Common Mistake",
+      "hash": "69bf20753869c3e0733597a8ed44563fc368bc1602596c63f812932c1e1c7d60"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-010",
+      "chunkId": "xss-010-002",
+      "section": "Common Mistake",
+      "hash": "d3c882ecddfc0e28d43f6082309a90c35bbc980372e4a57634663c6ab19227ee"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-010",
+      "chunkId": "xss-010-003",
+      "section": "Common Mistake",
+      "hash": "a8a32841a2dad0653c2f9b89d6f50335a7363402bbb8518978f6fa257b7e75af"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-011",
+      "chunkId": "xss-011-001",
+      "section": "Dangerous Contexts",
+      "hash": "81acf3703342e8145078dacdb2e7e50316e07840b5ec9879c3b67c10249f3e28"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-011",
+      "chunkId": "xss-011-002",
+      "section": "Dangerous Contexts",
+      "hash": "f68047650e693c79c8dc0b2854f14a58e335b694c40b1991065455080949dded"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-012",
+      "chunkId": "xss-012-001",
+      "section": "HTML Sanitization",
+      "hash": "ed2987de8dcbd93d0ae958a2de90460a223deec20126437c23956b8127711c48"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-012",
+      "chunkId": "xss-012-002",
+      "section": "HTML Sanitization",
+      "hash": "99dbfc50da2c85cb5703b656d204399490375c900389f52c5738d1735a8453c5"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-013",
+      "chunkId": "xss-013-001",
+      "section": "Safe Sinks",
+      "hash": "1d2db62ab58650ae075998cb8d1eba57d808c7be22299409cab1c58f08e83999"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-013",
+      "chunkId": "xss-013-002",
+      "section": "Safe Sinks",
+      "hash": "7ffbf54079e4ad4d97826d35837fdbeeb7fa05fff3efe1784ef0df16b026924c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-013",
+      "chunkId": "xss-013-003",
+      "section": "Safe Sinks",
+      "hash": "0126d703e7f7caec10d3bb063d1cbc08bbcc990a8447e6ca4b2b5689ece2c374"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-013",
+      "chunkId": "xss-013-004",
+      "section": "Safe Sinks",
+      "hash": "aef64e4899253aeade4e9c129c7b3fea654d48a76a9f26d2f371f8400ef3b416"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-013",
+      "chunkId": "xss-013-005",
+      "section": "Safe Sinks",
+      "hash": "f95b2bd893698b33577f7d9644e194f22e94131a6bb80c6b3ef8d1d1019ee98a"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-014",
+      "chunkId": "xss-014-001",
+      "section": "Other Controls",
+      "hash": "f3ff4c2436cc0c7bc3cd2c4718dd119dcfb1b9ab2eb821deef6e3c2d3e52ac4c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-014",
+      "chunkId": "xss-014-002",
+      "section": "Other Controls",
+      "hash": "f4744641265e219901845f4b2817bfec7789c5e2b96328e09ae1b0c4b47e4612"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-014",
+      "chunkId": "xss-014-003",
+      "section": "Other Controls",
+      "hash": "14c4b9b31497ba8fad08e554d569f88498d4d06167865fca556672a7361345ab"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-014",
+      "chunkId": "xss-014-004",
+      "section": "Other Controls",
+      "hash": "c57158bac31985a7aa04da11155cdad4b1a8b41295234278daef809a4db5c763"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-015",
+      "chunkId": "xss-015-001",
+      "section": "XSS Prevention Rules Summary",
+      "hash": "82dd74dc9f0259c33149a6a040abee0df74637033ef16114ff4beb6b314a6e97"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-015",
+      "chunkId": "xss-015-002",
+      "section": "XSS Prevention Rules Summary",
+      "hash": "a1a2005f1a4e2cb143852fd506ce6c2421c3b76b8b8596fcccbd333cb2d4d272"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-015",
+      "chunkId": "xss-015-003",
+      "section": "XSS Prevention Rules Summary",
+      "hash": "447138596a3a7925f694893f0b4f9a8629e6e1cf5a320093d624d0bd25da4179"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-015",
+      "chunkId": "xss-015-004",
+      "section": "XSS Prevention Rules Summary",
+      "hash": "fffd4eaea82391a64f3e69130e9177242dbc31e0e6dadc5c3198600f9dd9c4f6"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-016",
+      "chunkId": "xss-016-001",
+      "section": "Output Encoding Rules Summary",
+      "hash": "55aa7b70ee4ce4ab00a31c721178460498fcc541a47c0949ab34a603a2d4d8c1"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-016",
+      "chunkId": "xss-016-002",
+      "section": "Output Encoding Rules Summary",
+      "hash": "f11937a8158e3bc8556a3a58ebc724eebeeb8d9f8d836e8232c5be13397eb811"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-016",
+      "chunkId": "xss-016-003",
+      "section": "Output Encoding Rules Summary",
+      "hash": "4d7d6d19ef93af9d9c58be43213080026cb16fb2e1597f556a5f6182209261fc"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-016",
+      "chunkId": "xss-016-004",
+      "section": "Output Encoding Rules Summary",
+      "hash": "96a7c1728640b26cc128a0991c531daf1ffa427986c3abcb7fb6aad63112ac0f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-017",
+      "chunkId": "xss-017-001",
+      "section": "Common Anti-patterns: Ineffective Approaches to Avoid",
+      "hash": "62dbd007745ec3d17c8c5ab00695786d4d052499b321a6ee2f735d9aa8e23bd8"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-018",
+      "chunkId": "xss-018-001",
+      "section": "Sole Reliance on Content-Security-Policy (CSP) Headers",
+      "hash": "3cff4308843d1c05b66cacc91ba72f1e95e22f2d797355c6e21a89d74c45746e"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-019",
+      "chunkId": "xss-019-001",
+      "section": "Problem 1 - Assumption Browser Versions Support CSP Equally",
+      "hash": "aee44e3c74d0bd8c3c09ce93c9264ccd97cf74b19bddb99cc9fe8c2e09857f7d"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-020",
+      "chunkId": "xss-020-001",
+      "section": "Problem 2 - Issues Supporting Legacy Applications",
+      "hash": "6ff9a9d6f81136b1b9a26b68f263d13b814edc00ac2f92542bb1a2e82c80cf63"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-021",
+      "chunkId": "xss-021-001",
+      "section": "Reliance on HTTP Interceptors",
+      "hash": "528344749973702319d31ac94150bdd401a1775f80bc2eaffe786c5a4d8c0810"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-021",
+      "chunkId": "xss-021-002",
+      "section": "Reliance on HTTP Interceptors",
+      "hash": "87d04c18ee64d050dbafc5bd7c3e792666337788583536e97864aa72c5034124"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-021",
+      "chunkId": "xss-021-003",
+      "section": "Reliance on HTTP Interceptors",
+      "hash": "0666f00e575a8bc966d3fe8b5f1d20139142788313765684ba08309650aa027c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-022",
+      "chunkId": "xss-022-001",
+      "section": "Problem 1 - Encoding for specific context not satisfactory for all URI paths",
+      "hash": "344615128f03bc8e9c8cbe33989ca620e41322cdf97a4b99e0eb595e6d1abfdb"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-023",
+      "chunkId": "xss-023-001",
+      "section": "Problem 2 - Interceptor approach can lead to broken rendering caused by improper or double encoding",
+      "hash": "d21e1f07356e06a471734b85cb04a8b528be425fc32b4ac946a4159c0e9e262b"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-024",
+      "chunkId": "xss-024-001",
+      "section": "Problem 3 - Interceptors not effective against DOM-based XSS",
+      "hash": "6bdd7a868b9b8d990b03422a024dc1ca22d3a62a37b9581fcf87aeeeac40c83a"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-025",
+      "chunkId": "xss-025-001",
+      "section": "Problem 4 - Interceptors not effective where data from responses originates outside your application",
+      "hash": "8298829c41a45a3dbf96607e857026918aabe6754e3d2b464cc89d1e888e6f68"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-025",
+      "chunkId": "xss-025-002",
+      "section": "Problem 4 - Interceptors not effective where data from responses originates outside your application",
+      "hash": "cfbe4e8c4a3738df92dfb1b1b8bd3a1bde8afafc434293e7313ec1db450a5cf5"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-025",
+      "chunkId": "xss-025-003",
+      "section": "Problem 4 - Interceptors not effective where data from responses originates outside your application",
+      "hash": "2fa5e1ff18658b940e86c030e0f60255e1aa269dc2252c0e16083625d0e9eb01"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-025",
+      "chunkId": "xss-025-004",
+      "section": "Problem 4 - Interceptors not effective where data from responses originates outside your application",
+      "hash": "9bf869675a63319fae02824c60243a99f38474132fb1deed3ab6bdd5a4e6a727"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-026",
+      "chunkId": "xss-026-001",
+      "section": "Summary",
+      "hash": "36db0e079a24baa093433ac502823c0e179920ae1d3e10edbf34206d4e9d2ad3"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-027",
+      "chunkId": "xss-027-001",
+      "section": "Related Articles",
+      "hash": "470cea3d6bda939c7a5b6151b7b362861ac2bc435536a746ea1f9c847253c152"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-028",
+      "chunkId": "xss-028-001",
+      "section": "References",
+      "hash": "8d815bc8f9270ec458f40d1d786271a25665c6d3f8a1e4d7f5df8526ff18f7e5"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "xss-028",
+      "chunkId": "xss-028-002",
+      "section": "References",
+      "hash": "02bfa08f7d78484642f77cb70422b7d89f898742cc4d1a37868e12fbb10bfaab"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-001",
+      "chunkId": "html5-001-001",
+      "section": "Introduction",
+      "hash": "2acb7987249e2b4c810019b6d8d1981e8891e6d85f98c8500dcfb2424a99985c"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-002",
+      "chunkId": "html5-002-001",
+      "section": "Web Messaging",
+      "hash": "06c962bfb02de1655d8b539aebef0c70087af5c31f212d42c12e9f854614dcf1"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-002",
+      "chunkId": "html5-002-002",
+      "section": "Web Messaging",
+      "hash": "bd24b22e0248147faf69a029c4e71ca49d45673e118a326b25a0ce1f8ee0ce2c"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-002",
+      "chunkId": "html5-002-003",
+      "section": "Web Messaging",
+      "hash": "28b5420687e632b8deddc95a163d4fbec0390bd15c6cd047b86901f7eb34f3fc"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-002",
+      "chunkId": "html5-002-004",
+      "section": "Web Messaging",
+      "hash": "48f0118578ae064c125b2f09da1bd3d408137f06f6719c45d01ebf53567504e1"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-003",
+      "chunkId": "html5-003-001",
+      "section": "Cross Origin Resource Sharing",
+      "hash": "e9753a116c0e09f43676298c6e134d3eec77ec4ed6f5a0c955460d737ac417a6"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-003",
+      "chunkId": "html5-003-002",
+      "section": "Cross Origin Resource Sharing",
+      "hash": "5aaa2a2ff38d4ef997270ac45366ce4b609abbc08c48ebf0769232aa97c460ee"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-003",
+      "chunkId": "html5-003-003",
+      "section": "Cross Origin Resource Sharing",
+      "hash": "5f901f1c8593589bda6ece0cfd9c6a2b78d59ddb8872d980c65d84e9bdcd401f"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-004",
+      "chunkId": "html5-004-001",
+      "section": "WebSockets",
+      "hash": "949ddd0f067ef196d529fec5111f6e897423291795a4a851fd7a1fa8548568f9"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-005",
+      "chunkId": "html5-005-001",
+      "section": "Server-Sent Events",
+      "hash": "58af0b0311cc6853aaddbcede02452ac37c609dddc1ef722c40388b73970762d"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-006",
+      "chunkId": "html5-006-001",
+      "section": "Local Storage",
+      "hash": "1c4f2f3db032ebe243ab3ee507146b8faca27eaca6a702dea8b8e5a1db2ab9a8"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-006",
+      "chunkId": "html5-006-002",
+      "section": "Local Storage",
+      "hash": "05d0118cb48d3facce80f16b9e6e4bd1ba38411da7b0a7aefc9ca49ba8ba0a22"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-006",
+      "chunkId": "html5-006-003",
+      "section": "Local Storage",
+      "hash": "d49ef5d710231076a306ae46644fe53a058bc0b1b11fb9ea1ae0dbda7a990266"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-007",
+      "chunkId": "html5-007-001",
+      "section": "Client-side databases",
+      "hash": "1854b73f10143449a175e4caa56a902293cf9c85d4a805968b5dcd9d57334d45"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-007",
+      "chunkId": "html5-007-002",
+      "section": "Client-side databases",
+      "hash": "6f634c1f449fb968902b05136e159936c9ec3cda016b8169069b41a81df56abb"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-007",
+      "chunkId": "html5-007-003",
+      "section": "Client-side databases",
+      "hash": "ca589957af9d8ea240cd22b96bc80524cc9b3b5359ca921f27551d7c141d680f"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-008",
+      "chunkId": "html5-008-001",
+      "section": "Geolocation",
+      "hash": "0c801a4197a9dacfee8d45614da66877ce08b7fbce0543cad9cc7d4bc32c7fa6"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-009",
+      "chunkId": "html5-009-001",
+      "section": "Web Workers",
+      "hash": "d0df2e59cf1d11e0f1116e534c246873c66528dcadcc06556ac3d34a7708dac7"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-010",
+      "chunkId": "html5-010-001",
+      "section": "Tabnabbing",
+      "hash": "0462823d8983f773d488c9e4ceac88d08ac679ba917d41db5219aaa7b367cfc8"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-010",
+      "chunkId": "html5-010-002",
+      "section": "Tabnabbing",
+      "hash": "d17859efd90005c8da4877972929f6e3a6bf8078f73b3efcfc39668f3ac4b639"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-010",
+      "chunkId": "html5-010-003",
+      "section": "Tabnabbing",
+      "hash": "f004f408f3f61c5881d1ce9ddecc44a707c6aa62f4a08330f3634e265b7cc089"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-010",
+      "chunkId": "html5-010-004",
+      "section": "Tabnabbing",
+      "hash": "f6d47106756b8672d482497bba0ddaac55673bc19c8c75c86f5e4344115654d0"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-010",
+      "chunkId": "html5-010-005",
+      "section": "Tabnabbing",
+      "hash": "afe406359e0f285ba20a2dff99f96ffcf245ebf9fed7d080f0e204d154e819c5"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-011",
+      "chunkId": "html5-011-001",
+      "section": "Sandboxed frames",
+      "hash": "fbd032a9e97074f178ae716aeba02695718ee6790585de88e36c11a199b5dc88"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-011",
+      "chunkId": "html5-011-002",
+      "section": "Sandboxed frames",
+      "hash": "221f902e063528a550c47c8933269aa9d3038b78ba0db07e23d05ed5c03471b5"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-011",
+      "chunkId": "html5-011-003",
+      "section": "Sandboxed frames",
+      "hash": "99c96d01a232a561653f5bd4cace259390bd1502b8243a35fc5b41f52de8d185"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-012",
+      "chunkId": "html5-012-001",
+      "section": "Credential and Personally Identifiable Information (PII) Input hints",
+      "hash": "193d98308b5cbd511a68c69faf39f224ebe15f1833fa20874d217ffa31cd6861"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-012",
+      "chunkId": "html5-012-002",
+      "section": "Credential and Personally Identifiable Information (PII) Input hints",
+      "hash": "766f30e41d26ffc378024e187b8bcdaee60024cd86726754ef6b140c4223efa9"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-013",
+      "chunkId": "html5-013-001",
+      "section": "Offline Applications",
+      "hash": "dccd3aee39451a2ccb1938096e85a58278c39b0cfbae15c134d39b09594c766d"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-013",
+      "chunkId": "html5-013-002",
+      "section": "Offline Applications",
+      "hash": "495cf453477bfb7a47fec47d849f6e40c51ed9ff06a411d06cb9d458af3182de"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-013",
+      "chunkId": "html5-013-003",
+      "section": "Offline Applications",
+      "hash": "4d529a8d354595735aca9dc2f6ed3f2801a1a165950aae89e3044f9f604b80eb"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-014",
+      "chunkId": "html5-014-001",
+      "section": "Progressive Enhancements and Graceful Degradation Risks",
+      "hash": "308a2a4d17d6fad09e411d902441691b763061c40394d10e0a4863f1561751d9"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-015",
+      "chunkId": "html5-015-001",
+      "section": "HTTP Headers to enhance security",
+      "hash": "3ed4f5ae4e01929e3053c7671d6de01b1316560652068bb9f7112a65f819b97b"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "html5-016",
+      "chunkId": "html5-016-001",
+      "section": "References",
+      "hash": "2b61f5db15fe1166e5e955de2dfb7f50ca0f3804562570e0567033f20384c2b6"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-001",
+      "chunkId": "third-party-js-001-001",
+      "section": "Introduction",
+      "hash": "fd044864dc9adbc279cd6f6d73bfe3328e9c2458a93080ec137972b70b119ff5"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-001",
+      "chunkId": "third-party-js-001-002",
+      "section": "Introduction",
+      "hash": "cb49d1625c761eac0a911f758b4c15259982db51ad8e11c14fac4abe2d29fec6"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-002",
+      "chunkId": "third-party-js-002-001",
+      "section": "Major risks",
+      "hash": "a2c964d8d0d060280ed621bb14b9c1d82ad4bc3ebc8f3c43a9c8343703c7b619"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-002",
+      "chunkId": "third-party-js-002-002",
+      "section": "Major risks",
+      "hash": "e6f1fcf238d2443e75fcb874434cb2e124ba2c414c87c98cb8bc878df246f025"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-003",
+      "chunkId": "third-party-js-003-001",
+      "section": "Risk 1: Loss of control over changes to the client application",
+      "hash": "434d256d717521a6d4eebeeb954da4bded7bc9e01eb6781b8f80f52afc39d319"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-004",
+      "chunkId": "third-party-js-004-001",
+      "section": "Risk 2: Execution of arbitrary code on client systems",
+      "hash": "9300bde945b922ca0ba87e524ec3b4822541d5eafd62563591c2b2d625cc0548"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-004",
+      "chunkId": "third-party-js-004-002",
+      "section": "Risk 2: Execution of arbitrary code on client systems",
+      "hash": "994b56ada099cd2f452b3b45d86df57f72df0e9532ce0b39d1644ab532a545f9"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-004",
+      "chunkId": "third-party-js-004-003",
+      "section": "Risk 2: Execution of arbitrary code on client systems",
+      "hash": "fcb4064d5db59af0fe52cd0d2352d82281642471b536d9cf90b4fc41de045c87"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-004",
+      "chunkId": "third-party-js-004-004",
+      "section": "Risk 2: Execution of arbitrary code on client systems",
+      "hash": "d34178cc1a55a2efe04e1227cbbbd1920d6dba64ac4b0c8a91242e512c00ccc4"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-005",
+      "chunkId": "third-party-js-005-001",
+      "section": "Risk 3: Disclosure of sensitive information to 3rd parties",
+      "hash": "f72fa64d51f0dfef92e03e49fee595dfdeb8ec9bc13ff3575f929f1e9317c766"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-005",
+      "chunkId": "third-party-js-005-002",
+      "section": "Risk 3: Disclosure of sensitive information to 3rd parties",
+      "hash": "54d4b8b8afc01ee15e910a656862da101cdc2cfc860a74c031138a3c7cd8f9c7"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-005",
+      "chunkId": "third-party-js-005-003",
+      "section": "Risk 3: Disclosure of sensitive information to 3rd parties",
+      "hash": "0259acd3a1aca316561edb41d91413a6d649aa9b203f8562751d1a01b2d7a79a"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-006",
+      "chunkId": "third-party-js-006-001",
+      "section": "Third-party JavaScript Deployment Architectures",
+      "hash": "0f5bce705dd8e5170aa75a6fc502a98a02ebddb56e7b93e9ff832d7982d90814"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-007",
+      "chunkId": "third-party-js-007-001",
+      "section": "Vendor JavaScript on page",
+      "hash": "289e582bc4c63c6b763e0ec6a1cd1899a67a66304ebe114c5094606f7b290550"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-008",
+      "chunkId": "third-party-js-008-001",
+      "section": "JavaScript Request to Vendor",
+      "hash": "387071e64c673070bc219265b42a087afd64e80e28f90360b426aad1486e9f79"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-008",
+      "chunkId": "third-party-js-008-002",
+      "section": "JavaScript Request to Vendor",
+      "hash": "894b787784c679557869b284c48ff29f5643f1b543cc6f84fd0c7b546c4f6db4"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-009",
+      "chunkId": "third-party-js-009-001",
+      "section": "Indirect request to Vendor through Tag Manager",
+      "hash": "61c710c1784e8caf43482171eae5308b6647b8cd4ea67612d718434d47ea8d78"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-009",
+      "chunkId": "third-party-js-009-002",
+      "section": "Indirect request to Vendor through Tag Manager",
+      "hash": "c65302943eb12348f04255a15323383eda352edbc0154a2ce63064144c365e3f"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-009",
+      "chunkId": "third-party-js-009-003",
+      "section": "Indirect request to Vendor through Tag Manager",
+      "hash": "2a54b412a85431704776ce98ab7e297ab2fcb12aef335b0cb1c429530f683a4e"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-009",
+      "chunkId": "third-party-js-009-004",
+      "section": "Indirect request to Vendor through Tag Manager",
+      "hash": "d38097f8d7160601a11a0d0584734afdfe21c008af8dac3473591102d2231720"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-010",
+      "chunkId": "third-party-js-010-001",
+      "section": "Security Problems with requesting Tags",
+      "hash": "02872fbd1ab5c10646b05ae5930f205f735ae4a95bf2b020f407661f389e1d17"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-011",
+      "chunkId": "third-party-js-011-001",
+      "section": "Server Direct Data Layer",
+      "hash": "0efdb54ba1f6f7b2c759fc4fee7357df7d1d05f025154632fb17d23608b4e491"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-011",
+      "chunkId": "third-party-js-011-002",
+      "section": "Server Direct Data Layer",
+      "hash": "aae64f45c86786d369e7e462c848ce2967f4ffcedece87ee975869baea785410"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-011",
+      "chunkId": "third-party-js-011-003",
+      "section": "Server Direct Data Layer",
+      "hash": "3c840a9e6d94b027cf1ae207201bc65727ebcae96b5e3d2dfc53c1e52086b183"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-011",
+      "chunkId": "third-party-js-011-004",
+      "section": "Server Direct Data Layer",
+      "hash": "e2a0da558e878cb251942736872ec68afb7425d125757148c8d3961321843dee"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-012",
+      "chunkId": "third-party-js-012-001",
+      "section": "Server Direct Data Layer",
+      "hash": "af2e37a3545b2a5975e4ebd6c09fbe92a9436230e3c3905ff690bd1305cbb01d"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-012",
+      "chunkId": "third-party-js-012-002",
+      "section": "Server Direct Data Layer",
+      "hash": "ea7ee9005f78f4347375cfd1ed6d214af4b00a29a63d69b85ca1495ce55e0894"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-012",
+      "chunkId": "third-party-js-012-003",
+      "section": "Server Direct Data Layer",
+      "hash": "f6d7e354e90a355c2348eb07114141be8240c76b1f8f5de585b6255d40a5caed"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-012",
+      "chunkId": "third-party-js-012-004",
+      "section": "Server Direct Data Layer",
+      "hash": "6867b6dc31b77bc0bcc6ddfb5e1c8dfd0378583eb73de6b27bcb571250be4a7c"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-012",
+      "chunkId": "third-party-js-012-005",
+      "section": "Server Direct Data Layer",
+      "hash": "e48af5aa25878f088a13757c691ab48cab3268af6e04bf5327ca332466f051a6"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-013",
+      "chunkId": "third-party-js-013-001",
+      "section": "Indirect Requests",
+      "hash": "ec6bdfdbf72c80d83cbc0afe32aba4fcb6d6cf8606dabbf7557d0a9848ab1161"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-014",
+      "chunkId": "third-party-js-014-001",
+      "section": "Sandboxing Content",
+      "hash": "bca0ee493e8beb224a50a63fe7aa929f613c893341135b2242a77debe1bdd8fd"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-015",
+      "chunkId": "third-party-js-015-001",
+      "section": "Subresource Integrity",
+      "hash": "ed375ba2d4f37cec949fbebfa18d4683edba4779d78b9490b25aa64ddca13184"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-015",
+      "chunkId": "third-party-js-015-002",
+      "section": "Subresource Integrity",
+      "hash": "f92ec2e8eeebcb0d8ffc1103550ecf978847a392d9a231c3ecd1c014f293af67"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-016",
+      "chunkId": "third-party-js-016-001",
+      "section": "Keeping JavaScript libraries updated",
+      "hash": "ff41d585e68094388d1526405e064516585bfa91d4f9efea382b2150af1913fa"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-017",
+      "chunkId": "third-party-js-017-001",
+      "section": "Sandboxing with iframe",
+      "hash": "15c53d8da23db621e2e5f00983a917d91f7c589d982295d90abfaf5ae8359ff5"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-017",
+      "chunkId": "third-party-js-017-002",
+      "section": "Sandboxing with iframe",
+      "hash": "33f25ef107d9a633a1e2ca8571e3e4c95e265779037666860fb526a6a2c0ef2c"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-017",
+      "chunkId": "third-party-js-017-003",
+      "section": "Sandboxing with iframe",
+      "hash": "f65078cb2677bf8d14fa7354c01c257f581c6514262c3973094a20eebe748e33"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-017",
+      "chunkId": "third-party-js-017-004",
+      "section": "Sandboxing with iframe",
+      "hash": "f0f8510d82a84ad68849162977d77cd6cad8ede8a771eece76bc0a041a435f16"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-018",
+      "chunkId": "third-party-js-018-001",
+      "section": "Virtual iframe Containment",
+      "hash": "0a421b33a8156d9fa67eaf1ebfb430e62fd3e1777e19e7e90f7dd2f07bc6cc8e"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-019",
+      "chunkId": "third-party-js-019-001",
+      "section": "Vendor Agreements",
+      "hash": "326ba52f4c6cd5eaea64c147789e5cfd659762d968a7282e5d2854ee2a89dd65"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-020",
+      "chunkId": "third-party-js-020-001",
+      "section": "MarTechSec",
+      "hash": "9777dc2a932ec7adc4fe7c4bf6c9b4d7ace6569b7d557416b060f2febf6a9e15"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-021",
+      "chunkId": "third-party-js-021-001",
+      "section": "MarSecOps",
+      "hash": "2de6f987666ddb0a8438e3bea66c3385503150019b143b14ae7d8956053b9d28"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-021",
+      "chunkId": "third-party-js-021-002",
+      "section": "MarSecOps",
+      "hash": "231f2b59bddb516950290d7483a127ddb71ca732797e3c1d723b1da20f58587e"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "third-party-js-022",
+      "chunkId": "third-party-js-022-001",
+      "section": "References",
+      "hash": "f447446c9593519bc187202a9aea7a10fa54c357811d670625ff75f0a5f25233"
+    }
+  ]
+}

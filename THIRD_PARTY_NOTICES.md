@@ -74,3 +74,9 @@ foi usada nos testes do spike. A auditoria da proveniência, licenças, avisos e
 no pacote definitivo é obrigatória na T060. A distribuição do build deve incluir este arquivo e a
 licença do projeto, atualizados conforme a auditoria do artefato efetivo. A stack está aprovada para
 desenvolvimento, não para publicação.
+
+## Conhecimento relacionado — V10/V11
+
+O pacote incorpora trechos derivados de quatro textos da OWASP Cheat Sheet Series na revisão `f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89`, sob CC-BY-SA-4.0. Fontes versionadas, adaptações e autoria constam em `knowledge/ATTRIBUTION.md`; a licença integral está em `knowledge/OWASP-LICENSE.md` no build.
+
+Vetores pré-computados usam Xenova/all-MiniLM-L6-v2 na revisão `b93c588d2682bc2c3ced0fae8a50f3f48004185a`. Não são incorporados pesos, ONNX runtime ou Transformers.js ao runtime da extensão. A declaração Apache-2.0 foi verificada na revisão posterior `751bff37182d3f1213fa05d7196b954e230abad9` com os mesmos blobs dos quatro arquivos do modelo; a revisão antiga não traz essa declaração no model card. O build inclui `knowledge/MODEL-PROVENANCE.json` e `knowledge/MODEL-LICENSE.txt`. A auditoria final do pacote e das demais dependências continua pendente na entrega da V1.

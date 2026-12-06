@@ -1,6 +1,6 @@
 # Especificação funcional: WebSentinelKit V1
 
-**Estado:** escopo e reconciliação V01 aprovados. Constitution 3.0.0. O planejamento anterior está preservado na tag `v0.2.0-technical-validation`. Nenhuma funcionalidade V1 é considerada concluída por esta revisão.
+**Estado:** escopo e reconciliação V01 aprovados. Constitution 3.1.0 (emenda de idioma aprovada). O planejamento anterior está preservado na tag `v0.2.0-technical-validation`. Estado de implementação: V01–V11 concluídas, 11/14 (78,6%), com GO humano da expansão SEC-006. V12–V14 continuam pendentes; a V1 ainda não está aprovada para publicação.
 
 ## Histórias e aceitação
 
@@ -18,7 +18,7 @@ Para cada finding, apresentar recomendação determinística e referências OWAS
 
 ## Requisitos funcionais
 
-- **RF-001**: Side Panel único em inglês para início voluntário, progresso, quatro avaliações, cobertura, findings e recomendações.
+- **RF-001**: Side Panel único, com en-US como idioma padrão e pt-BR como alternativa selecionável, para início voluntário, progresso, quatro avaliações, cobertura, findings e recomendações. Implementação bilíngue pertence à V13, conforme autorização explícita do responsável.
 - **RF-002**: análise passiva, sem exploração, payloads de ataque, requisições ou reload para testes. **RF-002a**: observação HTTP e reload para headers estão adiados. **RF-002b**: somente documento principal, localStorage da origem e sessionStorage da aba, e recursos referenciados por esse documento; não analisar iframes, outras abas ou aplicações alheias.
 - **RF-003**: exatamente uma avaliação para cada regra SEC-005, SEC-006, SEC-009 e SEC-010; estados `PASSED`, `FAILED`, `NOT_APPLICABLE`, `NOT_EVALUATED`, com justificativas e cobertura.
 - **RF-004**: precedência: `NOT_APPLICABLE` quando comprovado; depois `FAILED` quando condição aplicável comprovada, inclusive com cobertura parcial; depois `NOT_EVALUATED` por insuficiência; `PASSED` somente com cobertura suficiente e sem risco previsto. Dados ausentes nunca comprovam segurança.
@@ -29,6 +29,7 @@ Para cada finding, apresentar recomendação determinística e referências OWAS
 - **RF-009/009b**: recuperação semântica local real sobre quatro fontes OWASP versionadas e rastreáveis, usando embeddings pré-computados de chunks e quatro consultas canônicas. Verificar IDs, versão, origem e integridade antes do uso; referências válidas não comprovam fundamentação semântica. Sem banco vetorial, inferência de embeddings durante scan, backend ou framework adicional de RAG. Geração por LLM e controles associados são adiados; a IA não cria findings nem modifica severidade ou confiança.
 - **RF-009a**: nenhum download de modelo durante scan; downloads futuros requerem ação explícita do usuário, sem dados da aplicação.
 - **RF-010**: testes positivos, negativos e de borda para cada regra, demonstração mínima local e documentação bilíngue.
+- **RF-011**: internacionalização local em en-US (padrão) e pt-BR, incorporada à V13. O seletor do Side Panel traduz interface, findings, recomendações, estados, severidades, ambas as confianças, mensagens, motivos de cobertura e limitações, sem nova análise. Traduções locais dos trechos OWASP efetivamente recuperados devem preservar sentido e identificadores, permitir consultar o original e identificar explicitamente conteúdo traduzido; ausência ou incompatibilidade de tradução usa o original com indicação. Referências, revisões, atribuições e licenças são preservadas. Idioma não altera embeddings, consultas, rankings, avaliações, severidade, confiança ou identidade. Operação offline, sem APIs externas, LLM, dependências ou permissões novas.
 
 A definição estrutural de JWT é: três partes separadas por pontos; as duas primeiras são Base64URL decodificáveis contendo objetos JSON; a terceira pode estar vazia ou conter caracteres Base64URL. Assinatura, validade e finalidade não são verificadas.
 
@@ -107,3 +108,15 @@ Operação local-first sem backend próprio ou banco de dados; permissões míni
 ## Roadmap
 
 V1.1: HTTP Security; V1.2: Session Security; V1.3: Advanced Intelligence. Headers e associação resposta–documento, cookies e associação aba/documento/store/partição, correlações e inferência generativa seguem bloqueados conforme os checkpoints históricos até evidência e aprovação aplicáveis. Nenhum resultado negativo anterior é convertido em aprovação.
+
+## Aceitação bilíngue — V13, aprovada para planejamento
+
+1. Inicialização usa en-US; seletor oferece en-US e pt-BR. A troca reexibe o mesmo resultado e estado em memória, sem novo gesto de análise, coleta, inferência ou execução do recuperador por causa do idioma.
+2. Interface, findings, remediações, estados, severidades, duas confianças, mensagens, motivos de cobertura e limitações dos fluxos previstos têm traduções locais completas e semanticamente equivalentes; códigos e valores canônicos dos contratos permanecem inalterados.
+3. Cada trecho OWASP traduzido corresponde ao texto original pelo ID, revisão e hash. O usuário pode consultar o original e reconhece qual conteúdo foi traduzido. Tradução ausente ou de outra revisão/hash recai para o original com indicação explícita, sem referência inventada.
+4. Testes da V13 devem verificar completude dos dicionários tipados, troca de idioma sem nova análise nem mudança de resultado/ranking, tradução/original e fallback. Demonstração no Chrome deve cobrir ambos os idiomas e funcionamento offline.
+5. V14 valida o pacote bilíngue final e suas atribuições/licenças; V12 continua obrigatória para publicação. Aprovação deste planejamento não inicia V13 nem conclui V11.
+
+## Expansão contextual SEC-006 — autorização e aceitação V11
+
+Apenas para SEC-006, resolver o texto completo dos pais dos hits recuperados pelo vínculo de ID/fonte/revisão existente. Validar hash do corpus pai, referências e texto; deduplicar pais compartilhados e preservar os IDs dos filhos associados. Exibir contexto original separado dos trechos recuperados, com fonte/revisão/licença e sem score próprio. Não alterar consultas, embeddings, top 3, scores, rótulos ou outras regras. Contexto ausente/inválido não remove hits, findings ou recomendações determinísticas. Não confundir nota do produto com afirmação literal OWASP. Associação, integridade, existência, deduplicação, ranking e fallback devem ser exercitados em testes, com demonstração pertinente no Chrome. A expansão não melhora nem reavalia as métricas históricas. O parecer humano final aprovou V11 com a condição de manter o pai como contexto adicional, sem apresentá-lo como afirmação literal específica da OWASP sobre JWT em sessionStorage. V12 permanece obrigatória antes de publicar.

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "status": "BASELINE_QUALITY_GATE_NOT_MET",
+  "originalArtifacts": {
+    "corpus.json": "fd976e54a028dc9ca30b51947e665226e810b682237026148b8673b1bdf43d1f",
+    "index.json": "3e8b5ec04a59ec8e0416b5ad26af300b9dcd1f6f557a2eb8b7816949d36a228d",
+    "relevance.json": "75f9d9f836a88f543d6f3687fcfbbab2b7ec9f7fe294e09b2b2fbaf6dcde0f12",
+    "evaluation.json": "63fd0d15c0eae73751bc893ca9b460c7e45711d0f2b9579c286754d2a7313006"
+  },
+  "relevanceSha256": "a84b481234e58d21d6fb3af99bc331cc1f773086ddd51bbc513ef94ce2a58825",
+  "derivation": "Retain every chunk and unchanged embedding from the four approved sources; retain four unchanged canonical query vectors. No re-embedding, re-chunking or manual ranking selection.",
+  "sources": [
+    {
+      "sourceId": "csp",
+      "title": "Content Security Policy",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "4d5e2f4d1c42ae58672fabb8088b2254ce5e6990432b58e110604942f14b34d0",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "xss",
+      "title": "Cross Site Scripting Prevention",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e4bbeced6010bb9029061910e97f01f4391cb8b89d1a0f31a390ca5a00a5e9a8",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "html5",
+      "title": "HTML5 Security",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e60bd4a55f5233938ffcbb3fdf429f13cdc663b8e659a77aeb633bc1e37d2c96",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "third-party-js",
+      "title": "Third Party Javascript Management",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "2fe93a65dc1fb97535ecefb22e927ed9c5b84fcfca1b4336e8965c49a01e3715",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.md"
+    }
+  ],
+  "chunks": 102,
+  "dimensions": 384,
+  "model": {
+    "id": "Xenova/all-MiniLM-L6-v2",
+    "revision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "fileHashes": {
+      "config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+    },
+    "parameters": {
+      "dtype": "q8",
+      "device": "cpu",
+      "pooling": "mean",
+      "normalize": true,
+      "truncation": true,
+      "tokenizerMaxLength": 512
+    },
+    "localWeightsPresent": false,
+    "licenseAudit": "PENDING: pinned revision license is not confirmed by available historical evidence; no model weights are distributed."
+  },
+  "artifacts": {
+    "sources/Content_Security_Policy_Cheat_Sheet.md": {
+      "sha256": "4d5e2f4d1c42ae58672fabb8088b2254ce5e6990432b58e110604942f14b34d0",
+      "bytes": 18946
+    },
+    "sources/Cross_Site_Scripting_Prevention_Cheat_Sheet.md": {
+      "sha256": "e4bbeced6010bb9029061910e97f01f4391cb8b89d1a0f31a390ca5a00a5e9a8",
+      "bytes": 31821
+    },
+    "sources/HTML5_Security_Cheat_Sheet.md": {
+      "sha256": "e60bd4a55f5233938ffcbb3fdf429f13cdc663b8e659a77aeb633bc1e37d2c96",
+      "bytes": 16739
+    },
+    "sources/Third_Party_Javascript_Management_Cheat_Sheet.md": {
+      "sha256": "2fe93a65dc1fb97535ecefb22e927ed9c5b84fcfca1b4336e8965c49a01e3715",
+      "bytes": 24293
+    },
+    "sources/LICENSE.md": {
+      "sha256": "2b47ecdd5078e948395bc5980226933854228ff688f10d1dd059208be4956084",
+      "bytes": 18637
+    },
+    "corpus.json": {
+      "sha256": "f9262ce8321466ac9a990db164f34782cec7d98cb6eb8dc9d569d80b27a167ba",
+      "bytes": 119263
+    },
+    "index.json": {
+      "sha256": "b48608dcfe4ac40698fea58d25680e56156544f5b4938526abe25facdadaa797",
+      "bytes": 869092
+    },
+    "evaluation.json": {
+      "sha256": "52c9158734b7c68f5811d14715c6d3720b8b73dd7bfbb0755d3a36fd3e0d6f90",
+      "bytes": 19158
+    }
+  },
+  "qualityGate": {
+    "met": false,
+    "meanHitAt3": 1,
+    "meanPrecisionAt3": 0.3333333333333333,
+    "precisionCeiling": 0.41666666666666663,
+    "humanReview": "PENDING"
+  }
+}

@@ -1,9 +1,9 @@
-import type { PartialResult } from '../collectors/partial-result';
+import type { PanelState } from './protocol';
 
-type CompleteResult = Extract<PartialResult, { phase: 'COMPLETE' }>;
-export type ViewState = { current: PartialResult; previous?: CompleteResult };
+type CompleteResult = Extract<PanelState, { phase: 'COMPLETE' }>;
+export type ViewState = { current: PanelState; previous?: CompleteResult };
 
-export function updateViewState(state: ViewState, next: PartialResult, replayed = false): ViewState {
+export function updateViewState(state: ViewState, next: PanelState, replayed = false): ViewState {
   // The initial port snapshot may replay a scan started before disconnection.
   // Only a subsequent SCANNING broadcast signals a new toolbar action.
   if (state.current.phase === 'INTERRUPTED' && (replayed || next.phase === 'IDLE' || next.phase === 'COMPLETE')) return state;

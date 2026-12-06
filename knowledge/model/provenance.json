@@ -1,0 +1,36 @@
+{
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "embeddingRevision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+  "license": "Apache-2.0",
+  "licenseEvidenceRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+  "licenseEvidenceUrl": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+  "licenseEvidenceSha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+  "licenseObservation": "Embedding revision model card has no explicit license. A later Apache-2.0 model card publishes the same four file Git blob IDs and the same quantized weight SHA-256. No weights are bundled with the extension.",
+  "files": [
+    {
+      "file": "config.json",
+      "bytes": 650,
+      "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "gitBlobSha1": "72147e4ff4426ebedbfa2146c4a0999def51a313"
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 711661,
+      "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "gitBlobSha1": "c17ed520ed8438736732a54957a69306b8822215"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 366,
+      "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "gitBlobSha1": "37fca74771bc76a8e01178ce3a6055a0995f8093"
+    },
+    {
+      "file": "onnx/model_quantized.onnx",
+      "bytes": 22972370,
+      "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+      "gitBlobSha1": "bdb02d11c4446148e92a9210ab4d1013b3450a72"
+    }
+  ],
+  "totalBytes": 23685047
+}

@@ -1,7 +1,8 @@
+import { completeState } from '../fixtures/scan';
 import { describe, expect, it } from 'vitest';
 import { updateViewState } from '../../src/sidepanel/view-state';
 
-const complete = { phase: 'COMPLETE', evaluation: 'FAILED', coverage: 'COMPLETE' } as const;
+const complete = completeState();
 const lost = { phase: 'INTERRUPTED', reason: 'CONNECTION_LOST' } as const;
 
 describe('panel view state', () => {

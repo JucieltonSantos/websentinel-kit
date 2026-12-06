@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>WebSentinelKit local fixture</title></head><body>
 <h1>WebSentinelKit local fixture</h1>
-<p>This local page contains only a synthetic example. Use <a href="/clean.html">the clean page</a> for a negative control.</p>
-<script>localStorage.setItem('synthetic-fixture', 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMifQ.');</script>
+<p>This controlled page stores synthetic JWT-like data in both storage areas and references a local external script without SRI.</p>
+<p>On HTTPS, the declared HTTP resources also demonstrate SEC-009. Resource references do not establish successful loading.</p>
+<p><a href="/clean.html">Clean page</a> · <a href="/integrity.html">Declared SRI control</a></p>
+<img src="http://127.0.0.1:4180/pixel.svg" alt="Controlled local resource" width="24" height="24">
+<script>
+const synthetic = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMifQ.';
+localStorage.removeItem('synthetic-fixture');
+localStorage.setItem('synthetic-local-fixture', synthetic);
+sessionStorage.setItem('synthetic-session-fixture', synthetic);
+</script>
+<script src="http://127.0.0.1:4180/controlled.js"></script>
 </body></html>

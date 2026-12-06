@@ -94,13 +94,14 @@ desse escopo DEVE receber aprovação explícita do responsável pelo projeto an
 
 ## Fluxo e Padrões de Engenharia
 
-- A constituição, as especificações, o planejamento, as tarefas e as decisões arquiteturais DEVEM
-  ser escritos em português brasileiro.
+- A constituição, a documentação SDD (incluindo especificações, planejamento e tarefas) e as
+  decisões arquiteturais DEVEM ser escritas em português brasileiro.
 - A comunicação e as explicações do agente de desenvolvimento DEVEM ser em português brasileiro.
-- Código-fonte, variáveis, funções, classes, testes automatizados e mensagens de commit DEVEM ser
-  escritos em inglês.
-- A interface da extensão DEVE ser em inglês.
-- O README DEVE estar disponível em português brasileiro e em inglês.
+- Código-fonte, identificadores (variáveis, funções e classes), testes automatizados e mensagens
+  de commit DEVEM ser escritos em inglês.
+- A interface da extensão DEVE usar en-US como idioma padrão e oferecer pt-BR como idioma
+  alternativo selecionável.
+- O README DEVE estar disponível em português brasileiro (pt-BR) e em inglês (en-US).
 - As mensagens de commit DEVEM seguir Conventional Commits.
 - O código DEVE ser legível, sustentável e testável.
 - As premissas técnicas DEVEM ser validadas antes da introdução de dependências, e a validação e o
@@ -137,8 +138,15 @@ A migração para a versão 3.0.0 reconcilia especificação, planejamento, cont
 quatro regras e fontes da V1; o planejamento anterior permanece no histórico Git na tag
 `v0.2.0-technical-validation`. Resultados e bloqueios históricos não são reclassificados.
 
+A emenda 3.1.0, aprovada explicitamente pelo responsável em 2026-12-06, permite pt-BR como
+idioma alternativo da interface e mantém en-US como padrão. Código-fonte, identificadores,
+testes e commits permanecem em inglês; documentação SDD permanece em português brasileiro e
+o README é bilíngue. A migração da interface será implementada na V13 e validada na V14, sem
+alterar os gates de segurança da V12. Esta emenda não implementa internacionalização nem
+altera os demais princípios ou o escopo técnico da análise.
+
 Especificações, planos e alterações DEVEM ser revisados quanto à conformidade com estes princípios e
 com o escopo antes da aceitação. Revisores DEVEM registrar e resolver violações; qualquer exceção
 proposta exige uma emenda aprovada à constituição, e não uma dispensa não documentada.
 
-**Versão**: 3.0.0 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-12-02
+**Versão**: 3.1.0 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-12-06

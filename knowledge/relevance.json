@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "originalRelevanceSha256": "75f9d9f836a88f543d6f3687fcfbbab2b7ec9f7fe294e09b2b2fbaf6dcde0f12",
+  "methodology": "Inherited source and section labels, intersected with the four approved sources; labels are not changed after ranking. Weak historical labels are not human semantic approval.",
+  "thresholds": {
+    "hitAt3": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "canonical": [
+    {
+      "ruleId": "SEC-005",
+      "query": "A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?",
+      "relevant": [
+        [
+          "html5",
+          "Local Storage"
+        ]
+      ],
+      "excludedLabels": [
+        [
+          "session",
+          "HTML5 Web Storage API"
+        ]
+      ]
+    },
+    {
+      "ruleId": "SEC-006",
+      "query": "A JWT-like value is present in sessionStorage and may be accessible to JavaScript. What are the risks?",
+      "relevant": [
+        [
+          "html5",
+          "Local Storage"
+        ]
+      ],
+      "excludedLabels": [
+        [
+          "session",
+          "HTML5 Web Storage API"
+        ]
+      ]
+    },
+    {
+      "ruleId": "SEC-009",
+      "query": "An HTTPS document references an HTTP resource. How can insecure or mixed content be prevented?",
+      "relevant": [
+        [
+          "csp",
+          "Upgrading insecure requests"
+        ],
+        [
+          "html5",
+          "Web Messaging"
+        ]
+      ],
+      "excludedLabels": []
+    },
+    {
+      "ruleId": "SEC-010",
+      "query": "An external script is missing an integrity attribute. How does Subresource Integrity protect a third-party script?",
+      "relevant": [
+        [
+          "third-party-js",
+          "Subresource Integrity"
+        ]
+      ],
+      "excludedLabels": []
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "SEC-005-alt-1",
+      "ruleId": "SEC-005",
+      "query": "What guidance applies to sensitive values accessible through localStorage and XSS?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-005-alt-2",
+      "ruleId": "SEC-005",
+      "query": "Why should session identifiers not be stored in browser localStorage?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-006-alt-1",
+      "ruleId": "SEC-006",
+      "query": "What exposure remains when sensitive data is kept in sessionStorage readable by page scripts?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-006-alt-2",
+      "ruleId": "SEC-006",
+      "query": "Does sessionStorage prevent cross site scripting from accessing stored session data?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-009-alt-1",
+      "ruleId": "SEC-009",
+      "query": "How should an HTTPS page avoid references to insecure HTTP resources?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-009-alt-2",
+      "ruleId": "SEC-009",
+      "query": "What does the upgrade-insecure-requests policy do for mixed content?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-010-alt-1",
+      "ruleId": "SEC-010",
+      "query": "How can integrity metadata protect externally hosted JavaScript?",
+      "status": "PENDING_EMBEDDING"
+    },
+    {
+      "id": "SEC-010-alt-2",
+      "ruleId": "SEC-010",
+      "query": "When should third party script tags use integrity attributes and CORS?",
+      "status": "PENDING_EMBEDDING"
+    }
+  ]
+}

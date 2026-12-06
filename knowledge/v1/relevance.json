@@ -1,0 +1,119 @@
+{
+  "version": 2,
+  "baselineRelevanceSha256": "a84b481234e58d21d6fb3af99bc331cc1f773086ddd51bbc513ef94ce2a58825",
+  "policy": "Inherited source and section relevance from the frozen baseline, applied uniformly to all child chunks in each labelled section. Labels are fixed before embeddings and ranking. Human review of actual support is still mandatory; section-level labels alone are not semantic approval.",
+  "thresholds": {
+    "hitAt3": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "canonical": [
+    {
+      "ruleId": "SEC-005",
+      "query": "A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?",
+      "relevant": [
+        [
+          "html5",
+          "Local Storage"
+        ]
+      ],
+      "relevantChunkIds": [
+        "html5-006-001",
+        "html5-006-002",
+        "html5-006-003"
+      ]
+    },
+    {
+      "ruleId": "SEC-006",
+      "query": "A JWT-like value is present in sessionStorage and may be accessible to JavaScript. What are the risks?",
+      "relevant": [
+        [
+          "html5",
+          "Local Storage"
+        ]
+      ],
+      "relevantChunkIds": [
+        "html5-006-001",
+        "html5-006-002",
+        "html5-006-003"
+      ]
+    },
+    {
+      "ruleId": "SEC-009",
+      "query": "An HTTPS document references an HTTP resource. How can insecure or mixed content be prevented?",
+      "relevant": [
+        [
+          "csp",
+          "Upgrading insecure requests"
+        ],
+        [
+          "html5",
+          "Web Messaging"
+        ]
+      ],
+      "relevantChunkIds": [
+        "csp-033-001",
+        "html5-002-001",
+        "html5-002-002",
+        "html5-002-003",
+        "html5-002-004"
+      ]
+    },
+    {
+      "ruleId": "SEC-010",
+      "query": "An external script is missing an integrity attribute. How does Subresource Integrity protect a third-party script?",
+      "relevant": [
+        [
+          "third-party-js",
+          "Subresource Integrity"
+        ]
+      ],
+      "relevantChunkIds": [
+        "third-party-js-015-001",
+        "third-party-js-015-002"
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "SEC-005-alt-1",
+      "ruleId": "SEC-005",
+      "query": "What guidance applies to sensitive values accessible through localStorage and XSS?"
+    },
+    {
+      "id": "SEC-005-alt-2",
+      "ruleId": "SEC-005",
+      "query": "Why should session identifiers not be stored in browser localStorage?"
+    },
+    {
+      "id": "SEC-006-alt-1",
+      "ruleId": "SEC-006",
+      "query": "What exposure remains when sensitive data is kept in sessionStorage readable by page scripts?"
+    },
+    {
+      "id": "SEC-006-alt-2",
+      "ruleId": "SEC-006",
+      "query": "Does sessionStorage prevent cross site scripting from accessing stored session data?"
+    },
+    {
+      "id": "SEC-009-alt-1",
+      "ruleId": "SEC-009",
+      "query": "How should an HTTPS page avoid references to insecure HTTP resources?"
+    },
+    {
+      "id": "SEC-009-alt-2",
+      "ruleId": "SEC-009",
+      "query": "What does the upgrade-insecure-requests policy do for mixed content?"
+    },
+    {
+      "id": "SEC-010-alt-1",
+      "ruleId": "SEC-010",
+      "query": "How can integrity metadata protect externally hosted JavaScript?"
+    },
+    {
+      "id": "SEC-010-alt-2",
+      "ruleId": "SEC-010",
+      "query": "When should third party script tags use integrity attributes and CORS?"
+    }
+  ],
+  "humanReview": "PENDING"
+}
