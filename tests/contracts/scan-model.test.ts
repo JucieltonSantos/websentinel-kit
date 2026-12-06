@@ -10,6 +10,14 @@ const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId
 const evidence = { evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] };
 
 describe('scan contracts', () => {
+  it('accepts a native Chromium document identifier without weakening other IDs', () => {
+    const nativeId = 'A1B2C3D4E5F60718293A4B5C6D7E8F90';
+    expect(validateScanContext({ ...context, documentId: nativeId })).toBe(true);
+    expect(validateEvidence({ ...evidence, documentId: nativeId })).toBe(true);
+    expect(validateScanContext({ ...context, documentId: '00000000000000000000000000000000' })).toBe(false);
+    expect(validateScanContext({ ...context, documentId: 'G1B2C3D4E5F60718293A4B5C6D7E8F90' })).toBe(false);
+    expect(validateScanContext({ ...context, scanId: nativeId })).toBe(false);
+  });
   it('accepts a scoped context', () => expect(validateScanContext(context)).toBe(true));
   it('rejects invalid identity and non-main frame', () => {
     expect(validateScanContext({ ...context, scanId: 'wrong' })).toBe(false);

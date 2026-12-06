@@ -4,7 +4,7 @@ Dados transitórios, exceto base de conhecimento empacotada. Não persistir evid
 
 ## ScanContext e identidade
 
-`scanId`, `tabId`, `frameId` zero, `documentId` confirmado, `navigationId` interno, origem sanitizada, instante e fase. A identidade é conferida com metadados nativos e contexto confiável. Estados existentes `IDLE → WAITING_PERMISSION → WAITING_RESPONSE_OR_RELOAD → COLLECTING → EVALUATING → COMPLETED`, ou `INTERRUPTED` a partir de estado ativo. `WAITING_RESPONSE_OR_RELOAD` é identificador legado de espera por identidade, não exige resposta HTTP ou reload. Mudança de contexto, perda essencial de autorização, aba ou worker interrompe; não misturar evidências. Ausência de snapshot atômico e ABA permanecem limitações.
+`scanId`, `tabId`, `frameId` zero, `documentId` confirmado, `navigationId` interno, origem sanitizada, instante e fase. O identificador de documento aceita UUID ou token nativo Chromium de 32 caracteres hexadecimais não nulo; os demais IDs continuam UUID. A identidade é conferida por igualdade exata com metadados nativos e contexto confiável; o formato, por si só, não confirma identidade. Estados existentes `IDLE → WAITING_PERMISSION → WAITING_RESPONSE_OR_RELOAD → COLLECTING → EVALUATING → COMPLETED`, ou `INTERRUPTED` a partir de estado ativo. `WAITING_RESPONSE_OR_RELOAD` é identificador legado de espera por identidade, não exige resposta HTTP ou reload. Mudança de contexto, perda essencial de autorização, aba ou worker interrompe; não misturar evidências. Ausência de snapshot atômico e ABA permanecem limitações.
 
 ## Evidence e Coverage
 

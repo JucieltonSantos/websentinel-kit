@@ -41,6 +41,13 @@ describe('V1 recommendation references', () => {
 });
 
 describe('content sender context', () => {
+  it('accepts a matching native Chromium document identifier and rejects a different one', () => {
+    const nativeId = 'A1B2C3D4E5F60718293A4B5C6D7E8F90';
+    const input = { version: 1, type: 'EVIDENCE', requestId: scanId, scanId, documentId: nativeId, payload: { evidence: [], coverage: [] } };
+    const origin = { id: extensionId, url: 'https://example.com/', tab: { id: 1 }, frameId: 0, documentId: nativeId };
+    expect(validateMessage(input, origin, extensionId, { tabId: 1, documentId: nativeId, scanId })).toBe(true);
+    expect(validateMessage(input, origin, extensionId, { tabId: 1, documentId: 'B1B2C3D4E5F60718293A4B5C6D7E8F90', scanId })).toBe(false);
+  });
   it('accepts a content sender only for the active tab and document', () => {
     const input = { version: 1, type: 'EVIDENCE', requestId: scanId, scanId, documentId, payload: { evidence: [], coverage: [] } };
     const origin = { id: extensionId, url: 'https://example.com/', tab: { id: 1 }, frameId: 0, documentId };

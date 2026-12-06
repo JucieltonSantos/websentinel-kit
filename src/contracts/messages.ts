@@ -1,20 +1,20 @@
 import { z } from 'zod';
-import { coverageSchema, evidenceSchema, idSchema } from './scan';
+import { coverageSchema, documentIdSchema, evidenceSchema, idSchema } from './scan';
 import { findingSchema, scanResultSchema, validateScanResult } from './results';
-const base = { version: z.literal(1), requestId: idSchema, scanId: idSchema, documentId: idSchema.optional() };
+const base = { version: z.literal(1), requestId: idSchema, scanId: idSchema, documentId: documentIdSchema.optional() };
 const boundedText = z.string().min(1).max(500).regex(/^[a-zA-Z0-9 .,;:()_-]+$/);
 const referenceSchema = z.strictObject({ sourceId: z.enum(['csp', 'xss', 'html5', 'third-party-js']), revision: boundedText, chunkId: z.string().min(1).max(160).regex(/^[a-z0-9-]+$/) });
 const recommendationSchema = z.strictObject({ findingId: idSchema, mode: z.literal('DETERMINISTIC'), text: boundedText, references: z.array(referenceSchema).max(1000), limitations: z.array(boundedText).max(1000) });
 const messageSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...base, type: z.literal('START_SCAN'), payload: z.strictObject({ tabId: z.number().int().nonnegative() }) }),
-  z.strictObject({ ...base, type: z.literal('COLLECT'), documentId: idSchema, payload: z.strictObject({ categories: z.array(z.enum(['header','meta','storage','cookie','resource'])).max(5) }) }),
-  z.strictObject({ ...base, type: z.literal('EVIDENCE'), documentId: idSchema, payload: z.strictObject({ evidence: z.array(evidenceSchema).max(1000), coverage: z.array(coverageSchema).max(5) }) }),
+  z.strictObject({ ...base, type: z.literal('COLLECT'), documentId: documentIdSchema, payload: z.strictObject({ categories: z.array(z.enum(['header','meta','storage','cookie','resource'])).max(5) }) }),
+  z.strictObject({ ...base, type: z.literal('EVIDENCE'), documentId: documentIdSchema, payload: z.strictObject({ evidence: z.array(evidenceSchema).max(1000), coverage: z.array(coverageSchema).max(5) }) }),
   z.strictObject({ ...base, type: z.literal('SCAN_STATUS'), payload: z.strictObject({ phase: z.enum(['WAITING_PERMISSION','WAITING_RESPONSE_OR_RELOAD','COLLECTING','EVALUATING','COMPLETED','INTERRUPTED']), reason: boundedText.optional(), coverage: z.array(coverageSchema).max(5).optional(), reloadRequired: z.boolean().optional() }) }),
   z.strictObject({ ...base, type: z.literal('SCAN_RESULT'), payload: scanResultSchema }),
-  z.strictObject({ ...base, type: z.literal('REQUEST_EXPLANATION'), documentId: idSchema, payload: z.strictObject({ finding: findingSchema, evidence: z.array(evidenceSchema).max(1000), chunks: z.array(referenceSchema).max(1000) }) }),
+  z.strictObject({ ...base, type: z.literal('REQUEST_EXPLANATION'), documentId: documentIdSchema, payload: z.strictObject({ finding: findingSchema, evidence: z.array(evidenceSchema).max(1000), chunks: z.array(referenceSchema).max(1000) }) }),
   z.strictObject({ ...base, type: z.literal('EXPLANATION'), payload: recommendationSchema }),
 ]);
-const senderSchema = z.object({ id: z.string(), url: z.string(), tab: z.object({ id: z.number().int().nonnegative() }).optional(), frameId: z.number().int().optional(), documentId: idSchema.optional() });
+const senderSchema = z.object({ id: z.string(), url: z.string(), tab: z.object({ id: z.number().int().nonnegative() }).optional(), frameId: z.number().int().optional(), documentId: documentIdSchema.optional() });
 type NormalizedSender = { id: string; surface: 'sidepanel' | 'background' } | { id: string; surface: 'content'; tabId: number; frameId: 0; documentId: string };
 
 // The caller must supply Chrome's native MessageSender, never message payload data.

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 export const idSchema = z.uuid();
+// Chromium uses a nonzero 128-bit hex token for native document identifiers.
+export const documentIdSchema = z.union([idSchema, z.string().regex(/^[0-9a-fA-F]{32}$/).refine(value => !/^0{32}$/.test(value))]);
 export const sourceSchema = z.enum(['header', 'meta', 'storage', 'cookie', 'resource']);
 export const phaseSchema = z.enum(['IDLE', 'WAITING_PERMISSION', 'WAITING_RESPONSE_OR_RELOAD', 'COLLECTING', 'EVALUATING', 'COMPLETED', 'INTERRUPTED']);
 const boundedText = z.string().min(1).max(160).regex(/^[a-zA-Z0-9 .,;:()_-]+$/);
@@ -8,11 +10,11 @@ const originSchema = z.url().refine(value => {
   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && value === url.origin; } catch { return false; }
 });
 export const coverageSchema = z.strictObject({ source: sourceSchema, status: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']), reason: boundedText, limits: z.array(boundedText).max(1000) });
-export const scanContextSchema = z.strictObject({ scanId: idSchema, tabId: z.number().int().nonnegative(), frameId: z.literal(0), documentId: idSchema.optional(), navigationId: idSchema, origin: originSchema.optional(), startedAt: z.iso.datetime(), phase: phaseSchema }).superRefine((value, ctx) => {
+export const scanContextSchema = z.strictObject({ scanId: idSchema, tabId: z.number().int().nonnegative(), frameId: z.literal(0), documentId: documentIdSchema.optional(), navigationId: idSchema, origin: originSchema.optional(), startedAt: z.iso.datetime(), phase: phaseSchema }).superRefine((value, ctx) => {
   if (['COLLECTING', 'EVALUATING', 'COMPLETED'].includes(value.phase) && !value.documentId) ctx.addIssue({ code: 'custom', message: 'Confirmed document required' });
 });
 const policy = z.enum(['ALLOWS_UNSAFE_EVAL', 'BLOCKS_UNSAFE_EVAL', 'UNRESTRICTED', 'UNKNOWN']);
-const evidenceBase = { evidenceId: idSchema, scanId: idSchema, documentId: idSchema, observedAt: z.iso.datetime(), limitations: z.array(boundedText).max(1000) };
+const evidenceBase = { evidenceId: idSchema, scanId: idSchema, documentId: documentIdSchema, observedAt: z.iso.datetime(), limitations: z.array(boundedText).max(1000) };
 export const evidenceSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...evidenceBase, kind: z.literal('storage'), source: z.literal('storage'), facts: z.strictObject({ area: z.enum(['localStorage', 'sessionStorage']), jwtLike: z.boolean() }) }),
   z.strictObject({ ...evidenceBase, kind: z.literal('cookie'), source: z.literal('cookie'), facts: z.strictObject({ candidate: z.boolean(), httpOnly: z.boolean(), secure: z.boolean() }) }),

@@ -7,7 +7,7 @@ export default defineConfig({
     name: 'WebSentinelKit',
     description: 'Local-first security analysis for web applications.',
     action: { default_title: 'Open WebSentinelKit' },
-    permissions: ['sidePanel'],
+    permissions: ['sidePanel', 'activeTab', 'scripting', 'webNavigation'],
   },
   vite: () => ({ plugins: [tailwindcss()] }),
 });
