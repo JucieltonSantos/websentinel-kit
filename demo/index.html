@@ -5,6 +5,7 @@
 <p>On HTTPS, the declared HTTP resources also demonstrate SEC-009. Resource references do not establish successful loading.</p>
 <p><a href="/clean.html">Clean page</a> · <a href="/integrity.html">Declared SRI control</a></p>
 <img src="http://127.0.0.1:4180/pixel.svg" alt="Controlled local resource" width="24" height="24">
+<section lang="pt-BR"><h2>Demonstração positiva</h2><p>Esta página controlada armazena dados sintéticos com estrutura semelhante a JWT nas duas áreas de armazenamento e referencia um script externo local sem SRI.</p><p>Em HTTPS, as referências HTTP também demonstram SEC-009. Uma referência não comprova carregamento nem exploração.</p></section>
 <script>
 const synthetic = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMifQ.';
 localStorage.removeItem('synthetic-fixture');

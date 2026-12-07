@@ -40,7 +40,7 @@ Usar dicionários locais tipados em TypeScript, com chaves comuns e completude c
 
 Traduzir a apresentação de interface, findings, recomendações, estados, severidades, confianças, motivos de cobertura, mensagens e limites. Identificadores de regras, enums, fatos e contratos canônicos não são traduzidos ou reescritos. Traduções de trechos OWASP são textos locais revisados, vinculados a fonte/revisão/chunk/hash, sem vetor próprio. Exibir indicação de tradução e acesso ao texto original; inconsistência ou ausência retorna o original com indicação. Links versionados e atribuições/licenças acompanham ambos; traduções são adaptações sob a licença aplicável ao texto OWASP, não tornam os textos MIT.
 
-A língua não entra na API de recuperação, não muda a consulta canônica e não afeta scores ou ordenação. V13 deve testar completude, estados normais/erro/interrupção, troca sem análise ou alteração do resultado, traduções/original/fallback e offline. V14 deve conferir ambos os idiomas no pacote final, rastreabilidade/licenças e decisão de governança de idioma. V12 continua gate de segurança obrigatório. Este é apenas planejamento: V12, V13 e V14 não iniciadas.
+A língua não entra na API de recuperação, não muda a consulta canônica e não afeta scores ou ordenação. V13 deve testar completude, estados normais/erro/interrupção, troca sem análise ou alteração do resultado, traduções/original/fallback e offline. V14 deve conferir ambos os idiomas no pacote final, rastreabilidade/licenças e decisão de governança de idioma. V12 continua gate de segurança obrigatório. O planejamento acima foi implementado na V13; V12 foi aprovada com limitações e V13 foi aprovada pela revisão humana. V14 foi aprovada pelo responsável com limitações documentadas.
 
 ## SEC-006 — expansão contextual autorizada na V11
 
@@ -50,4 +50,14 @@ Parecer humano: SEC-005/009/010 e teste Chrome aprovados; fundamentação de SEC
 
 ## Estado para continuidade
 
-V01–V11 concluídas, 11/14 (78,6%). Constitution 3.1.0 aprovada; sem implementação bilíngue ainda. Restam V12 (gate integrado de segurança obrigatório), V13 (demo/README e internacionalização) e V14 (aceite do pacote, inclusive interface bilíngue). Rotas de retomada e procedimentos estão em `tasks.md`, `quickstart.md`, `demo/README.md` e nos documentos existentes de `knowledge/`; não criar plano paralelo ou reexecutar spikes históricos.
+V01–V14 concluídas, 14/14 (100%). Constitution 3.1.0 e V13 aprovadas pelo responsável. V14 e o pacote 1.0.0 foram aprovados pelo responsável em 2026-12-07, com limitações documentadas. Rotas de retomada e procedimentos estão em `tasks.md`, `quickstart.md`, `demo/README.md` e nos documentos existentes de `knowledge/`; não criar plano paralelo ou reexecutar spikes históricos.
+
+
+## Estado atual — V12 e V13
+
+V12 aprovada pelo responsável com as limitações inconclusivas descritas em tasks.md; 14/14 tarefas concluídas. V13 foi aprovada pelo responsável em 2026-12-07; V14 foi aprovada pelo responsável com limitações documentadas. A preferência de idioma é mantida em memória, com en-US no início de cada sessão do painel, conforme a decisão de planejamento acima; não persistir resultados nem dados da página.
+
+
+## V14 — preparação da release 1.0.0
+
+Validar o mesmo escopo aprovado e preservar o aceite e os riscos residuais da V12. A inspeção do pacote identificou sondagem e compilação dinâmica no Zod 4.6.7; a correção de build em wxt.config.ts mantém apenas o interpretador e rejeita compilação dinâmica. O ajuste é específico da versão fixada e falha se as estruturas esperadas mudarem. A regressão verifica o JavaScript efetivamente gerado. Módulos renderizados, licenças, conteúdo, hashes e reprodução no mesmo ambiente são conferidos na seção V14 de knowledge/VALIDATION.md. V14 e V1 aprovadas pelo responsável em 2026-12-07. Versão 1.0.0 preparada; nenhuma publicação ou operação de versionamento Git foi executada.

@@ -3,9 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { parsePanelState, type PanelState } from '../../src/sidepanel/protocol';
 import { Results } from '../../src/sidepanel/results';
 import { updateViewState, type ViewState } from '../../src/sidepanel/view-state';
+import { dictionaries, defaultLocale, diagnostic, type Locale } from '../../src/i18n/dictionaries';
 import './style.css';
 
 function App() {
+  const [locale, setLocale] = useState<Locale>(defaultLocale);
+  const t = dictionaries[locale];
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const [view, setView] = useState<ViewState>({ current: { phase: 'IDLE' } });
   const result = view.current;
   const setResult = (next: PanelState) => setView(state => updateViewState(state, next));
@@ -59,19 +63,26 @@ function App() {
     };
   }, []);
   const displayed = result.phase === 'COMPLETE' ? result : view.previous;
-  const status = result.phase === 'IDLE' ? 'Ready' : result.phase === 'SCANNING' ? 'Analyzing' : result.phase === 'COMPLETE' ? 'Analysis complete' : result.phase === 'INTERRUPTED' ? 'Analysis interrupted' : 'Unable to analyze';
+  const status = result.phase === 'IDLE' ? t.ready : result.phase === 'SCANNING' ? t.scanning : result.phase === 'COMPLETE' ? t.complete : result.phase === 'INTERRUPTED' ? t.interrupted : t.error;
   return <main className="app">
-    <header className="brand"><span className="brand-mark" aria-hidden="true">W</span><div><h1>WebSentinelKit</h1><p>Detect. Understand. Secure.</p></div></header>
-    <section className="intro"><span className="eyebrow">LOCAL SECURITY ANALYSIS</span><h2>Understand your page</h2><p>Inspect the current page for potential security risks. Analysis stays on your device.</p></section>
-    <section className="instruction"><strong>Start analysis</strong><p>Open the page you want to inspect, then click the WebSentinelKit extension icon in the browser toolbar. The click authorizes the current tab.</p></section>
-    <section className="results" aria-live="polite"><div className="row"><h2>Analysis</h2><span className={`badge ${result.phase.toLowerCase()}`}>{status}</span></div>
-      {result.phase === 'IDLE' && <p>Waiting for an explicit action.</p>}
-      {result.phase === 'SCANNING' && <p>Inspecting storage and resource references in the authorized document…</p>}
-      {result.phase === 'INTERRUPTED' && <><p>The page, tab, permission or extension context changed. Click the extension icon again to start a new analysis.</p><p>Diagnostic code: <strong>{result.reason}</strong></p></>}
-      {result.phase === 'ERROR' && <><p>Could not confirm the authorized document or access the page. Open a normal HTTP(S) page and click the extension icon again.</p><p>Diagnostic code: <strong>{result.reason}</strong></p></>}
-      {view.previous && <p><strong>Previous result:</strong> the connection was lost. This snapshot may no longer reflect the page and is not an active analysis.</p>}
-      {displayed && <Results state={displayed} />}
-  </section><footer>Four deterministic rules · Local analysis · Offline recommendations</footer>
+    <header className="brand">
+      <img className="brand-icon" src="/icons/websentinelkit-48.png" width="40" height="40" alt="" aria-hidden="true" />
+      <div className="brand-copy"><h1>WebSentinelKit</h1><p>Detect. Understand. Secure.</p></div>
+      <fieldset className="language" aria-label={t.language}>
+        <legend className="sr-only">{t.language}</legend>
+        {(['en-US', 'pt-BR'] as const).map(value => <button key={value} type="button" lang={value} aria-label={value === 'en-US' ? 'English' : 'Português'} aria-pressed={locale === value} onClick={() => setLocale(value)}>{value === 'en-US' ? 'EN' : 'PT'}</button>)}
+      </fieldset>
+    </header>
+    <section className="intro"><span className="eyebrow">{t.eyebrow}</span><h2>{t.intro}</h2><p>{t.introText}</p></section>
+    <section className="instruction"><strong>{t.start}</strong><p>{t.instruction}</p></section>
+    <section className="results" aria-live="polite"><div className="row"><h2>{t.analysis}</h2><span className={`badge ${result.phase.toLowerCase()}`} role="status">{status}</span></div>
+      {result.phase === 'IDLE' && <p>{t.waiting}</p>}
+      {result.phase === 'SCANNING' && <p>{t.inspecting}</p>}
+      {result.phase === 'INTERRUPTED' && <><p>{t.interruptedText}</p><p>{t.diagnostic}: <strong>{diagnostic(locale, result.reason)}</strong></p></>}
+      {result.phase === 'ERROR' && <><p>{t.errorText}</p><p>{t.diagnostic}: <strong>{diagnostic(locale, result.reason)}</strong></p></>}
+      {view.previous && <p><strong>{t.previous}</strong> {t.previousText}</p>}
+      {displayed && <Results state={displayed} locale={locale} />}
+  </section><footer>{t.footer}</footer>
   </main>;
 }
 

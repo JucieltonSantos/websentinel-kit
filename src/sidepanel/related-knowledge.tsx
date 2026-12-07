@@ -1,40 +1,59 @@
 import React, { useEffect, useState } from 'react';
 import { getRelatedKnowledge, type RelatedKnowledge as RelatedState } from '../knowledge/load';
+import { dictionaries, type Locale } from '../i18n/dictionaries';
+import { translateExcerpt } from '../i18n/knowledge';
 import type { V1RuleId } from '../security/scanner';
 
-export function RelatedKnowledgeContent({ state }: { state: RelatedState | null }) {
-  return <section className="related-knowledge" aria-label="Related knowledge">
-    <h4>Related knowledge · Semantic retrieval</h4>
-    {!state && <p>Loading the packaged local knowledge index…</p>}
-    {state?.status === 'UNAVAILABLE' && <p>Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.</p>}
+function ExcerptText({ id, sourceId, revision, text, locale }: { id: string; sourceId: string; revision: string; text: string; locale: Locale }) {
+  const [translation, setTranslation] = useState<string | null>(null);
+  const [original, setOriginal] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setTranslation(null); setOriginal(false);
+    if (locale === 'pt-BR') void translateExcerpt({ id, sourceId, revision, text }).then(value => { if (active) setTranslation(value); });
+    return () => { active = false; };
+  }, [id, sourceId, revision, text, locale]);
+  const t = dictionaries[locale];
+  return <>
+    {locale === 'pt-BR' && <p className="knowledge-meta">{translation ? (original ? t.original : t.translated) : t.fallback}</p>}
+    <pre lang={locale === 'pt-BR' && translation && !original ? 'pt-BR' : 'en'}>{locale === 'pt-BR' && translation && !original ? translation : text}</pre>
+    {locale === 'pt-BR' && translation && <button type="button" className="text-toggle" onClick={() => setOriginal(!original)}>{original ? t.showTranslation : t.showOriginal}</button>}
+  </>;
+}
+
+export function RelatedKnowledgeContent({ state, locale = 'en-US' }: { state: RelatedState | null; locale?: Locale }) {
+  const t = dictionaries[locale];
+  return <section className="related-knowledge" aria-label={t.related}>
+    <h4>{t.related}</h4>
+    {!state && <p>{t.loading}</p>}
+    {state?.status === 'UNAVAILABLE' && <p>{t.relatedUnavailable}</p>}
     {state?.status === 'AVAILABLE' && <>
-      <p>Top 3 by cosine similarity to the fixed rule query. These are retrieved source excerpts, not generated text or a confirmation of the finding.</p>
+      <p>{t.top}</p>
       {state.hits.map(hit => <article className="knowledge-excerpt" key={hit.chunkId}>
         <h5>{hit.title} · {hit.section}</h5>
-        <p className="knowledge-meta">{hit.chunkId} · Cosine similarity {hit.score.toFixed(3)}</p>
-        <pre>{hit.text}</pre>
-        <p><a href={hit.url} target="_blank" rel="noopener noreferrer">Versioned OWASP source</a></p>
-        <p className="knowledge-meta">Revision {hit.revision} · {hit.license} · OWASP Cheat Sheet Series contributors</p>
-        {state.expansion?.status === 'AVAILABLE' && state.expansion.contexts.filter(context => context.childChunkIds.includes(hit.chunkId)).map(context => <p key={context.parentChunkId}><a href={`#context-${context.parentChunkId}`}>Original parent context: {context.parentChunkId}</a></p>)}
+        <p className="knowledge-meta">{hit.chunkId} · {t.cosine} {hit.score.toFixed(3)}</p>
+        <ExcerptText id={hit.chunkId} sourceId={hit.sourceId} revision={hit.revision} text={hit.text} locale={locale} />
+        <p><a href={hit.url} target="_blank" rel="noopener noreferrer">{t.source}</a></p>
+        <p className="knowledge-meta">{t.revision} {hit.revision} · {hit.license} · OWASP Cheat Sheet Series contributors</p>
+        {state.expansion?.status === 'AVAILABLE' && state.expansion.contexts.filter(context => context.childChunkIds.includes(hit.chunkId)).map(context => <p key={context.parentChunkId}><a href={`#context-${context.parentChunkId}`}>{t.parentLink}: {context.parentChunkId}</a></p>)}
       </article>)}
-      {state.expansion?.status === 'UNAVAILABLE' && <p>Parent context is unavailable. Retrieved excerpts and deterministic guidance remain available.</p>}
-      {state.expansion?.status === 'AVAILABLE' && <section className="expanded-contexts" aria-label="Expanded source context for SEC-006">
-        <h4>Expanded source context · SEC-006</h4>
-        <p>Original parent text, separate from the retrieved excerpts. No similarity score is assigned to this context. Shared parents are shown once.</p>
-        <p className="muted"><strong>WebSentinelKit note:</strong> adjacent text restores reading context; it does not establish an explicit statement specific to sessionStorage. Applicability still requires review.</p>
+      {state.expansion?.status === 'UNAVAILABLE' && <p>{t.parentUnavailable}</p>}
+      {state.expansion?.status === 'AVAILABLE' && <section className="expanded-contexts" aria-label={t.expanded}>
+        <h4>{t.expanded}</h4><p>{t.parentDescription}</p>
+        <p className="muted"><strong>{t.note}</strong> {t.parentNote}</p>
         {state.expansion.contexts.map(context => <article className="knowledge-context" id={`context-${context.parentChunkId}`} key={context.parentChunkId}>
           <h5>{context.title} · {context.section}</h5>
-          <p className="knowledge-meta">Parent {context.parentChunkId} · Retrieved children: {context.childChunkIds.join(', ')}</p>
-          <pre>{context.text}</pre>
-          <p><a href={context.url} target="_blank" rel="noopener noreferrer">Versioned OWASP source</a></p>
-          <p className="knowledge-meta">Revision {context.revision} · {context.license} · OWASP Cheat Sheet Series contributors</p>
+          <p className="knowledge-meta">{t.parent} {context.parentChunkId} · {t.children}: {context.childChunkIds.join(', ')}</p>
+          <ExcerptText id={context.parentChunkId} sourceId={context.sourceId} revision={context.revision} text={context.text} locale={locale} />
+          <p><a href={context.url} target="_blank" rel="noopener noreferrer">{t.source}</a></p>
+          <p className="knowledge-meta">{t.revision} {context.revision} · {context.license} · OWASP Cheat Sheet Series contributors</p>
         </article>)}
       </section>}
-      <p className="muted">Relevance varies among the three results. Review the source and its applicability; retrieval does not change severity, confidence or evaluation.</p>
+      <p className="muted">{t.relevance}</p>
     </>}
   </section>;
 }
-export function RelatedKnowledge({ ruleId }: { ruleId: V1RuleId }) {
+export function RelatedKnowledge({ ruleId, locale = 'en-US' }: { ruleId: V1RuleId; locale?: Locale }) {
   const [state, setState] = useState<RelatedState | null>(null);
   useEffect(() => {
     let active = true;
@@ -42,5 +61,5 @@ export function RelatedKnowledge({ ruleId }: { ruleId: V1RuleId }) {
     void getRelatedKnowledge(ruleId).then(value => { if (active) setState(value); });
     return () => { active = false; };
   }, [ruleId]);
-  return <RelatedKnowledgeContent state={state} />;
+  return <RelatedKnowledgeContent state={state} locale={locale} />;
 }

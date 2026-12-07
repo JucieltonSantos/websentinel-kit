@@ -36,7 +36,7 @@ O derivado `knowledge/v1/index.json` fixa quatro fontes e consultas, modelo e pa
 
 `Locale` é a união TypeScript `en-US | pt-BR`, com padrão en-US, mantida somente como estado de apresentação do painel. Dicionários tipados compartilham chaves; não transportar locale com evidências nem acrescentá-lo ao ScanResult. Enums e identificadores continuam canônicos; somente rótulos e mensagens apresentados são localizados. O mesmo resultado é reexibido sem alterar dados ou iniciar análise.
 
-Tradução OWASP local associa `sourceId`, `revision`, `chunkId` e hash do texto original ao texto traduzido e ao idioma. Preserva o original, autoria, licença e referência. Se a associação não corresponder ao hit atual ou faltar tradução, renderizar original com indicação. Nenhum vetor ou ranking é produzido para a tradução; o locale não faz parte da chave/entrada do recuperador. O código dessa representação será implementado apenas na V13.
+Tradução OWASP local associa `sourceId`, `revision`, `chunkId` e hash do texto original ao texto traduzido e ao idioma. Preserva o original, autoria, licença e referência. Se a associação não corresponder ao hit atual ou faltar tradução, renderizar original com indicação. Nenhum vetor ou ranking é produzido para a tradução; o locale não faz parte da chave/entrada do recuperador. Essa representação foi implementada e aprovada pela revisão humana na V13.
 
 ### ParentContext — somente apresentação de SEC-006
 

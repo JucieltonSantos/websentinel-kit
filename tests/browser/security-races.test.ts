@@ -1,0 +1,242 @@
+import { test, expect, chromium } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+// Browser metadata and collector results are native. Only delivery timing is held in the worker.
+test('rejects native subframe and page ports and discards held results after navigation and redirect', async () => {
+  test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable');
+  const profile = await mkdtemp(join(tmpdir(), 'wsk-races-'));
+  const otherServer = createServer((_request, response) => { response.writeHead(200, { 'content-type': 'text/html' }); response.end('<title>Other origin</title>'); });
+  await new Promise<void>(resolve => otherServer.listen(0, '127.0.0.1', resolve));
+  const originB = `http://127.0.0.1:${(otherServer.address() as AddressInfo).port}`;
+  const server = createServer((request, response) => {
+    if (request.url === '/redirect') { response.writeHead(302, { location: `${originB}/destination` }); response.end(); return; }
+    response.writeHead(200, { 'content-type': 'text/html' });
+    response.end(request.url === '/frame' ? '<title>Frame</title>' : '<title>Parent</title><iframe src="/frame"></iframe>');
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const originA = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging'] });
+    try {
+      const cdp = await context.browser()!.newBrowserCDPSession();
+      const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('.output/chrome-mv3') });
+      const panel = await context.newPage();
+      await panel.goto(`chrome-extension://${id}/sidepanel.html`);
+      await panel.evaluate(() => {
+        const messages: unknown[] = [];
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        port.onMessage.addListener(message => messages.push(message));
+        Object.assign(globalThis, { raceMessages: messages, racePort: port });
+      });
+      const page = await context.newPage();
+      await page.goto(`${originA}/start`);
+      await page.bringToFront();
+      const action = async (targetPage = page) => {
+        const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+        const target = targetInfos.find(item => item.url === targetPage.url());
+        expect(target).toBeDefined();
+        await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      };
+      const messages = () => panel.evaluate(() => (globalThis as any).raceMessages as any[]);
+      await action();
+      await expect.poll(async () => (await messages()).some(item => item.phase === 'COMPLETE')).toBe(true);
+      const complete = (await messages()).find(item => item.phase === 'COMPLETE');
+      const tabId = complete.result.context.tabId as number;
+      const worker = context.serviceWorkers().find(item => item.url() === `chrome-extension://${id}/background.js`)!;
+      expect(worker).toBeDefined();
+      await worker.evaluate(() => {
+        const seen: unknown[] = [];
+        chrome.runtime.onConnect.addListener(port => {
+          if (port.name === 'wsk-panel' && port.sender?.tab) seen.push({ tabId: port.sender.tab.id, frameId: port.sender.frameId, documentId: port.sender.documentId, url: port.sender.url });
+        });
+        Object.assign(globalThis, { raceSenders: seen });
+      });
+      // The injected function connects from the browser-created isolated world of each real frame.
+      const ports = await worker.evaluate(async tab => chrome.scripting.executeScript({ target: { tabId: tab, allFrames: true }, func: () => new Promise(resolve => {
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        let received = false;
+        port.onMessage.addListener(() => { received = true; });
+        port.onDisconnect.addListener(() => resolve({ disconnected: true, received }));
+        setTimeout(() => resolve({ disconnected: false, received }), 1500);
+      }) }), tabId);
+      expect(ports).toHaveLength(2);
+      expect(ports.every(item => (item.result as any).disconnected && !(item.result as any).received)).toBe(true);
+      const senders = await worker.evaluate(() => (globalThis as any).raceSenders as any[]);
+      expect(senders).toHaveLength(2);
+      expect(senders.filter(item => item.frameId === 0)).toHaveLength(1);
+      expect(senders.filter(item => item.frameId > 0)).toHaveLength(1);
+      expect(senders.every(item => item.tabId === tabId && !!item.documentId)).toBe(true);
+      expect(senders[0].documentId).not.toBe(senders[1].documentId);
+      const other = await context.newPage();
+      await other.goto(`${originA}/other`);
+      await other.bringToFront();
+      await action(other);
+      await expect.poll(async () => (await messages()).filter(item => item.phase === 'COMPLETE').length).toBe(2);
+      const otherComplete = (await messages()).filter(item => item.phase === 'COMPLETE')[1];
+      const otherTab = otherComplete.result.context.tabId as number;
+      expect(otherTab).not.toBe(tabId);
+      const tryPort = (tab: number) => worker.evaluate(async id => chrome.scripting.executeScript({ target: { tabId: id }, func: () => new Promise(resolve => {
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        let received = false;
+        port.onMessage.addListener(() => { received = true; });
+        port.onDisconnect.addListener(() => resolve({ disconnected: true, received }));
+        setTimeout(() => resolve({ disconnected: false, received }), 1500);
+      }) }), tab);
+      const otherPort = await tryPort(otherTab);
+      expect(otherPort[0]!.result).toEqual({ disconnected: true, received: false });
+      await other.goto(`${originA}/other-next`);
+      const changedPort = await tryPort(otherTab);
+      expect(changedPort[0]!.result).toEqual({ disconnected: true, received: false });
+      expect(changedPort[0]!.documentId).not.toBe(otherPort[0]!.documentId);
+      const allSenders = await worker.evaluate(() => (globalThis as any).raceSenders as any[]);
+      expect(allSenders.some(item => item.tabId === otherTab && item.documentId === otherPort[0]!.documentId)).toBe(true);
+      expect(allSenders.some(item => item.tabId === otherTab && item.documentId === changedPort[0]!.documentId)).toBe(true);
+      await other.close();
+      await page.bringToFront();
+      // Duplicate the actual native return value at the test boundary to exercise the cardinality check.
+      await worker.evaluate(() => {
+        const original = chrome.scripting.executeScript.bind(chrome.scripting);
+        let first = true;
+        (chrome.scripting as any).executeScript = async (...args: any[]) => {
+          const result = await (original as any)(...args);
+          if (first) { first = false; return [...result, ...result]; }
+          return result;
+        };
+        Object.assign(globalThis, { raceRestore: () => { (chrome.scripting as any).executeScript = original; } });
+      });
+      const beforeDuplicate = (await messages()).filter(item => item.phase === 'COMPLETE').length;
+      await action();
+      await expect.poll(async () => (await messages()).some(item => item.phase === 'ERROR' && item.reason === 'RESULT_IDENTITY')).toBe(true);
+      expect((await messages()).filter(item => item.phase === 'COMPLETE')).toHaveLength(beforeDuplicate);
+      await worker.evaluate(() => (globalThis as any).raceRestore());
+      // Hold the real executeScript results after collection, not their sender or document metadata.
+      await worker.evaluate(() => {
+        const original = chrome.scripting.executeScript.bind(chrome.scripting);
+        let release!: () => void;
+        const gate = new Promise<void>(resolve => { release = resolve; });
+        const held: unknown[] = [];
+        let delivered = 0;
+        (chrome.scripting as any).executeScript = async (...args: any[]) => {
+          const result = await (original as any)(...args);
+          held.push(result);
+          await gate;
+          delivered++;
+          return result;
+        };
+        Object.assign(globalThis, { raceHeld: held, raceDelivered: () => delivered, raceRelease: release, raceRestore: () => { (chrome.scripting as any).executeScript = original; } });
+      });
+      const count = (await messages()).filter(item => item.phase === 'COMPLETE').length;
+      await action();
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeld.length)).toBe(3);
+      const held = await worker.evaluate(() => (globalThis as any).raceHeld as any[]);
+      expect(held.every(result => result.length === 1 && result[0].frameId === 0 && result[0].documentId === complete.result.context.documentId)).toBe(true);
+      await page.goto(`${originA}/next`);
+      await expect.poll(async () => (await messages()).some(item => item.phase === 'INTERRUPTED' && item.reason === 'NAVIGATION')).toBe(true);
+      await worker.evaluate(() => { (globalThis as any).raceRelease(); (globalThis as any).raceRestore(); });
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(3);
+      await expect.poll(async () => (await messages()).at(-1)?.phase).toBe('INTERRUPTED');
+      expect((await messages()).filter(item => item.phase === 'COMPLETE')).toHaveLength(count);
+      // Repeat with a real HTTP redirect while native collector responses are pending.
+      await worker.evaluate(() => {
+        const original = chrome.scripting.executeScript.bind(chrome.scripting);
+        let release!: () => void;
+        const gate = new Promise<void>(resolve => { release = resolve; });
+        let held = 0, delivered = 0;
+        (chrome.scripting as any).executeScript = async (...args: any[]) => { const result = await (original as any)(...args); held++; await gate; delivered++; return result; };
+        Object.assign(globalThis, { raceHeldCount: () => held, raceDelivered: () => delivered, raceRelease: release, raceRestore: () => { (chrome.scripting as any).executeScript = original; } });
+      });
+      await action();
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeldCount())).toBe(3);
+      await page.goto(`${originA}/redirect`);
+      expect(page.url()).toBe(`${originB}/destination`);
+      await worker.evaluate(() => { (globalThis as any).raceRelease(); (globalThis as any).raceRestore(); });
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(3);
+      await expect.poll(async () => (await messages()).at(-1)?.phase).toBe('INTERRUPTED');
+      expect((await messages()).filter(item => item.phase === 'COMPLETE')).toHaveLength(count);
+      // activeTab access is checked by Chrome itself after cross-origin navigation.
+      const access = await worker.evaluate(async tab => {
+        try { await chrome.scripting.executeScript({ target: { tabId: tab }, func: () => true }); return 'allowed'; }
+        catch { return 'denied'; }
+      }, tabId);
+      expect(access).toBe('denied');
+    } finally { await context.close(); }
+  } finally { server.close(); otherServer.close(); await rm(profile, { recursive: true, force: true }); }
+});
+
+test('checks synthetic canaries at worker, port, storage and retrieval boundaries', async () => {
+  test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable');
+  const profile = await mkdtemp(join(tmpdir(), 'wsk-privacy-'));
+  const canaries = ['V12_PRIVATE_KEY', 'V12_PRIVATE_VALUE', 'V12_PRIVATE_QUERY', 'V12_PRIVATE_FRAGMENT', 'V12_PRIVATE_RESOURCE', 'eyJhbGciOiJub25lIn0', 'eyJzdWIiOiJWMTJfU0VDUkVUIn0'];
+  try {
+    const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging'] });
+    try {
+      const cdp = await context.browser()!.newBrowserCDPSession();
+      const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('.output/chrome-mv3') });
+      await context.route('http://127.0.0.1:4179/**', route => route.fulfill({ contentType: 'text/html', body: '<script>localStorage.setItem("V12_PRIVATE_KEY", "V12_PRIVATE_VALUE"); sessionStorage.setItem("V12_PRIVATE_KEY", "eyJhbGciOiJub25lIn0.eyJzdWIiOiJWMTJfU0VDUkVUIn0.c2ln");</script><script src="http://127.0.0.1:4180/a.js?V12_PRIVATE_RESOURCE"></script>' }));
+      await context.route('http://127.0.0.1:4180/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      const panel = await context.newPage();
+      await panel.addInitScript(() => {
+        const calls: string[] = [];
+        const original = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = (...args) => { calls.push(String(args[0])); return original(...args); };
+        Object.assign(globalThis, { privacyFetches: calls });
+      });
+      await panel.goto(`chrome-extension://${id}/sidepanel.html`);
+      await panel.evaluate(() => {
+        const messages: unknown[] = [];
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        port.onMessage.addListener(message => messages.push(message));
+        Object.assign(globalThis, { privacyMessages: messages, privacyPort: port });
+      });
+      const worker = context.serviceWorkers().find(item => item.url() === `chrome-extension://${id}/background.js`)!;
+      expect(worker).toBeDefined();
+      await worker.evaluate(() => {
+        const logs: unknown[] = [], fetches: unknown[] = [], returns: unknown[] = [];
+        for (const level of ['log', 'warn', 'error', 'info', 'debug'] as const) {
+          const original = console[level].bind(console);
+          console[level] = (...args: unknown[]) => { logs.push(args); original(...args); };
+        }
+        const fetchOriginal = fetch.bind(globalThis);
+        globalThis.fetch = (...args) => { fetches.push(String(args[0])); return fetchOriginal(...args); };
+        const executeOriginal = chrome.scripting.executeScript.bind(chrome.scripting);
+        (chrome.scripting as any).executeScript = async (...args: any[]) => { const result = await (executeOriginal as any)(...args); returns.push(result); return result; };
+        Object.assign(globalThis, { privacyLogs: logs, privacyFetches: fetches, privacyReturns: returns });
+      });
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4179/?V12_PRIVATE_QUERY#V12_PRIVATE_FRAGMENT');
+      await page.bringToFront();
+      const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+      const target = targetInfos.find(item => item.url === page.url());
+      expect(target).toBeDefined();
+      await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
+      const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));
+      const workerData = await worker.evaluate(() => ({ logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches, returns: (globalThis as any).privacyReturns }));
+      expect(workerData.returns).toHaveLength(3);
+      expect(panelData.messages.some((item: any) => item.phase === 'COMPLETE')).toBe(true);
+      expect(panelData.fetches.length).toBeGreaterThan(0);
+      expect(panelData.fetches.every((url: string) => { const parsed = new URL(url, `chrome-extension://${id}/`); return parsed.protocol === 'chrome-extension:' && parsed.hostname === id; })).toBe(true);
+      expect(workerData.fetches).toEqual([]);
+      const snapshot = await panel.evaluate(async () => new Promise<unknown>(resolve => {
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        port.onMessage.addListener(message => { resolve(message); port.disconnect(); });
+      }));
+      expect((snapshot as any).phase).toBe('COMPLETE');
+      const storage = await panel.evaluate(async () => {
+        const areas: Record<string, unknown> = {};
+        for (const name of ['local', 'sync', 'session', 'managed'] as const) {
+          try { areas[name] = await chrome.storage[name].get(null); } catch { areas[name] = 'unavailable'; }
+        }
+        return { areas, local: { ...localStorage }, session: { ...sessionStorage }, databases: await indexedDB.databases(), cacheNames: await caches.keys() };
+      });
+      console.log('Storage areas:', Object.fromEntries(Object.entries(storage.areas).map(([name, value]) => [name, value === 'unavailable' ? 'unavailable' : 'readable'])));
+      for (const canary of canaries) expect(JSON.stringify({ panelData, workerData, snapshot, storage })).not.toContain(canary);
+    } finally { await context.close(); }
+  } finally { await rm(profile, { recursive: true, force: true }); }
+});

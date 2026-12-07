@@ -1,6 +1,6 @@
 # Validação do incremento 3 — 2026-12-06
 
-V10 e V11 concluídas por GO humano final. Progresso **11/14 (78,6%)**. Constituição 3.1.0 aprovada. V12–V14 não iniciadas. Sem git add, commit, push ou tag. As alterações anteriores dos incrementos 1/2 foram preservadas; o estado abaixo é integral, não representa somente trabalho deste incremento.
+V10 e V11 concluídas por GO humano final. Progresso atual **14/14 (100%)**. Constituição 3.1.0 aprovada. Estado atual: V12 aprovada com limitações documentadas em specs/001-web-security-poc/tasks.md; V13 aprovada pela revisão humana em 2026-12-07; V14 e V1 aprovadas pelo responsável em 2026-12-07 com limitações documentadas; versão 1.0.0 preparada. Sem git add, commit, push ou tag. As alterações anteriores dos incrementos 1/2 foram preservadas; o estado abaixo é integral, não representa somente trabalho deste incremento.
 
 ## Implementação e artefatos
 
@@ -317,3 +317,76 @@ no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
 O diff não contabiliza o conteúdo dos arquivos novos ainda não rastreados; todos estão listados no status.
+
+
+## V14 — release 1.0.0 aprovada com limitações documentadas — 2026-12-07
+
+A revisão SDD confrontou Constitution 3.1.0, requisitos RF-001–011, plano, contratos, backlog, implementação, README, demo e registros de validação. Nenhum critério foi alterado. V12, V13 e V14 estão aprovadas pelo responsável e o progresso é 14/14 (100%). O pacote foi aceito para o escopo da PoC, sem publicação ou versionamento Git.
+
+| Critério | Método/evidência | Resultado |
+|---|---|---|
+| Quatro regras, positivos, negativos, borda, fonte indisponível e exatamente quatro avaliações | Vitest e Chrome com fixtures sintéticas; scanner compilado e contratos | PASS |
+| Orientação determinística, recuperação e contexto SEC-006 | Chrome compilado: quatro findings, 12 hits e dois pais, preservados contra avaliação congelada | PASS |
+| Índice ausente/inválido e contexto indisponível | Testes unitários de 404/corrupção; Chrome com resposta do índice corrompida preservou quatro avaliações e recomendações | PASS |
+| en-US padrão, pt-BR, teclado, lang, original/fallback, referências e scores | Testes de dicionários e traduções; Chrome offline após carregar a fixture; mensagens idênticas e duas leituras locais durante troca | PASS |
+| Identidade, isolamento, descarte tardio e portas de frames/documentos reais | Regressão V12 no Chrome instrumentado; metadados nativos preservados | PASS |
+| Sanitização, ausência de persistência e consultas sem dados da página | Canários nas superfícies observadas e revisão de entrypoints/src; apenas dois fetches locais na recuperação | PASS |
+| Revogação independente durante coleta pendente no fluxo nativo | Não demonstrada; aceite residual V12 preservado | INCONCLUSIVE |
+| Encerramento do worker durante coleta pendente no Chrome | Não demonstrado; reinício após conclusão verificado | INCONCLUSIVE |
+| Privacidade além das superfícies observadas e duplicação espontânea | Não demonstradas; duplicação foi injeção de falha sobre retorno nativo | INCONCLUSIVE |
+| MV3, permissões mínimas, código local, sem avaliação dinâmica | Teste do pacote e inspeção textual de JS/HTML; CSP restritiva padrão do Chrome, sem unsafe-eval | PASS |
+| Conteúdo do pacote, ausência de artefatos de desenvolvimento e padrões de segredo | Inventário dos 13 arquivos; sem certificados/chaves, pesos, caches, testes, spikes ou demo | PASS |
+| Licenças e atribuições no pacote | Inventário do bundler, textos locais e comparação byte a byte das cópias | PASS |
+| Integridade do conhecimento e traduções | Fontes, corpus, índice, rótulos, hashes de texto, metadados das 11 traduções e model card local | PASS |
+| Reprodutibilidade neste ambiente | Dois builds sequenciais com mesma lista de arquivos e mesmos bytes | PASS |
+| Reprodutibilidade em ambiente limpo ou outro sistema | Não executada nesta etapa; não inferida do resultado local | INCONCLUSIVE |
+| Aceite humano final da release | Aprovação explícita do responsável em 2026-12-07 | PASS |
+
+### Correções e regressão
+
+O teste de pacote falhou inicialmente ao detectar Function no código gerado, primeiro como sondagem e depois como alias do compilador Zod. wxt.config.ts transforma apenas Zod 4.6.7: allowsEval torna-se false e Doc.compile rejeita compilação dinâmica. A dependência instalada não é modificada; o interpretador continua validando os mesmos contratos. A transformação falha explicitamente se suas estruturas esperadas mudarem. Os avisos registram a adaptação MIT. O teste final não encontra os identificadores eval/Function no JavaScript e o teste do painel não registra violação de CSP durante o fluxo exercitado.
+
+Resultados finais: `pnpm test` — 198 testes em 23 arquivos; `pnpm typecheck` — aprovado; `pnpm build` — aprovado; `pnpm test:browser` — seis testes aprovados (cinco fluxos Chrome instrumentados e uma inspeção estática do pacote); `git diff --check` — aprovado. Instalação descompactada e execução da extensão compilada no Chrome foram verificadas por CDP em perfis temporários; o fluxo nativo de gesto e Side Panel tem o aceite humano V12/V13, sem converter CDP em gesto humano.
+
+### Inventário e licenciamento
+
+A análise WXT/Vite/Rolldown identificou módulos com tamanho renderizado não zero de react@19.3.1, react-dom@19.3.1, scheduler@0.28.0, zod@4.6.7, wxt@0.21.5 e @wxt-dev/browser@0.3.8, todos com declaração MIT. Tailwind CSS 4.3.5 aparece no CSS gerado. Os textos aplicáveis estão em THIRD_PARTY_NOTICES.md. Os módulos Lightning CSS da cadeia de build e seus binários não aparecem no pacote inspecionado. O grafo instalado no repositório não é tratado como conteúdo distribuído.
+
+WXT instalado declara MIT e não contém LICENSE; o texto do pacote irmão @wxt-dev/browser coincide com a licença raiz oficial consultada (https://github.com/wxt-dev/wxt/blob/main/LICENSE). A licença na tag v0.21.5 não estava acessível e não foi atribuída a essa tag sem verificação. Isso limita a evidência histórica upstream; não há declaração de incompatibilidade conhecida. Não se afirma conformidade jurídica absoluta ou aprovação pela Chrome Web Store.
+
+OWASP e as traduções próprias permanecem CC-BY-SA-4.0, com autoria, revisão, links, modificações e licença integral. O model card local corresponde ao hash da evidência Apache-2.0 registrada; os pesos não foram baixados nem revalidados nesta etapa e não são distribuídos. A ressalva sobre a revisão antiga sem declaração explícita de licença é preservada na proveniência.
+
+### Integridade e reprodução
+
+Índice: SHA-256 `2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18`; corpus pai: `f9262ce8321466ac9a990db164f34782cec7d98cb6eb8dc9d569d80b27a167ba`. Foram conferidos os artefatos dos manifestos, quatro fontes, 193 textos do índice, 102 pais, 11 metadados de traduções e os vetores canônicos preservados. Os JSONs congelados mantêm seus campos humanReview históricos; o GO humano está nos documentos de revisão. Hashes demonstram consistência com a âncora local, não autenticidade de um pacote integralmente adulterado.
+
+Reprodução: Linux x86_64, Node 24.14.0, pnpm 11.1.2, dependências já instaladas e mesmo lockfile/working tree. Dois `pnpm build` sequenciais produziram os mesmos 13 arquivos byte a byte. Não foi feita instalação limpa, troca de sistema ou regeneração do conhecimento. O ZIP usa ordem de arquivos e metadados fixos e foi reaberto para comparar cada conteúdo com o diretório auditado.
+
+### Pacote preparado
+
+Diretório: `.output/chrome-mv3`. ZIP: `.output/websentinel-kit-1.0.0-chrome.zip`. Checksum: `.output/websentinel-kit-1.0.0-chrome.zip.sha256`.
+
+| Arquivo distribuído | Bytes |
+|---|---:|
+| `LICENSE` | 1073 |
+| `THIRD_PARTY_NOTICES.md` | 7767 |
+| `assets/corpus-gNMoqHXE.json` | 119263 |
+| `assets/index-C-VQ9KSl.json` | 1726771 |
+| `assets/sidepanel-Bomuetoz.css` | 11550 |
+| `background.js` | 107219 |
+| `chunks/sidepanel-BaBzaBdU.js` | 408471 |
+| `knowledge/ATTRIBUTION.md` | 2527 |
+| `knowledge/MODEL-LICENSE.txt` | 11358 |
+| `knowledge/MODEL-PROVENANCE.json` | 1586 |
+| `knowledge/OWASP-LICENSE.md` | 18637 |
+| `manifest.json` | 344 |
+| `sidepanel.html` | 366 |
+
+Total descompactado: **2416932 bytes**; ZIP: **984900 bytes**. SHA-256 do ZIP: `960648c2739e211b9656135b5efd50e4a040c9284ee90fc89566d6f0778e7d7a`.
+
+O repositório contém fontes, fixtures, testes, spikes e registros históricos necessários à engenharia; esses diretórios não integram os 13 arquivos distribuíveis. A internacionalização e suas traduções estão incorporadas ao JavaScript do painel. A inspeção de segredos usa padrões de chaves privadas/certificados e tokens comuns, complementada pela revisão dos arquivos; não é garantia absoluta sobre qualquer segredo possível.
+
+Parecer técnico: **GO com limitações documentadas**, aceito pelo responsável em 2026-12-07 para encerrar V14 e V1. Os riscos residuais da V12 continuam aceitos e inconclusivos nos termos registrados. Notas bilíngues em RELEASE_NOTES.md; versão declarada e manifesto compilado 1.0.0. Nenhuma tag, release remota, commit ou publicação foi criada.
+
+
+Aceite final registrado em 2026-12-07. A aprovação humana altera somente o estado de aceite da release; os demais resultados INCONCLUSIVE da matriz permanecem inconclusivos. Código e ZIP aprovados preservados nesta atualização documental.

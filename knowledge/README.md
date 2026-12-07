@@ -1,6 +1,6 @@
 # Base de conhecimento — V10 e V11
 
-Estado atual: **V10 e V11 concluídas; GO humano final da expansão SEC-006 recebido; progresso 11/14 (78,6%)**. O pai permanece contexto adicional, sem score próprio e sem alegação literal OWASP sobre JWT em sessionStorage. A aprovação atual consta em `REVIEW.md`; estados pendentes abaixo são históricos. O índice usado pela extensão está em `v1/`. A seção histórica abaixo registra a tentativa inicial de reaproveitamento, preservada sem alterações nos artefatos. Após aprovação explícita do responsável, foram executados novo chunking e download do mesmo modelo. Nenhuma dependência foi instalada.
+Estado atual: **V10 e V11 concluídas; GO humano final da expansão SEC-006 recebido; V12 e V13 aprovadas, progresso 14/14 (100%); V14 e V1 aprovadas com limitações documentadas**. O pai permanece contexto adicional, sem score próprio e sem alegação literal OWASP sobre JWT em sessionStorage. A aprovação atual consta em `REVIEW.md`; estados pendentes abaixo são históricos. O índice usado pela extensão está em `v1/`. A seção histórica abaixo registra a tentativa inicial de reaproveitamento, preservada sem alterações nos artefatos. Após aprovação explícita do responsável, foram executados novo chunking e download do mesmo modelo. Nenhuma dependência foi instalada.
 
 ## Baseline histórica — origem e reaproveitamento
 
@@ -130,4 +130,4 @@ TDD: 17 falhas comportamentais antes da implementação; suíte final 193 testes
 - `model/`: somente model card, licença e proveniência/hashes, sem pesos. Sustentam a auditoria da geração e a atribuição do pacote.
 - README/ATTRIBUTION/REVIEW/VALIDATION: respectivamente procedimento, atribuição, parecer humano e evidências/verificações. Papéis distintos; não foi criado documento redundante de transição.
 
-Nenhum artefato histórico foi removido. Não regenerar arquivos congelados só para mudar `PENDING`: a aprovação humana atual é registrada em `REVIEW.md`. A documentação de retomada aponta para estes arquivos e para o SDD existente; os pesos não são necessários para build, testes normais ou uso da extensão. V12, V13 e V14 permanecem pendentes, com seus gates em `tasks.md`.
+Nenhum artefato histórico foi removido. Não regenerar arquivos congelados só para mudar `PENDING`: a aprovação humana atual é registrada em `REVIEW.md`. A documentação de retomada aponta para estes arquivos e para o SDD existente; os pesos não são necessários para build, testes normais ou uso da extensão. V12, V13 e V14 foram aprovadas pelo responsável, com os aceites e limites em `tasks.md`.

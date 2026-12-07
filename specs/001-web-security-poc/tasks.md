@@ -1,6 +1,6 @@
 # Tarefas — WebSentinelKit V1
 
-**Progresso V1:** 11 de 14 tarefas concluídas (**78,6%**). V01–V11 encerradas; V11 e Constitution 3.1.0 formalmente aprovadas pelo responsável no GO final. V12, V13 e V14 permanecem pendentes e não iniciadas. V12 é gate obrigatório de publicação por ser dependência de V14. O progresso histórico da tag `v0.2.0-technical-validation` permanece 14/71 e não deve ser somado ao contador V1. Testes, implementação e refatoração continuam agrupados por capacidade.
+**Progresso V1:** 14 de 14 tarefas concluídas (**100%**). V01–V14 encerradas; V11 e Constitution 3.1.0 formalmente aprovadas pelo responsável no GO final. V13 aprovada pela revisão humana em 2026-12-07; V14 e V1 aprovadas pelo responsável em 2026-12-07, com limitações documentadas. V12 é gate obrigatório de publicação por ser dependência de V14. O progresso histórico da tag `v0.2.0-technical-validation` permanece 14/71 e não deve ser somado ao contador V1. Testes, implementação e refatoração continuam agrupados por capacidade.
 
 ## Incremento 1 — primeiro finding funcional
 
@@ -24,9 +24,9 @@
 
 ## Incremento 4 — entrega da V1
 
-- [ ] V12 Validar identidade e privacidade em Chrome real; dependências: V09; aceitação: navegação, permissões, perda de contexto, canários e isolamento ponta a ponta nos cenários observáveis, com limites documentados.
-- [ ] V13 Preparar demo local, README bilíngue e internacionalização do Side Panel; dependências: V09, V11; aceitação: pelo menos um finding e recuperação rastreável demonstráveis; en-US padrão e pt-BR selecionável com dicionários TypeScript tipados, tradução local da interface/findings/recomendações/estados/severidades/confianças/mensagens/cobertura/limites, troca sem nova análise ou alteração dos resultados/rankings, trechos OWASP traduzidos com indicação e opção de original, fallback para o original, referências/atribuições/licenças preservadas e funcionamento offline; sem APIs externas, LLM, dependências ou permissões novas. Critérios detalhados em RF-011 e na aceitação bilíngue de spec.md.
-- [ ] V14 Validar build, pacote e aceite final da V1; dependências: V11, V12, V13; aceitação: quatro regras, scanner, recuperação, testes, licenças, procedência, CSP, permissões e reprodutibilidade revisados; interface final en-US/pt-BR, seletor, troca sem reanálise, equivalência das traduções, original/fallback OWASP e funcionamento offline validados no pacote, com atribuições e reconciliação da diretriz de idioma documentadas. V12 permanece gate obrigatório de publicação.
+- [X] V12 Validar identidade e privacidade em Chrome real; dependências: V09; aceitação: navegação, permissões, perda de contexto, canários e isolamento ponta a ponta nos cenários observáveis, com limites documentados.
+- [X] V13 Preparar demo local, README bilíngue e internacionalização do Side Panel; dependências: V09, V11; aceitação: pelo menos um finding e recuperação rastreável demonstráveis; en-US padrão e pt-BR selecionável com dicionários TypeScript tipados, tradução local da interface/findings/recomendações/estados/severidades/confianças/mensagens/cobertura/limites, troca sem nova análise ou alteração dos resultados/rankings, trechos OWASP traduzidos com indicação e opção de original, fallback para o original, referências/atribuições/licenças preservadas e funcionamento offline; sem APIs externas, LLM, dependências ou permissões novas. Critérios detalhados em RF-011 e na aceitação bilíngue de spec.md.
+- [X] V14 Validar build, pacote e aceite final da V1; dependências: V11, V12, V13; aceitação: quatro regras, scanner, recuperação, testes, licenças, procedência, CSP, permissões e reprodutibilidade revisados; interface final en-US/pt-BR, seletor, troca sem reanálise, equivalência das traduções, original/fallback OWASP e funcionamento offline validados no pacote, com atribuições e reconciliação da diretriz de idioma documentadas. V12 permanece gate obrigatório de publicação.
 
 ## Mapeamento do planejamento anterior
 
@@ -94,8 +94,42 @@ V11 concluída sem mudar critérios, consultas, embeddings, índices, rankings, 
 
 Progresso final: **11/14 (78,6%)**. V12 obrigatória para publicação: navegação durante coleta, perda de autorização, contexto/worker, canários nas mensagens reais e isolamento/identidade ponta a ponta. V13: demo, README bilíngue e interface en-US/pt-BR com dicionários tipados, traduções locais/original/fallback e offline, sem reanálise ou mudança de ranking. V14: pacote e aceite final, incluindo V12, interface bilíngue, licenças, proveniência, CSP, permissões e reprodução. Nenhuma dessas três tarefas foi iniciada.
 
-## Retomada na próxima sessão
+## Retomada registrada ao encerrar V11 — histórico
 
 Usar a [Constitution 3.1.0](../../.specify/memory/constitution.md), [spec.md](spec.md) para escopo/aceitação, [plan.md](plan.md) e [data-model.md](data-model.md) para arquitetura, [interfaces](contracts/interfaces.md) para fronteiras e este backlog para trabalho restante. [research.md](research.md) preserva decisões/limitações; [knowledge/README.md](../../knowledge/README.md) descreve artefatos e reprodução; [REVIEW.md](../../knowledge/REVIEW.md) é o registro do GO humano e de suas ressalvas; [VALIDATION.md](../../knowledge/VALIDATION.md) reúne verificações e status integral dos arquivos. [quickstart.md](quickstart.md) e [demo/README.md](../../demo/README.md) fornecem procedimentos de build/instalação/validação e os cenários futuros.
 
 A working tree inclui mudanças ainda não versionadas dos incrementos anteriores; não descartar ou presumir commits/tags novos. Não baixar modelos, regenerar embeddings ou instalar dependências por rotina de retomada. O próximo trabalho é V12, somente após revisão final para versionamento e autorização de continuidade; este GO encerra V11 e não autoriza iniciar V12–V14. Não é necessário outro documento de transição.
+
+## V12 — aceite humano com limitações documentadas
+
+O responsável aprovou V12 para a PoC com limitações residuais, sem reclassificar resultados inconclusivos. Chrome nativo: gesto, Side Panel, transição entre abas, quatro avaliações, recuperação/SEC-006 e CONNECTION_LOST com resultado anterior confirmados pelo responsável. Chrome instrumentado: identidade, isolamento, rejeição de portas reais de frames e outros documentos, navegação e redirecionamento com respostas nativas pendentes, descarte tardio, duplicação por injeção de falha e reinício do worker após conclusão. Foram aprovados 193 testes unitários e cinco testes de navegador em rodadas distintas; typecheck, build e diff check passaram.
+
+Permanecem inconclusivos: revogação independente de autorização durante coleta no fluxo nativo; interrupção do worker durante coleta no Chrome; ausência de vazamento além das superfícies observadas; e duplicação espontânea pelo navegador. A captura ACCESS_DENIED não identifica a causa. Os controles e resultados simulados/instrumentados não substituem essas evidências. O critério V12 exige cenários observáveis com limites documentados: o aceite humano não altera esse critério nem declara os pontos inconclusivos como PASS. V12 é gate obrigatório cumprido para a PoC; V13 segue aberta para revisão humana e V14 permanece pendente.
+
+## V13 — verificação anterior ao aceite humano
+
+Interface en-US por padrão e pt-BR selecionável por botões EN/PT no cabeçalho, com nomes acessíveis, foco por teclado, aria-pressed e atualização de lang. Dicionários TypeScript tipados localizam rótulos, estados, diagnósticos, cobertura, limites, findings e recomendações. A preferência foi avaliada e mantida somente em memória, conforme plan.md: cada sessão começa em en-US, sem persistir dados da análise.
+
+Traduções próprias CC-BY-SA-4.0 para nove hits distintos das quatro consultas canônicas e os dois pais SEC-006, totalizando 14 ocorrências na fixture positiva. Fonte, ID, revisão e hash vinculam cada tradução ao original; ausência ou incompatibilidade usa o original com indicação. Original acessível por botão. Índice, corpus, vetores, consultas, rankings e scores preservados. README principal e documentação da demo bilíngues; as três páginas de fixture também incluem explicação pt-BR.
+
+Verificação: 198 testes Vitest em 23 arquivos, typecheck, build, cinco testes Playwright no Chrome instalado e diff check aprovados. Teste compilado troca por teclado e verifica as 14 traduções, acesso ao original, mensagens idênticas e apenas duas leituras locais (índice/corpus), com modo offline após carregar a fixture. Testes unitários cobrem dicionários, recomendações, ausência/incompatibilidade de tradução e fallback textual com referências/scores preservados. A troca não é dependência do efeito que chama getRelatedKnowledge(ruleId).
+
+V13 permanece aberta para revisão humana da equivalência das traduções, legibilidade e fluxo nativo bilíngue. Progresso: 12/14 (85,7%). V14 não iniciada. Permissões e dependências preservadas; sem download de modelo, regeneração de embeddings ou operações de versionamento.
+
+## V13 — aceite humano e encerramento
+
+Em 2026-12-07, após informar que realizou a revisão, o responsável confirmou explicitamente a aprovação da V13. Internacionalização, traduções locais e original/fallback, interface e demonstração bilíngues e README aceitos para o escopo definido, com as verificações automatizadas registradas acima. Nenhum critério de aceitação foi alterado. As limitações inconclusivas aceitas na V12 permanecem preservadas.
+
+V13 concluída; progresso atual **13/14 (92,9%)**. Resta V14, pendente e não iniciada. Este aceite não autoriza publicação nem inicia a validação final. Sem alterações de código ou reexecução de testes nesta atualização exclusivamente documental.
+
+## V14 — validação anterior ao aceite humano
+
+Execução autorizada para preparar 1.0.0 sem ampliar escopo. Versão ajustada em package.json; o manifesto compilado herda 1.0.0. O teste de pacote reproduziu a presença de Function no JavaScript gerado pelo Zod, inclusive por alias. A correção mínima de build força allowsEval=false e rejeita Doc.compile, sem alterar dependências instaladas, schemas ou permissões. O teste de regressão rejeita os identificadores de avaliação dinâmica e confere manifesto, artefatos e cópias de licenças. Avisos de terceiros atualizados a partir dos módulos renderizados, incluindo os helpers WXT; release notes em inglês e português preparadas em RELEASE_NOTES.md.
+
+Validações: 198 testes Vitest, typecheck, build e seis testes Playwright aprovados; dois builds sequenciais idênticos no mesmo ambiente. O teste Chrome adicional de índice corrompido preserva quatro avaliações/findings e recomendações determinísticas. Auditoria, tamanhos, hashes, inventário de módulos e limites constam na seção V14 de knowledge/VALIDATION.md. Não houve download de modelos, regeneração de embeddings ou alteração de métricas congeladas. Os inconclusivos aceitos na V12 permanecem inconclusivos. V14 permanece desmarcada: progresso 13/14 (92,9%), aguardando aprovação humana final antes de encerrar a V1. Nenhuma tag, release remota ou publicação foi criada.
+
+## V14 — aceite humano final e encerramento da V1
+
+Em 2026-12-07, o responsável aprovou explicitamente o relatório final e o parecer GO com limitações documentadas. V14 concluída e V1 aceita para o escopo da PoC: **14/14 tarefas (100%)**, Constituição 3.1.0 e versão 1.0.0. Critérios e métricas históricas preservados. Os inconclusivos aceitos na V12 e os limites de licenciamento, privacidade e reprodução registrados no relatório não foram convertidos em PASS.
+
+O aceite se refere ao pacote preparado em .output/chrome-mv3 e ao ZIP websentinel-kit-1.0.0-chrome.zip, SHA-256 960648c2739e211b9656135b5efd50e4a040c9284ee90fc89566d6f0778e7d7a. Permanecem os resultados aprovados de 198 testes Vitest, seis testes Playwright, typecheck, build e diff check. Esta atualização registra o aceite e não altera o código ou o pacote aprovado. Nenhuma operação git add, commit, push, tag ou publicação foi executada.

@@ -1,0 +1,68 @@
+{
+  "html5-006-002": {
+    "sourceId": "html5",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "05d0118cb48d3facce80f16b9e6e4bd1ba38411da7b0a7aefc9ca49ba8ba0a22",
+    "text": "nesses objetos, portanto recomenda-se novamente não armazenar informações sensíveis no localStorage. - Um único [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) também pode ser usado para inserir dados maliciosos nesses objetos; portanto, não considere confiáveis os objetos neles. - Preste atenção especial às chamadas \"localStorage.getItem\" e \"setItem\" implementadas em páginas HTML5. Isso ajuda a detectar soluções que armazenam informações sensíveis em localStorage, o que pode representar risco grave se a autenticação ou autorização desses dados for presumida incorretamente. - Não armazene identificadores de sessão em localStorage, pois os dados estão sempre acessíveis por JavaScript. Cookies podem mitigar esse risco com a flag `httpOnly`. - Não há como restringir"
+  },
+  "html5-006-001": {
+    "sourceId": "html5",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "1c4f2f3db032ebe243ab3ee507146b8faca27eaca6a702dea8b8e5a1db2ab9a8",
+    "text": "- Também conhecido como Offline Storage, Web Storage. O mecanismo de armazenamento subjacente pode variar entre agentes de usuário. Em outras palavras, qualquer autenticação exigida pela aplicação pode ser contornada por alguém com privilégios locais na máquina onde os dados são armazenados. Portanto, recomenda-se evitar informações sensíveis em localStorage quando se presumiria autenticação. - Devido às garantias de segurança do navegador, é apropriado usar localStorage quando o acesso aos dados não pressupõe autenticação ou autorização. - Use o objeto sessionStorage em vez de localStorage quando não for necessário armazenamento persistente. sessionStorage está disponível apenas para aquela janela/aba até o fechamento da janela. - Um único [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) pode ser usado para roubar todos os dados"
+  },
+  "third-party-js-002-001": {
+    "sourceId": "third-party-js",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "a2c964d8d0d060280ed621bb14b9c1d82ad4bc3ebc8f3c43a9c8343703c7b619",
+    "text": "O maior risco individual é o comprometimento do servidor JavaScript de terceiros e a injeção de JavaScript malicioso na tag JavaScript original. Veja o [relatório da RiskIQ sobre o incidente da Ticketmaster em 2018](https://www.globenewswire.com/fr/news-release/2018/07/10/1535094/0/en/RiskIQ-Finds-Ticketmaster-Breach-Part-of-Massive-Credit-Card-Skimming-Campaign-Affecting-over-800-e-Commerce-Sites.html).\n\nA invocação de código JS de terceiros em uma aplicação web exige considerar especialmente três riscos:"
+  },
+  "csp-033-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "c3fc1eba16d1d082111839890f4d0ba8ef4d445b10bd5fe6cd4457bb82bc0360",
+    "text": "Se o desenvolvedor estiver migrando de HTTP para HTTPS, a diretiva abaixo garante que todas as requisições sejam enviadas por HTTPS, sem retorno para HTTP:\n\n```text\nContent-Security-Policy: upgrade-insecure-requests;\n```"
+  },
+  "xss-015-001": {
+    "sourceId": "xss",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "82dd74dc9f0259c33149a6a040abee0df74637033ef16114ff4beb6b314a6e97",
+    "text": "Estes trechos HTML demonstram como apresentar dados não confiáveis com segurança em diferentes contextos.\n\nTipo de dado: String\nContexto: corpo HTML\nCódigo: `<span>UNTRUSTED DATA </span>`\nExemplo de defesa: codificação de entidades HTML (regra #1)\n\nTipo de dado: String\nContexto: atributos HTML seguros\nCódigo: `<input type=\"text\" name=\"fname\" value=\"UNTRUSTED DATA \">`\nExemplo de defesa: coloque o valor entre aspas e use codificação de atributo HTML. Mantenha nomes de atributos fixos e use atributos de texto comuns; aplique controles adicionais a valores de URL, CSS, HTML ou JavaScript."
+  },
+  "csp-012-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "664e512a9a53147fa7d0bc72555c065bc5bc2f166fc1b36cd9252c4bf804754c",
+    "text": "Envie um cabeçalho de resposta HTTP Content-Security-Policy a partir do servidor web.\n\n```text\nContent-Security-Policy: ...\n```\n\nO uso do cabeçalho é a forma preferida e oferece o conjunto completo de recursos de CSP. Envie-o em todas as respostas HTTP, não apenas na página inicial.\n\nEste é um cabeçalho padronizado pela especificação W3C. Suportado por Firefox 23+, Chrome 25+ e Opera 19+."
+  },
+  "third-party-js-015-001": {
+    "sourceId": "third-party-js",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "ed375ba2d4f37cec949fbebfa18d4683edba4779d78b9490b25aa64ddca13184",
+    "text": "[Subresource Integrity](https://www.w3.org/TR/SRI/) garantirá que apenas o código revisado seja executado. O desenvolvedor gera metadados de integridade para o JavaScript do fornecedor e os adiciona ao elemento script, assim:\n\n```javascript\n<script src=\"https://analytics.vendor.com/v1.1/script.js\"\n   integrity=\"sha384-MBO5IDfYaE6c6Aao94oZrIOiC7CGiSNE64QUbHNPhzk8Xhm0djE6QqTpL0HzTUxk\"\n   crossorigin=\"anonymous\">\n</script>\n```"
+  },
+  "third-party-js-004-004": {
+    "sourceId": "third-party-js",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "d34178cc1a55a2efe04e1227cbbbd1920d6dba64ac4b0c8a91242e512c00ccc4",
+    "text": "- Espelhamento interno de scripts (para evitar alterações por terceiros),\n- [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) (para permitir interceptação pelo navegador),\n- Transmissão segura do código de terceiros (para evitar modificações em trânsito) e vários tipos de isolamento. Veja mais detalhes abaixo.\n- ..."
+  },
+  "third-party-js-015-002": {
+    "sourceId": "third-party-js",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "f92ec2e8eeebcb0d8ffc1103550ecf978847a392d9a231c3ecd1c014f293af67",
+    "text": "É importante saber que, para SRI funcionar, o servidor do fornecedor precisa ter [CORS](https://www.w3.org/TR/cors/) habilitado. Também é recomendável monitorar regularmente alterações no JavaScript do fornecedor. Às vezes, pode-se obter código de terceiros **seguro**, mas **que não funciona**, quando o fornecedor decide atualizá-lo."
+  },
+  "third-party-js-002": {
+    "sourceId": "third-party-js",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "1f884a86fd452d6d73ccd4ca61a77eb9560e75fd39952d4b038060718c1e69e4",
+    "text": "O maior risco individual é o comprometimento do servidor JavaScript de terceiros e a injeção de JavaScript malicioso na tag JavaScript original. Veja o [relatório da RiskIQ sobre o incidente da Ticketmaster em 2018](https://www.globenewswire.com/fr/news-release/2018/07/10/1535094/0/en/RiskIQ-Finds-Ticketmaster-Breach-Part-of-Massive-Credit-Card-Skimming-Campaign-Affecting-over-800-e-Commerce-Sites.html).\n\nA invocação de código JS de terceiros em uma aplicação web exige considerar especialmente três riscos:\n\n1. A perda de controle sobre alterações na aplicação cliente,\n2. A execução de código arbitrário nos sistemas clientes,\n3. A divulgação ou o vazamento de informações sensíveis para terceiros."
+  },
+  "html5-006": {
+    "sourceId": "html5",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "dbba4a0a658bb741b07c63183c22c6c5e58b5b13ffc676a7b2db32ddcc8a825f",
+    "text": "- Também conhecido como Offline Storage, Web Storage. O mecanismo de armazenamento subjacente pode variar entre agentes de usuário. Em outras palavras, qualquer autenticação exigida pela aplicação pode ser contornada por alguém com privilégios locais na máquina onde os dados são armazenados. Portanto, recomenda-se evitar informações sensíveis em localStorage quando se presumiria autenticação.\n- Devido às garantias de segurança do navegador, é apropriado usar localStorage quando o acesso aos dados não pressupõe autenticação ou autorização.\n- Use o objeto sessionStorage em vez de localStorage quando não for necessário armazenamento persistente. sessionStorage está disponível apenas para aquela janela/aba até o fechamento da janela.\n- Um único [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) pode ser usado para roubar todos os dados desses objetos, portanto recomenda-se novamente não armazenar informações sensíveis em localStorage.\n- Um único [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) também pode ser usado para inserir dados maliciosos nesses objetos; portanto, não considere confiáveis os objetos neles.\n- Preste atenção especial às chamadas \"localStorage.getItem\" e \"setItem\" implementadas em páginas HTML5. Isso ajuda a detectar soluções que armazenam informações sensíveis em localStorage, o que pode representar risco grave se a autenticação ou autorização desses dados for presumida incorretamente.\n- Não armazene identificadores de sessão em localStorage, pois os dados estão sempre acessíveis por JavaScript. Cookies podem mitigar esse risco com a flag `httpOnly`.\n- Não há como restringir a visibilidade de um objeto a um caminho específico como no atributo path dos cookies HTTP; todos os objetos são compartilhados em uma origem e protegidos pela Same Origin Policy. Evite hospedar várias aplicações na mesma origem, pois todas compartilham o mesmo objeto localStorage; use subdomínios diferentes."
+  }
+}

@@ -1,6 +1,6 @@
 # Especificação funcional: WebSentinelKit V1
 
-**Estado:** escopo e reconciliação V01 aprovados. Constitution 3.1.0 (emenda de idioma aprovada). O planejamento anterior está preservado na tag `v0.2.0-technical-validation`. Estado de implementação: V01–V11 concluídas, 11/14 (78,6%), com GO humano da expansão SEC-006. V12–V14 continuam pendentes; a V1 ainda não está aprovada para publicação.
+**Estado:** escopo e reconciliação V01 aprovados. Constitution 3.1.0 (emenda de idioma aprovada). O planejamento anterior está preservado na tag `v0.2.0-technical-validation`. Estado de implementação: V01–V14 concluídas, 14/14 (100%), com GO humano da expansão SEC-006 e V12 aprovada com limitações documentadas. V13 aprovada pela revisão humana em 2026-12-07; V14 e V1 aprovadas pelo responsável em 2026-12-07 com limitações documentadas; versão 1.0.0 preparada, sem publicação ou versionamento Git.
 
 ## Histórias e aceitação
 
@@ -115,7 +115,7 @@ V1.1: HTTP Security; V1.2: Session Security; V1.3: Advanced Intelligence. Header
 2. Interface, findings, remediações, estados, severidades, duas confianças, mensagens, motivos de cobertura e limitações dos fluxos previstos têm traduções locais completas e semanticamente equivalentes; códigos e valores canônicos dos contratos permanecem inalterados.
 3. Cada trecho OWASP traduzido corresponde ao texto original pelo ID, revisão e hash. O usuário pode consultar o original e reconhece qual conteúdo foi traduzido. Tradução ausente ou de outra revisão/hash recai para o original com indicação explícita, sem referência inventada.
 4. Testes da V13 devem verificar completude dos dicionários tipados, troca de idioma sem nova análise nem mudança de resultado/ranking, tradução/original e fallback. Demonstração no Chrome deve cobrir ambos os idiomas e funcionamento offline.
-5. V14 valida o pacote bilíngue final e suas atribuições/licenças; V12 continua obrigatória para publicação. Aprovação deste planejamento não inicia V13 nem conclui V11.
+5. V14 valida o pacote bilíngue final e suas atribuições/licenças; V12 continua obrigatória para publicação. V13 foi aprovada pela revisão humana; V14 foi aprovada pelo responsável com limitações documentadas.
 
 ## Expansão contextual SEC-006 — autorização e aceitação V11
 

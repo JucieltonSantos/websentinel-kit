@@ -1,4 +1,6 @@
-# Dependências candidatas para o SPIKE-001
+# Dependências — auditoria V1 e registro histórico do SPIKE-001
+
+Estado atual: a V14 auditou os módulos efetivamente distribuídos na versão 1.0.0; inventário e textos de licença em THIRD_PARTY_NOTICES.md e evidências em knowledge/VALIDATION.md. O runtime contém React/React DOM, scheduler, Zod e helpers WXT/@wxt-dev/browser; o CSS gerado contém Tailwind. Não foram adicionadas dependências. O build remove a sondagem e compilação dinâmica do Zod 4.6.7 para MV3; a transformação deve ser revisada ao atualizar essa dependência. As versões candidatas, contagens e limitações abaixo são registros históricos do spike, não o inventário atual.
 
 Consulta ao registro npm em 2026-11-26; as licenças abaixo são declarações dos pacotes diretos no registro. A análise do build e das obrigações de distribuição está registrada abaixo. Estas versões são candidatas para o spike, não decisões definitivas para T014.
 
