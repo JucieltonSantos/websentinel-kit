@@ -41,6 +41,8 @@ test('rejects native subframe and page ports and discards held results after nav
         const target = targetInfos.find(item => item.url === targetPage.url());
         expect(target).toBeDefined();
         await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+        await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+        await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       };
       const messages = () => panel.evaluate(() => (globalThis as any).raceMessages as any[]);
       await action();
@@ -214,6 +216,8 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       const target = targetInfos.find(item => item.url === page.url());
       expect(target).toBeDefined();
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+      await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
       const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));

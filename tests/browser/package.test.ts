@@ -21,7 +21,8 @@ test('ships a local MV3 release without dynamic code evaluation or development a
     expect(code.match(/\b(?:eval|Function)\b/)?.[0] ?? null, name).toBeNull();
     expect(code.match(/\bimport\s*\(\s*["'`]https?:\/\//)?.[0] ?? null, name).toBeNull();
   }
-  expect(manifest.version).toBe('1.0.0');
+  expect(manifest.version).toBe('1.0.1');
+  expect(manifest.description).toMatch(/user-authorized local page scan/i);
   for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'knowledge/ATTRIBUTION.md', 'knowledge/OWASP-LICENSE.md', 'knowledge/MODEL-LICENSE.txt', 'knowledge/MODEL-PROVENANCE.json']) expect(readFileSync(join(root, name)).length).toBeGreaterThan(0);
   const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
   const index = JSON.parse(readFileSync('knowledge/v1/manifest.json', 'utf8'));

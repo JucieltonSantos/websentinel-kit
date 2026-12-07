@@ -133,3 +133,14 @@ Validações: 198 testes Vitest, typecheck, build e seis testes Playwright aprov
 Em 2026-12-07, o responsável aprovou explicitamente o relatório final e o parecer GO com limitações documentadas. V14 concluída e V1 aceita para o escopo da PoC: **14/14 tarefas (100%)**, Constituição 3.1.0 e versão 1.0.0. Critérios e métricas históricas preservados. Os inconclusivos aceitos na V12 e os limites de licenciamento, privacidade e reprodução registrados no relatório não foram convertidos em PASS.
 
 O aceite se refere ao pacote preparado em .output/chrome-mv3 e ao ZIP websentinel-kit-1.0.0-chrome.zip, SHA-256 960648c2739e211b9656135b5efd50e4a040c9284ee90fc89566d6f0778e7d7a. Permanecem os resultados aprovados de 198 testes Vitest, seis testes Playwright, typecheck, build e diff check. Esta atualização registra o aceite e não altera o código ou o pacote aprovado. Nenhuma operação git add, commit, push, tag ou publicação foi executada.
+
+## Manutenção V1.0.1 — consentimento e conformidade
+
+Este conjunto é independente do histórico V01–V14: as 14 tarefas originais permanecem concluídas e inalteradas. Itens abaixo acompanham a preparação da atualização pontual; nenhum status implica aprovação da Chrome Web Store.
+
+- [x] M1 — Estabelecer identidade mínima imutável do pedido na abertura do Side Panel; falhar fechado quando não confiável.
+- [x] M2 — Exibir divulgação EN/PT e exigir consentimento explícito de uso único pela porta autenticada; não iniciar coleta ou recuperação antes.
+- [x] M3 — Validar contexto original após operações assíncronas e invalidar em navegação/reload, troca de aba/janela, desconexão, perda de permissão ou reinício; impedir duplicação e retomada automática.
+- [x] M4 — Cobrir contratos, races e invalidações por testes simulados e documentar limites de prova; exercer a interface no Chrome instalado com fixture sintética.
+- [x] M5 — Atualizar pontualmente documentação SDD, política pública, instruções e metadados de versão sem modificar o scanner, permissões, conhecimento ou histórico da V1.
+- [x] M6 — Completar testes, typecheck, build, validação do pacote/permissões/conhecimento e revisão visual bilíngue; gerar ZIP e checksum somente após aprovação visual e técnica.

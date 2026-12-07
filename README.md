@@ -2,11 +2,11 @@
 
 ![WebSentinelKit geometric binocular symbol](public/icons/websentinelkit-128.png)
 
-[Português](#português) · [English](#english) · [v1.0.0 release notes / notas da release](RELEASE_NOTES.md)
+[Português](#português) · [English](#english) · [release notes / notas das versões 1.0.1 e 1.0.0](RELEASE_NOTES.md)
 
 ## Português
 
-WebSentinelKit é uma extensão Chrome de código aberto para análise passiva e local de riscos potenciais em aplicações web. A análise começa por ação explícita do usuário no ícone e seus resultados aparecem no Side Panel. Findings não comprovam exploração nem vulnerabilidades confirmadas.
+WebSentinelKit é uma extensão Chrome de código aberto para análise passiva e local de riscos potenciais em aplicações web. O ícone abre o Side Panel; antes da coleta, o painel divulga os dados e pede autorização explícita. Findings não comprovam exploração nem vulnerabilidades confirmadas.
 
 ### Funcionalidades
 
@@ -17,7 +17,9 @@ WebSentinelKit é uma extensão Chrome de código aberto para análise passiva e
 
 ### Arquitetura e privacidade
 
-O service worker associa a análise à aba e ao documento principal autorizado, executa coletores limitados e valida as respostas. O motor determinístico produz os resultados; o Side Panel apresenta estado, orientação e conhecimento relacionado. A coleta reduz dados na origem: valores e chaves de storage, partes de tokens e URLs completas de recursos não são enviados como evidências. Não há backend, banco de dados externo ou armazenamento de resultados. A observação é pontual, não atômica e não monitora mudanças posteriores.
+Antes do consentimento, o service worker lê somente metadados mínimos de aba, janela, documento e origem para vincular o pedido à página original. O scanner não lê storage nem DOM antes do botão de autorização. Após consentimento explícito, o service worker executa coletores limitados no documento original e valida as respostas. A coleta reduz dados na origem: valores e chaves de storage, partes de tokens e URLs completas de recursos não são enviados como evidências. Fatos sanitizados são comunicados internamente entre os componentes da extensão; os dados analisados não são transmitidos a serviços externos. Não há backend, banco de dados externo ou armazenamento de resultados.
+
+**Divulgação para a Chrome Web Store:** após autorização explícita, a extensão inspeciona valores de `localStorage` e `sessionStorage` em busca de estruturas compatíveis com JWT e declarações de scripts e recursos da página ativa. Também lê metadados mínimos da aba, janela, documento e origem para vincular e validar o pedido. O processamento ocorre localmente; evidências sanitizadas circulam apenas entre componentes da extensão e os dados analisados não são transmitidos externamente. Consulte a [Política de Privacidade](PRIVACY.md) — também publicada por [GitHub Pages](https://jucieltonsantos.github.io/websentinel-kit/privacy/) — para detalhes.
 
 A recuperação usa embeddings pré-computados de quatro fontes OWASP e quatro consultas canônicas fixas, similaridade de cosseno e **Top-K = 3**. Não há inferência de embeddings durante a análise nem entrada de dados da página na consulta. Em SEC-006, o *Parent-Child Retrieval* acrescenta o texto integral dos pais dos hits, identificado como contexto adicional, sem score próprio e sem atribuir à OWASP uma afirmação específica sobre JWT em sessionStorage.
 
@@ -39,20 +41,20 @@ pnpm build
 pnpm test:browser
 ```
 
-Em `chrome://extensions`, habilite o modo de desenvolvedor e carregue sem compactação o diretório `.output/chrome-mv3`. Siga [demo/README.md](demo/README.md) para iniciar a fixture local HTTP/HTTPS, gerar certificado temporário e verificar as quatro regras e os dois idiomas. Os testes de navegador usam Chrome instalado e perfis temporários; os testes instrumentados não substituem o gesto nativo.
+Em `chrome://extensions`, habilite o modo de desenvolvedor e carregue sem compactação o diretório `.output/chrome-mv3`. Ao clicar no ícone, revise a divulgação no Side Panel e selecione **Autorizar e iniciar análise** para iniciar a coleta. Siga [demo/README.md](demo/README.md) para iniciar a fixture local HTTP/HTTPS, gerar certificado temporário e verificar as quatro regras e os dois idiomas. Os testes de navegador usam Chrome instalado e perfis temporários; os testes instrumentados não substituem o gesto nativo.
 
 ### Permissões
 
 - `sidePanel`: apresentar a interface lateral.
-- `activeTab`: autorizar temporariamente a aba após o gesto do usuário.
-- `scripting`: executar os coletores no documento autorizado.
+- `activeTab`: conceder acesso temporário à aba após o gesto no ícone; isso não substitui consentimento.
+- `scripting`: executar os coletores no documento autorizado somente após consentimento.
 - `webNavigation`: confirmar identidade e detectar mudanças no documento.
 
 Não há permissões obrigatórias de hosts, cookies ou `webRequest`.
 
 ### Limitações, licenças e roadmap
 
-São analisados apenas documento principal, áreas de storage acessíveis e referências observadas; iframes, cookies, headers, dependências CSS e requisições dinâmicas não são cobertos. JWT é detecção estrutural, não validação de assinatura ou finalidade. Referência HTTP não comprova carregamento; atributo SRI não comprova verificação do hash. Ausência de findings não comprova segurança. V12 foi aceita para a PoC com os riscos residuais registrados em [tasks.md](specs/001-web-security-poc/tasks.md); V13 e V14 foram aprovadas pela revisão humana; V1 concluída com limitações documentadas. O pacote 1.0.0 está preparado, sem publicação.
+São analisados apenas documento principal, áreas de storage acessíveis e referências observadas; iframes, cookies, headers, dependências CSS e requisições dinâmicas não são cobertos. JWT é detecção estrutural, não validação de assinatura ou finalidade. Referência HTTP não comprova carregamento; atributo SRI não comprova verificação do hash. Ausência de findings não comprova segurança. V12 foi aceita para a PoC com os riscos residuais registrados em [tasks.md](specs/001-web-security-poc/tasks.md); V13 e V14 foram aprovadas pela revisão humana; V1.0.0 foi publicada no GitHub. A v1.0.1 atualiza o fluxo de privacidade; isso não declara aprovação pela Chrome Web Store.
 
 Código: [MIT](LICENSE). Textos e traduções derivadas da OWASP: **CC-BY-SA-4.0**, com atribuições, revisão, licença e histórico de adaptações em [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). A procedência e a licença Apache-2.0 do modelo usado para os vetores estão em [MODEL-PROVENANCE.json](knowledge/model/provenance.json) e [LICENSE.txt](knowledge/model/LICENSE.txt); pesos do modelo não são distribuídos.
 
@@ -60,7 +62,7 @@ Roadmap sujeito a aprovação: V1.1 HTTP Security, V1.2 Session Security e V1.3 
 
 ## English
 
-WebSentinelKit is an open-source Chrome extension for passive, local analysis of potential web application security risks. The user starts analysis explicitly with the extension icon and reads results in the Side Panel. Findings do not prove exploitation or confirmed vulnerabilities.
+WebSentinelKit is an open-source Chrome extension for passive, local analysis of potential web application security risks. The toolbar icon opens the Side Panel; before collection, the panel discloses the data handling and requests explicit authorization. Findings do not prove exploitation or confirmed vulnerabilities.
 
 ### Features
 
@@ -71,7 +73,9 @@ WebSentinelKit is an open-source Chrome extension for passive, local analysis of
 
 ### Architecture and privacy
 
-The service worker binds the scan to the authorized tab and main document, runs bounded collectors and validates their responses. A deterministic engine produces results; the Side Panel displays status, guidance and related knowledge. Collection minimizes data at the source: storage keys and values, token parts and complete resource URLs are not sent as evidence. There is no backend, external database or result storage. The snapshot is not atomic and does not monitor later changes.
+Before consent, the service worker reads only minimal tab, window, document and origin metadata to bind the request to the original page. The scanner does not read storage or DOM before the authorization button. After explicit consent, the worker runs bounded collectors in the original document and validates their responses. Collection minimizes data at the source: storage keys and values, token parts and complete resource URLs are not sent as evidence. Sanitized facts are communicated internally between extension components; analyzed data is not transmitted to external services. There is no backend, external database or result storage.
+
+**Chrome Web Store disclosure:** after explicit authorization, the extension inspects `localStorage` and `sessionStorage` values for JWT-compatible structures and the active page's script and resource declarations. It also reads minimal tab, window, document and origin metadata to bind and validate the request. Processing is local; sanitized evidence is communicated only between extension components, and analyzed data is not transmitted externally. See the [Privacy Policy](PRIVACY.md), also published through [GitHub Pages](https://jucieltonsantos.github.io/websentinel-kit/privacy/), for details.
 
 Retrieval uses precomputed embeddings from four OWASP sources and four fixed canonical queries, cosine similarity and **Top-K = 3**. No embedding inference runs during a scan, and page data is not used as a query. For SEC-006, *Parent-Child Retrieval* adds the complete parents of retrieved hits as separately labeled context without their own score or a claimed OWASP statement specific to JWT in sessionStorage.
 
@@ -93,20 +97,20 @@ pnpm build
 pnpm test:browser
 ```
 
-Enable developer mode in `chrome://extensions` and load `.output/chrome-mv3` unpacked. Follow [demo/README.md](demo/README.md) to run the local HTTP/HTTPS fixture, generate a temporary certificate and check the four rules and both languages. Browser tests use installed Chrome and temporary profiles; instrumented tests do not replace a native user gesture.
+Enable developer mode in `chrome://extensions` and load `.output/chrome-mv3` unpacked. Clicking the toolbar icon opens the disclosure; review it and choose **Authorize and start scan** to begin collection. Follow [demo/README.md](demo/README.md) to run the local HTTP/HTTPS fixture, generate a temporary certificate and check the four rules and both languages. Browser tests use installed Chrome and temporary profiles; instrumented tests do not replace a native user gesture.
 
 ### Permissions
 
 - `sidePanel`: display the side interface.
-- `activeTab`: temporarily authorize the tab following a user gesture.
-- `scripting`: execute collectors in the authorized document.
+- `activeTab`: grant temporary tab access after the toolbar gesture; this is not consent.
+- `scripting`: execute collectors in the authorized document only after consent.
 - `webNavigation`: confirm identity and detect document changes.
 
 No mandatory host, cookie or `webRequest` permissions are requested.
 
 ### Limitations, licenses and roadmap
 
-Only the main document, accessible storage areas and observed references are analyzed; iframes, cookies, headers, CSS dependencies and dynamic requests are outside coverage. JWT detection is structural, not signature or purpose verification. An HTTP reference does not prove loading, and an SRI attribute does not prove hash verification. No findings do not establish safety. V12 was accepted for the PoC with residual risks recorded in [tasks.md](specs/001-web-security-poc/tasks.md); V13 and V14 have human approval; V1 is complete with documented limitations. The 1.0.0 package is prepared and unpublished.
+Only the main document, accessible storage areas and observed references are analyzed; iframes, cookies, headers, CSS dependencies and dynamic requests are outside coverage. JWT detection is structural, not signature or purpose verification. An HTTP reference does not prove loading, and an SRI attribute does not prove hash verification. No findings do not establish safety. V12 was accepted for the PoC with residual risks recorded in [tasks.md](specs/001-web-security-poc/tasks.md); V13 and V14 have human approval; v1.0.0 has been published on GitHub. Version 1.0.1 updates the privacy flow and does not claim Chrome Web Store approval.
 
 Code: [MIT](LICENSE). OWASP text and derived translations: **CC-BY-SA-4.0**, with attribution, revision, license and adaptation history in [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). Provenance and the Apache-2.0 license for the embedding model are in [provenance.json](knowledge/model/provenance.json) and [LICENSE.txt](knowledge/model/LICENSE.txt); model weights are not distributed.
 

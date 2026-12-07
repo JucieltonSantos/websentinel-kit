@@ -2,6 +2,10 @@
 
 Dados transitórios, exceto base de conhecimento empacotada. Não persistir evidência ou dados sensíveis.
 
+## Pedido de consentimento V1.0.1
+
+`ConsentRequest` existe exclusivamente em memória no service worker e contém `requestId`, `tabId`, `windowId`, `documentId`, origem, identidade da instância do worker e estado de uso único. O painel recebe o request ID opaco, nunca a autoridade sobre alvo ou documento. O comando de autorização aceita somente esse ID na porta autenticada do Side Panel; o worker consome o pedido de forma síncrona antes da revalidação assíncrona. Uma vez consumido, expirado ou invalidado, não pode ser retomado nem recriado por reconexão. Mudança de documento, navegação, troca de aba/janela, perda de conexão/permissão ou reinício invalida o contexto. Esses metadados mínimos não são evidência do scanner, não são persistidos e não são enviados externamente.
+
 ## ScanContext e identidade
 
 `scanId`, `tabId`, `frameId` zero, `documentId` confirmado, `navigationId` interno, origem sanitizada, instante e fase. O identificador de documento aceita UUID ou token nativo Chromium de 32 caracteres hexadecimais não nulo; os demais IDs continuam UUID. A identidade é conferida por igualdade exata com metadados nativos e contexto confiável; o formato, por si só, não confirma identidade. Estados existentes `IDLE → WAITING_PERMISSION → WAITING_RESPONSE_OR_RELOAD → COLLECTING → EVALUATING → COMPLETED`, ou `INTERRUPTED` a partir de estado ativo. `WAITING_RESPONSE_OR_RELOAD` é identificador legado de espera por identidade, não exige resposta HTTP ou reload. Mudança de contexto, perda essencial de autorização, aba ou worker interrompe; não misturar evidências. Ausência de snapshot atômico e ABA permanecem limitações.

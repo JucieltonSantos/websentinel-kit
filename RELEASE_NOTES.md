@@ -1,3 +1,19 @@
+# WebSentinelKit v1.0.1 — privacy update / atualização de privacidade
+
+## English
+
+Version 1.0.1 adds an explicit, one-use consent step before page collection. Clicking the toolbar action now opens the Side Panel and captures only minimal in-memory tab/window/document/origin metadata to bind the request. The scan starts only after the user reviews the disclosure and selects **Authorize and start scan**. The original document is revalidated; navigation, context changes, connection or permission loss, and worker restart invalidate the request. No consent is persisted and reconnection does not resume a scan.
+
+The bilingual disclosure and privacy policy distinguish local access, processing, internal sanitized evidence messages, persistence and external transmission. The scanner rules, severities, confidence levels, semantic retrieval, and four manifest permissions remain unchanged. The approved Chrome ZIP and SHA-256 were generated separately under `.output/`; this note does not represent Chrome Web Store approval or publication.
+
+## Português brasileiro
+
+A versão 1.0.1 acrescenta consentimento explícito e de uso único antes da coleta da página. Clicar na ação da barra agora abre o Side Panel e captura somente metadados mínimos de aba/janela/documento/origem, em memória, para vincular o pedido. A análise começa apenas após o usuário revisar a divulgação e selecionar **Autorizar e iniciar análise**. O documento original é revalidado; navegação, mudança de contexto, perda de conexão ou permissão e reinício do worker invalidam o pedido. O consentimento não é persistido e uma reconexão não retoma a análise.
+
+A divulgação bilíngue e a política de privacidade distinguem acesso e processamento local, mensagens internas de evidências sanitizadas, persistência e transmissão externa. As regras do scanner, severidades, níveis de confiança, recuperação semântica e quatro permissões do manifesto permanecem inalterados. O ZIP aprovado e seu SHA-256 foram gerados separadamente em `.output/`; estas notas não representam aprovação ou publicação na Chrome Web Store.
+
+---
+
 # WebSentinelKit v1.0.0 — prepared release / release preparada
 
 Prepared on 2026-12-07. Final human acceptance of V14 and V1 received on 2026-12-07 with documented limitations; no tag, hosted release or store publication has been created.

@@ -19,17 +19,22 @@ describe('four-rule flow with simulated Chrome APIs', () => {
     const document = { baseURI: frame.url, querySelector: () => null, querySelectorAll: () => [{ tagName: 'SCRIPT', getAttribute: (name: string) => name === 'src' ? 'http://controlled.test/script.js?RAW_QUERY' : null }] };
     const fetch = vi.fn(() => { throw new Error('No network requests allowed'); });
     const executeScript = vi.fn(async ({ func, args = [] }: { func: Function; args?: string[] }) => [{ frameId: 0, documentId: frame.documentId, result: runInNewContext(`(${func.toString()})(...args)`, { args, localStorage: storage, sessionStorage: storage, document, location: { origin: 'https://controlled.test' }, URL, atob, Uint8Array, TextDecoder, fetch }) }]);
-    const clicked = event(), connected = event(), send = vi.fn();
+    const clicked = event(), connected = event(), send = vi.fn(), panelCommands = event();
     vi.stubGlobal('chrome', {
       runtime: { id: 'test-extension', onConnect: connected }, action: { onClicked: clicked },
       sidePanel: { open: vi.fn().mockResolvedValue(undefined) }, scripting: { executeScript },
       webNavigation: { getFrame: vi.fn().mockResolvedValue(frame), onBeforeNavigate: event(), onCommitted: event(), onHistoryStateUpdated: event(), onReferenceFragmentUpdated: event() },
-      tabs: { onActivated: event(), onRemoved: event() }, permissions: { onRemoved: event() },
+      tabs: { get: vi.fn().mockResolvedValue({ id: 1, active: true, windowId: 1 }), onActivated: event(), onRemoved: event() },
+      windows: { getLastFocused: vi.fn().mockResolvedValue({ id: 1 }), onFocusChanged: event() }, permissions: { onRemoved: event() },
     });
     vi.stubGlobal('defineBackground', (fn: () => void) => fn());
     await import('../../entrypoints/background');
-    connected.emit({ name: 'wsk-panel', sender: { id: 'test-extension', url: 'chrome-extension://test-extension/sidepanel.html' }, postMessage: send, onDisconnect: event() });
+    connected.emit({ name: 'wsk-panel', sender: { id: 'test-extension', url: 'chrome-extension://test-extension/sidepanel.html' }, postMessage: send, onDisconnect: event(), onMessage: panelCommands });
     clicked.emit({ id: 1, active: true, windowId: 1 });
+    await vi.waitFor(() => expect(send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'CONSENT_PENDING' })));
+    expect(executeScript).not.toHaveBeenCalled();
+    const consent = send.mock.calls.map(call => call[0]).find(value => value.phase === 'CONSENT_PENDING');
+    panelCommands.emit({ type: 'AUTHORIZE_SCAN', requestId: consent.requestId });
     await vi.waitFor(() => expect(send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
     const completed = parsePanelState(send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE'));
     expect(completed?.phase).toBe('COMPLETE');

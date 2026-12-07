@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 
-// Functional compiled-extension check, not the V12 identity/privacy gate.
-// CDP triggers the action; the panel document is rendered outside the native widget.
-test('retrieves packaged knowledge in the compiled extension in installed Chrome', async () => {
+// Functional compiled-extension check; CDP triggers toolbar actions because the
+// panel document is rendered outside Chrome's native Side Panel widget.
+test('retrieves packaged knowledge after bilingual explicit consent in installed Chrome', async ({}, testInfo) => {
   test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable; no browser is downloaded.');
   const profile = await mkdtemp(join(tmpdir(), 'websentinel-root-'));
   try {
@@ -50,6 +50,22 @@ test('retrieves packaged knowledge in the compiled extension in installed Chrome
       // The page is loaded; collection, retrieval and both languages must work offline.
       await context.setOffline(true);
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+      await expect(panel.getByText('The scan reads localStorage and sessionStorage values transiently', { exact: false })).toBeVisible();
+      expect(await panel.evaluate(() => (globalThis as typeof globalThis & { __wskIndexReads: unknown[] }).__wskIndexReads)).toEqual([]);
+      await panel.setViewportSize({ width: 420, height: 900 });
+      const englishConsentWidth = await panel.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+      expect(englishConsentWidth.content).toBeLessThanOrEqual(englishConsentWidth.viewport);
+      await panel.screenshot({ path: testInfo.outputPath('consent-en.png'), fullPage: true });
+      await panel.setViewportSize({ width: 320, height: 900 });
+      await panel.getByRole('button', { name: 'Português', exact: true }).click();
+      await expect(panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true })).toBeVisible();
+      const portugueseConsentWidth = await panel.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+      expect(portugueseConsentWidth.content).toBeLessThanOrEqual(portugueseConsentWidth.viewport);
+      await panel.screenshot({ path: testInfo.outputPath('consent-pt.png'), fullPage: true });
+      await panel.getByRole('button', { name: 'English', exact: true }).click();
+      await panel.setViewportSize({ width: 420, height: 900 });
+      await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
       await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);
@@ -130,7 +146,14 @@ test('retrieves packaged knowledge in the compiled extension in installed Chrome
         globalThis.fetch = (...args) => String(args[0]).includes('/assets/index-') ? Promise.resolve(new Response('corrupt', { status: 200 })) : nativeFetch(...args);
       });
       await panel.reload();
-      await expect(panel.locator('.finding')).toHaveCount(4);
+        await expect(panel.getByText('Analysis interrupted', { exact: true })).toBeVisible();
+        await expect(panel.locator('.finding')).toHaveCount(0);
+        await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+        await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+        expect(await panel.evaluate(() => (globalThis as typeof globalThis & { __wskIndexReads: unknown[] }).__wskIndexReads)).toEqual([]);
+        await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
+        await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+        await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(4);
       await expect(panel.getByText('Recommendation · Offline deterministic', { exact: true })).toHaveCount(4);
       await expect(panel.locator('.rule')).toHaveCount(4);

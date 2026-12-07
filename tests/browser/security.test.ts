@@ -44,6 +44,8 @@ test('isolates document snapshots and synthetic canaries in compiled Chrome exte
         const target = targetInfos.find(item => item.url === targetPage.url());
         expect(target).toBeDefined();
         await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+        await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+        await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       };
       const messages = () => panel.evaluate(() => (globalThis as any).v12Messages as any[]);
       await expect.poll(async () => (await messages()).length).toBeGreaterThan(0);

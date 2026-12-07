@@ -32,7 +32,7 @@ Em `chrome://extensions`, ative o modo de desenvolvedor e use **Carregar sem com
 /home/jucieltonsantos/Documentos/websentinel-kit/.output/chrome-mv3
 ```
 
-Se a extensão já estiver instalada, clique em **Recarregar**. Abra `https://127.0.0.1:4443/`. O certificado local é autoassinado: avance na intersticial somente para esta fixture de loopback. Depois de chegar à página, clique no ícone WebSentinelKit na barra do Chrome. Esse gesto autoriza o documento e abre o Side Panel.
+Se a extensão já estiver instalada, clique em **Recarregar**. Abra `https://127.0.0.1:4443/`. O certificado local é autoassinado: avance na intersticial somente para esta fixture de loopback. Depois de chegar à página, clique no ícone WebSentinelKit na barra do Chrome. Isso abre o Side Panel e vincula um pedido ao documento, mas não inicia a coleta. Leia a divulgação e, para prosseguir com a fixture sintética, selecione **Autorizar e iniciar análise**. Fechar o painel sem autorizar não inicia a análise.
 
 ## Resultados esperados para validação manual
 
@@ -45,7 +45,7 @@ O responsável confirmou o funcionamento esperado do roteiro HTTPS positivo e da
 | `http://127.0.0.1:4179/` | FAILED | FAILED | NOT_APPLICABLE | FAILED |
 | `http://127.0.0.1:4179/integrity.html` | PASSED | PASSED | NOT_APPLICABLE | PASSED |
 
-Clique novamente no ícone após cada navegação. Cada análise deve mostrar exatamente quatro avaliações, cobertura e, quando houver falha, finding com evidência sanitizada, severidade, duas confianças e recomendação determinística. Os resultados não devem mostrar chave de storage, token ou suas partes, URL de recurso, parâmetros, conteúdo de scripts ou HTML bruto.
+Após cada navegação, clique novamente no ícone, revise a divulgação e selecione **Autorizar e iniciar análise**. Cada análise deve mostrar exatamente quatro avaliações, cobertura e, quando houver falha, finding com evidência sanitizada, severidade, duas confianças e recomendação determinística. Os resultados não devem mostrar chave de storage, token ou suas partes, URL de recurso, parâmetros, conteúdo de scripts ou HTML bruto.
 
 O certificado não altera a classificação: SEC-009 verifica o esquema HTTPS e referências HTTP. O navegador pode bloquear ou tratar recursos de loopback de modo especial. A evidência do scanner é `REFERENCED`, sem afirmar requisição, carregamento, bloqueio ou upgrade. SEC-010 verifica somente atributo `integrity` não vazio. O controle SRI contém o hash SHA-384 do arquivo local; o scanner não valida esse hash nem comprova enforcement do navegador.
 
@@ -63,7 +63,7 @@ Com a página já carregada, as recomendações continuam disponíveis sem Inter
 
 ## Validar Related knowledge — incremento 3
 
-Execute `pnpm build`, recarregue a extensão em `chrome://extensions`, feche e abra novamente o painel. Use o mesmo diretório compilado e servidor acima. Abra `https://127.0.0.1:4443/` e clique no ícone da extensão. Cada um dos quatro findings deve manter sua recomendação **Offline deterministic** e apresentar **Related knowledge · Semantic retrieval** com três trechos, ID, cosseno e link OWASP versionado.
+Execute `pnpm build`, recarregue a extensão em `chrome://extensions`, feche e abra novamente o painel. Use o mesmo diretório compilado e servidor acima. Abra `https://127.0.0.1:4443/`, clique no ícone da extensão e autorize explicitamente a análise no painel. Cada um dos quatro findings deve manter sua recomendação **Offline deterministic** e apresentar **Related knowledge · Semantic retrieval** com três trechos, ID, cosseno e link OWASP versionado.
 
 Primeiros IDs esperados: SEC-005 `html5-006-002`; SEC-006 `third-party-js-002-001`; SEC-009 `csp-033-001`; SEC-010 `third-party-js-015-001`. Os demais hits e textos completos estão em `knowledge/REVIEW.md`. Leia os trechos e verifique sua sustentação para cada regra; confirme o que considerar adequado e aponte trechos sem relação direta. Essa revisão humana foi recebida: V11 aprovada, incluindo SEC-006 com contexto adicional identificado e sem alegação literal OWASP sobre JWT em sessionStorage. Os textos são recuperados, não gerados; o cosseno não é confiança do finding.
 
@@ -83,6 +83,6 @@ Depois do build e da instalação acima, analise a fixture positiva. O painel co
 
 ## English — local demo
 
-Run the certificate and `python3 scripts/serve-demo.py` commands in **Iniciar** above, build with `pnpm build`, and load `.output/chrome-mv3` unpacked in Chrome. Open `https://127.0.0.1:4443/`, accept the local self-signed certificate for this fixture only, and click the extension icon. The positive page should show four `FAILED` evaluations; `/clean.html` should show three `PASSED` and SEC-010 `NOT_APPLICABLE`. These are potential risks, not proof of exploitation. The HTTP and integrity-control expectations are in the table above.
+Run the certificate and `python3 scripts/serve-demo.py` commands in **Iniciar** above, build with `pnpm build`, and load `.output/chrome-mv3` unpacked in Chrome. Open `https://127.0.0.1:4443/`, accept the local self-signed certificate for this fixture only, click the extension icon, review the disclosure and select **Authorize and start scan**. The positive page should show four `FAILED` evaluations; `/clean.html` should show three `PASSED` and SEC-010 `NOT_APPLICABLE`. These are potential risks, not proof of exploitation. The HTTP and integrity-control expectations are in the table above.
 
 Use **EN/PT** in the Side Panel to switch the displayed language without another scan. Portuguese OWASP excerpts and SEC-006 parent contexts are labeled as WebSentinelKit translations, not official OWASP translations; the original English text is available. IDs, ordering, scores and versioned references remain unchanged. The panel starts in English each session. The fixture and packaged knowledge work offline; opening source links requires network access.

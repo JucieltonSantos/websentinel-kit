@@ -52,6 +52,12 @@ Parecer humano: SEC-005/009/010 e teste Chrome aprovados; fundamentação de SEC
 
 V01–V14 concluídas, 14/14 (100%). Constitution 3.1.0 e V13 aprovadas pelo responsável. V14 e o pacote 1.0.0 foram aprovados pelo responsável em 2026-12-07, com limitações documentadas. Rotas de retomada e procedimentos estão em `tasks.md`, `quickstart.md`, `demo/README.md` e nos documentos existentes de `knowledge/`; não criar plano paralelo ou reexecutar spikes históricos.
 
+## Aditivo de manutenção V1.0.1 — gate de consentimento
+
+Manter o fluxo de privacidade separado da implementação do scanner: a ação da barra estabelece uma identidade mínima do documento e abre a divulgação; somente o comando `AUTHORIZE_SCAN` autenticado, contendo request ID e sem alvo fornecido pelo painel, autoriza o consumo único do pedido em memória. Validar a identidade original antes e depois de esperas assíncronas; invalidar em navegação, mudança de aba/janela, perda de conexão/permissão ou reinício do worker. Não persistir consentimento. Não alterar permissões, contratos do scanner, regras, resultados, embeddings ou ranking.
+
+Escopo de validação: testes unitários/integrados simulados para ausência de coleta pré-consentimento, identidade, mensagens repetidas/concorrentes/obsoletas, invalidação e reconexão; testes Playwright no Chrome instalado para consentimento visível e funcionamento EN/PT com fixture sintética. Registrar separadamente aquilo que depende de APIs simuladas e o que foi exercitado no navegador real; não atribuir cobertura nativa a cenários simulados. A política bilíngue é fonte única em `PRIVACY.md`, consumida pelo GitHub Pages via permalink `/privacy/`; disponibilidade do site e aprovação no Dashboard são gates externos.
+
 
 ## Estado atual — V12 e V13
 

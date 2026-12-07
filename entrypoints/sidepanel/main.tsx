@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { parsePanelState, type PanelState } from '../../src/sidepanel/protocol';
 import { Results } from '../../src/sidepanel/results';
@@ -6,11 +6,15 @@ import { updateViewState, type ViewState } from '../../src/sidepanel/view-state'
 import { dictionaries, defaultLocale, diagnostic, type Locale } from '../../src/i18n/dictionaries';
 import './style.css';
 
+const privacyPolicyUrl = 'https://jucieltonsantos.github.io/websentinel-kit/privacy/';
+
 function App() {
   const [locale, setLocale] = useState<Locale>(defaultLocale);
   const t = dictionaries[locale];
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const [view, setView] = useState<ViewState>({ current: { phase: 'IDLE' } });
+  const [authorizing, setAuthorizing] = useState(false);
+  const portRef = useRef<chrome.runtime.Port | undefined>(undefined);
   const result = view.current;
   const setResult = (next: PanelState) => setView(state => updateViewState(state, next));
   useEffect(() => {
@@ -20,16 +24,20 @@ function App() {
     function connect() {
       if (!active) return;
       port = chrome.runtime.connect({ name: 'wsk-panel' });
+      portRef.current = port;
       let initialSnapshot = true;
       port.onMessage.addListener(value => {
         const replayed = initialSnapshot;
         initialSnapshot = false;
         const parsed = parsePanelState(value);
         if (!parsed) { setResult({ phase: 'ERROR', reason: 'MESSAGE' }); return; }
+        setAuthorizing(false);
         setView(state => updateViewState(state, parsed, replayed));
       });
       port.onDisconnect.addListener(() => {
         if (!active) return;
+        if (portRef.current === port) portRef.current = undefined;
+        setAuthorizing(false);
         setResult({ phase: 'INTERRUPTED', reason: 'CONNECTION_LOST' });
         timer = setTimeout(connect, 1000);
       });
@@ -63,7 +71,16 @@ function App() {
     };
   }, []);
   const displayed = result.phase === 'COMPLETE' ? result : view.previous;
-  const status = result.phase === 'IDLE' ? t.ready : result.phase === 'SCANNING' ? t.scanning : result.phase === 'COMPLETE' ? t.complete : result.phase === 'INTERRUPTED' ? t.interrupted : t.error;
+  const status = result.phase === 'IDLE' ? t.ready : result.phase === 'CONSENT_PREPARING' ? t.consentPreparing : result.phase === 'CONSENT_PENDING' ? t.consentRequired : result.phase === 'SCANNING' ? t.scanning : result.phase === 'COMPLETE' ? t.complete : result.phase === 'INTERRUPTED' ? t.interrupted : t.error;
+  function authorizeScan() {
+    if (authorizing || result.phase !== 'CONSENT_PENDING' || !portRef.current) return;
+    setAuthorizing(true);
+    try { portRef.current.postMessage({ type: 'AUTHORIZE_SCAN', requestId: result.requestId }); }
+    catch {
+      setAuthorizing(false);
+      setResult({ phase: 'INTERRUPTED', reason: 'CONNECTION_LOST' });
+    }
+  }
   return <main className="app">
     <header className="brand">
       <img className="brand-icon" src="/icons/websentinelkit-48.png" width="40" height="40" alt="" aria-hidden="true" />
@@ -74,9 +91,27 @@ function App() {
       </fieldset>
     </header>
     <section className="intro"><span className="eyebrow">{t.eyebrow}</span><h2>{t.intro}</h2><p>{t.introText}</p></section>
-    <section className="instruction"><strong>{t.start}</strong><p>{t.instruction}</p></section>
+    {result.phase === 'IDLE' && <section className="instruction"><strong>{t.start}</strong><p>{t.instruction}</p></section>}
+    {result.phase === 'CONSENT_PREPARING' && <section className="instruction" role="status"><p>{t.consentPreparing}</p></section>}
+    {result.phase === 'CONSENT_PENDING' && <section className="consent" aria-labelledby="consent-title">
+      <h2 id="consent-title">{t.consentTitle}</h2>
+      <p>{t.consentPurpose}</p>
+      <ul>
+        <li>{t.consentMetadata}</li>
+        <li>{t.consentStorage}</li>
+        <li>{t.consentResources}</li>
+        <li>{t.consentContext}</li>
+        <li>{t.consentLocal}</li>
+        <li>{t.consentNoExternal}</li>
+      </ul>
+      <a href={privacyPolicyUrl} target="_blank" rel="noreferrer">{t.consentPrivacy}</a>
+      <p className="consent-close">{t.consentClose}</p>
+      <button className="authorize" type="button" disabled={authorizing} aria-busy={authorizing} onClick={authorizeScan}>{t.consentButton}</button>
+    </section>}
     <section className="results" aria-live="polite"><div className="row"><h2>{t.analysis}</h2><span className={`badge ${result.phase.toLowerCase()}`} role="status">{status}</span></div>
       {result.phase === 'IDLE' && <p>{t.waiting}</p>}
+      {result.phase === 'CONSENT_PREPARING' && <p>{t.consentPreparing}</p>}
+      {result.phase === 'CONSENT_PENDING' && <p>{t.consentRequired}</p>}
       {result.phase === 'SCANNING' && <p>{t.inspecting}</p>}
       {result.phase === 'INTERRUPTED' && <><p>{t.interruptedText}</p><p>{t.diagnostic}: <strong>{diagnostic(locale, result.reason)}</strong></p></>}
       {result.phase === 'ERROR' && <><p>{t.errorText}</p><p>{t.diagnostic}: <strong>{diagnostic(locale, result.reason)}</strong></p></>}

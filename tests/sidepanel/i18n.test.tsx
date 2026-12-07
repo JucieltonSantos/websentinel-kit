@@ -17,6 +17,17 @@ describe('local presentation translations', () => {
     expect(defaultLocale).toBe('en-US');
     expect(Object.keys(dictionaries['pt-BR']).sort()).toEqual(Object.keys(dictionaries['en-US']).sort());
     expect(Object.values(dictionaries['pt-BR']).every(value => value.length > 0)).toBe(true);
+    expect(dictionaries['en-US'].consentButton).toBe('Authorize and start scan');
+    expect(dictionaries['pt-BR'].consentButton).toBe('Autorizar e iniciar análise');
+    for (const locale of ['en-US', 'pt-BR'] as const) {
+      expect(dictionaries[locale].consentMetadata).toContain(locale === 'en-US' ? 'document identity' : 'identidade do documento');
+      expect(dictionaries[locale].consentStorage).toContain('localStorage');
+      expect(dictionaries[locale].consentStorage).toContain('sessionStorage');
+      expect(dictionaries[locale].consentResources).toContain(locale === 'en-US' ? 'script' : 'scripts');
+      expect(dictionaries[locale].consentLocal).toContain(locale === 'en-US' ? 'locally' : 'localmente');
+      expect(dictionaries[locale].consentNoExternal).toContain(locale === 'en-US' ? 'not transmitted' : 'não são transmitidos');
+      expect(dictionaries[locale].consentClose).toContain(locale === 'en-US' ? 'without authorizing' : 'sem autorizar');
+    }
   });
   it('renders the same scan in both languages without mutating the result', () => {
     const state = completeState(); const before = JSON.stringify(state);
