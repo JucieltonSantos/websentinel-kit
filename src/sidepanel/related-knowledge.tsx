@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { getRelatedKnowledge, type RelatedKnowledge as RelatedState } from '../knowledge/load';
+import { useEffect, useState } from 'react';
 import { dictionaries, type Locale } from '../i18n/dictionaries';
 import { translateExcerpt } from '../i18n/knowledge';
-import type { V1RuleId } from '../security/scanner';
+import { getRelatedKnowledge, type RelatedKnowledge as RelatedState } from '../knowledge/load';
+import type { RetrievableRuleId } from '../knowledge/retrieve';
 
 function ExcerptText({ id, sourceId, revision, text, locale }: { id: string; sourceId: string; revision: string; text: string; locale: Locale }) {
   const [translation, setTranslation] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function RelatedKnowledgeContent({ state, locale = 'en-US' }: { state: Re
     </>}
   </section>;
 }
-export function RelatedKnowledge({ ruleId, locale = 'en-US' }: { ruleId: V1RuleId; locale?: Locale }) {
+export function RelatedKnowledge({ ruleId, locale = 'en-US' }: { ruleId: RetrievableRuleId; locale?: Locale }) {
   const [state, setState] = useState<RelatedState | null>(null);
   useEffect(() => {
     let active = true;

@@ -34,4 +34,20 @@ export const recommendations: Record<V1RuleId, { title: string; risk: string; ev
     limitation: 'Attribute presence does not validate the hash, script contents, successful loading or browser enforcement.',
     source: 'OWASP Third Party Javascript Management', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html#subresource-integrity',
   },
+  'SEC-002': {
+    title: 'Unsafe CSP evaluation declaration',
+    risk: 'An applicable CSP meta source list contains the unsafe-eval source expression, which permits dynamic string compilation for that policy. This is a potential risk, not proof of execution or a complete effective policy analysis.',
+    evidence: 'An applicable unsafe-eval source expression was observed in a CSP meta policy.',
+    action: "Remove 'unsafe-eval' from the applicable script-src or default-src directive when possible. Review application dependencies that compile strings and prefer safer alternatives.",
+    limitation: 'HTTP headers and the combined effective policy are not evaluated; declaration does not prove that a string compilation occurred.',
+    source: 'OWASP Content Security Policy', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html',
+  },
+  'SEC-015': {
+    title: 'Insecure form submission destination',
+    risk: 'A form or applicable submitter declares an HTTP destination on an HTTPS page. This is a potential exposure, not proof that the form was submitted or data was transmitted.',
+    evidence: 'An HTTP scheme was observed for a form action or applicable formaction; no destination or form values are retained.',
+    action: 'Use an HTTPS destination for the form and each submitter override, and verify any redirects remain protected.',
+    limitation: 'The scan observes declarations only; it does not submit forms or observe script-driven submissions, later mutations, or browser/CSP blocking.',
+    source: 'OWASP Transport Layer Security', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html#use-tls-for-all-pages',
+  },
 };

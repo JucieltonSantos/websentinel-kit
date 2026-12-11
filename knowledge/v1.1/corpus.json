@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "sources": [
+    {
+      "sourceId": "tls",
+      "title": "Transport Layer Security",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "9ee01542698c08958d7dbb295be4c1e44db447d8406113d69220c43fea811e62",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Transport_Layer_Security_Cheat_Sheet.md"
+    }
+  ],
+  "chunking": {
+    "version": "paragraph-source-scoped-v1",
+    "policy": "Add only the complete short paragraph under the exact OWASP section required to support HTTPS for all form destinations; no overlap or unrelated material.",
+    "maxTokensIncludingTitle": 180,
+    "overlapTokens": 0
+  },
+  "chunks": [
+    {
+      "sourceId": "tls",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "tls-use-tls-for-all-pages",
+      "chunkId": "tls-use-tls-for-all-pages-001",
+      "section": "Use TLS For All Pages",
+      "text": "TLS should be used for all pages, not just those that are considered sensitive such as the login page. If there are any pages that do not enforce the use of TLS, these could give an attacker an opportunity to sniff sensitive information such as session tokens, or to inject malicious JavaScript into the responses to carry out other attacks against the user.",
+      "hash": "b74a14ed08dfce421a77c8c1f6a0b9609bff3df3b031ff48cbee88c55b3e7734",
+      "embeddingText": "Use TLS For All Pages\nTLS should be used for all pages, not just those that are considered sensitive such as the login page. If there are any pages that do not enforce the use of TLS, these could give an attacker an opportunity to sniff sensitive information such as session tokens, or to inject malicious JavaScript into the responses to carry out other attacks against the user.",
+      "embeddingTextSha256": "daf0b3fa78238da97aca83bc910cef866c65e8c74ad91d03eca5d865b50a3757"
+    }
+  ]
+}

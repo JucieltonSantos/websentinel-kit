@@ -1,3 +1,27 @@
+# WebSentinelKit v1.1.0 — prepared release / release preparada
+
+Prepared locally on 2026-12-11. Human reference review approved; no commit, push, tag, publication or Chrome Web Store submission performed.
+
+## English
+
+- Adds SEC-002 for applicable `unsafe-eval` in CSP meta and SEC-015 for declared HTTP form/submitter destinations on HTTPS pages. Six deterministic evaluations preserve the previous four rules. Findings indicate potential risks, not execution, submission or data leakage.
+- Explicit one-use consent covers form declarations and CSP meta. No form field values are read and no forms are submitted. Only scheme/category and normalized CSP summaries leave collectors; no raw policies, nonces or complete destinations are transported.
+- SEC-015's main static reference is OWASP Transport Layer Security. CSP remains complementary guidance. EN-US/PT-BR recommendations, limitations and translations have human approval.
+- Incremental local retrieval reuses 193 historical chunks and adds one TLS chunk/two fixed queries. Official incremental Hit@3 is 100%; mean Precision@3 is 50%. The two-query sample does not establish generalization; complementary relevance does not change frozen labels, scores or metrics. See [human review](knowledge/v1.1/REVIEW.md).
+- Permissions remain `sidePanel`, `activeTab`, `scripting`, `webNavigation`, without host permissions. No backend, runtime LLM, embedding runtime, model weights or new dependencies. Historical v1 artifacts are preserved.
+- The synthetic [six-rule demo](demo/README.md) and bilingual [privacy policy](PRIVACY.md) describe the new declarative scope. Header CSP, combined policy effectiveness, actual submissions, redirects and later mutations are not observed.
+
+## Português brasileiro
+
+- Acrescenta SEC-002 para `unsafe-eval` aplicável em CSP meta e SEC-015 para destinos HTTP declarados por formulários/controles de envio em páginas HTTPS. São seis avaliações determinísticas, preservando as quatro regras anteriores. Findings indicam risco potencial, não execução, envio ou vazamento.
+- O consentimento explícito de uso único abrange declarações de formulários e CSP meta. Não há leitura de valores de campos nem submissão de formulários. Somente esquema/categoria e resumos CSP normalizados saem dos coletores; políticas brutas, nonces e destinos completos não são transportados.
+- A referência estática principal da SEC-015 é OWASP Transport Layer Security; CSP permanece orientação complementar. Recomendações, limitações e traduções EN-US/PT-BR têm aprovação humana.
+- A recuperação local incremental reutiliza 193 chunks históricos e acrescenta um chunk TLS/duas queries fixas. Hit@3 incremental oficial de 100%; Precision@3 média de 50%. A amostra de duas consultas não comprova generalização; relevância complementar não altera rótulos, scores ou métricas congelados. Ver [revisão humana](knowledge/v1.1/REVIEW.md).
+- Permissões preservadas: `sidePanel`, `activeTab`, `scripting`, `webNavigation`, sem permissões de host. Sem backend, LLM/runtime de embeddings, pesos ou dependências novas. Artefatos históricos da v1 preservados.
+- A [demonstração de seis regras](demo/README.md) e a [política de privacidade](PRIVACY.md) bilíngues descrevem o escopo declarativo. CSP em headers, eficácia da política combinada, submissões reais, redirecionamentos e alterações posteriores não são observados.
+
+---
+
 # WebSentinelKit v1.0.1 — privacy update / atualização de privacidade
 
 ## English

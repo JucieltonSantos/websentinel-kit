@@ -1,10 +1,12 @@
 import { createContextGuard } from '../src/collectors/context';
+import { formObservationSchema, inspectForms } from '../src/collectors/forms';
+import { inspectMetaCsp, metaCspObservationSchema } from '../src/collectors/meta-csp';
+import { inspectResources, resourceObservationSchema } from '../src/collectors/resources';
 import { sanitizeEvidence } from '../src/collectors/sanitize';
 import { inspectStorage, storageFactsSchema } from '../src/collectors/storage';
-import { inspectResources, resourceObservationSchema } from '../src/collectors/resources';
-import { isPanelSender, parsePanelCommand, type PanelState } from '../src/sidepanel/protocol';
-import { evaluateScan, v1RuleIds, type V1RuleId } from '../src/security/scanner';
 import type { Coverage, Evidence, ScanContext } from '../src/contracts/scan';
+import { evaluateScan, v1RuleIds, type V1RuleId } from '../src/security/scanner';
+import { isPanelSender, parsePanelCommand, type PanelState } from '../src/sidepanel/protocol';
 
 type ConsentRequest = {
   requestId: string;
@@ -41,6 +43,36 @@ export default defineBackground(() => {
     selectedTab = undefined;
     selectedWindow = undefined;
     publish({ phase: 'INTERRUPTED', reason });
+  }
+
+  function projectEvidence(
+    context: ScanContext,
+    local: ReturnType<typeof storageFactsSchema.parse>,
+    session: ReturnType<typeof storageFactsSchema.parse>,
+    resources: ReturnType<typeof resourceObservationSchema.parse>,
+    forms: ReturnType<typeof formObservationSchema.parse>,
+    metaCsp: ReturnType<typeof metaCspObservationSchema.parse>,
+  ): { evidence: Evidence[]; coverage: Record<V1RuleId, Coverage> } {
+    const evidence: Evidence[] = [];
+    function add(kind: 'storage' | 'resource' | 'form' | 'meta', facts: unknown) {
+      const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId: context.scanId, documentId: context.documentId, observedAt: context.startedAt, kind, source: kind, facts });
+      if (!item) throw new Error('Invalid evidence');
+      evidence.push(item);
+    }
+    if (local.status !== 'UNAVAILABLE') add('storage', { area: 'localStorage', jwtLike: local.jwtLike });
+    if (session.status !== 'UNAVAILABLE') add('storage', { area: 'sessionStorage', jwtLike: session.jwtLike });
+    for (const facts of resources.resources) add('resource', facts);
+    for (const facts of forms.targets) add('form', facts);
+    for (const scriptPolicy of metaCsp.policies) add('meta', { cspPresent: true, scriptPolicy });
+    const coverage: Record<V1RuleId, Coverage> = {
+      'SEC-005': { source: 'storage', status: local.status, reason: 'localStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
+      'SEC-006': { source: 'storage', status: session.status, reason: 'sessionStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
+      'SEC-009': { source: 'resource', status: resources.resourceCoverage, reason: 'Main document resource references', limits: ['At most 500 HTTP or HTTPS references from 1000 elements.', 'CSS dependencies, srcset, frames and runtime network requests are not inspected.', 'References do not prove loading, blocking or upgrades.'] },
+      'SEC-010': { source: 'resource', status: resources.scriptCoverage, reason: 'Main document external script declarations', limits: ['At most 500 HTTP or HTTPS references from 1000 elements.', 'Nonempty integrity is a declaration, not hash validation or browser enforcement.'] },
+      'SEC-002': { source: 'meta', status: metaCsp.status, reason: 'Main document CSP meta declarations', limits: ['Only applicable script-src or default-src source lists are summarized.', 'Multiple policies are evaluated independently; the combined effective policy is not inferred.'] },
+      'SEC-015': { source: 'form', status: forms.status, reason: 'Main document form destinations', limits: ['At most 500 forms and 1000 submit controls are inspected.', 'Declarations do not prove submission or data transmission.'] },
+    };
+    return { evidence, coverage };
   }
 
   chrome.runtime.onConnect.addListener(port => {
@@ -146,7 +178,7 @@ export default defineBackground(() => {
       ]);
       if (!isCurrent()) return;
       if (currentTab.id !== accepted.tabId || currentTab.windowId !== accepted.windowId || !currentTab.active || focusedWindow.id !== accepted.windowId) return 'TAB_CHANGED';
-      if (!frame || frame.documentLifecycle !== 'active' || frame.documentId !== accepted.documentId || new URL(frame.url).origin !== accepted.origin) return 'NAVIGATION';
+      if (frame?.documentLifecycle !== 'active' || frame.documentId !== accepted.documentId || new URL(frame.url).origin !== accepted.origin) return 'NAVIGATION';
     }
     function stopIfChanged(reason: 'TAB_CHANGED' | 'NAVIGATION' | undefined): boolean {
       if (!isCurrent()) return true;
@@ -174,6 +206,8 @@ export default defineBackground(() => {
         chrome.scripting.executeScript({ target, func: inspectStorage, args: ['localStorage'] }),
         chrome.scripting.executeScript({ target, func: inspectStorage, args: ['sessionStorage'] }),
         chrome.scripting.executeScript({ target, func: inspectResources }),
+        chrome.scripting.executeScript({ target, func: inspectForms }),
+        chrome.scripting.executeScript({ target, func: inspectMetaCsp }),
       ]);
       if (!isCurrent()) return;
       stage = 'RESULT_IDENTITY';
@@ -185,25 +219,13 @@ export default defineBackground(() => {
       const local = storageFactsSchema.parse(collected[0][0]!.result);
       const session = storageFactsSchema.parse(collected[1][0]!.result);
       const resources = resourceObservationSchema.parse(collected[2][0]!.result);
+      const forms = formObservationSchema.parse(collected[3][0]!.result);
+      const metaCsp = metaCspObservationSchema.parse(collected[4][0]!.result);
       stage = 'FRAME_AFTER';
       changed = await contextChange();
       if (stopIfChanged(changed)) return;
       stage = 'EVIDENCE';
-      const evidence: Evidence[] = [];
-      function add(kind: 'storage' | 'resource', facts: unknown) {
-        const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId, documentId: accepted.documentId, observedAt: context.startedAt, kind, source: kind, facts });
-        if (!item) throw new Error('Invalid evidence');
-        evidence.push(item);
-      }
-      if (local.status !== 'UNAVAILABLE') add('storage', { area: 'localStorage', jwtLike: local.jwtLike });
-      if (session.status !== 'UNAVAILABLE') add('storage', { area: 'sessionStorage', jwtLike: session.jwtLike });
-      for (const facts of resources.resources) add('resource', facts);
-      const coverage: Record<V1RuleId, Coverage> = {
-        'SEC-005': { source: 'storage', status: local.status, reason: 'localStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
-        'SEC-006': { source: 'storage', status: session.status, reason: 'sessionStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
-        'SEC-009': { source: 'resource', status: resources.resourceCoverage, reason: 'Main document resource references', limits: ['At most 500 HTTP or HTTPS references from 1000 elements.', 'CSS dependencies, srcset, frames and runtime network requests are not inspected.', 'References do not prove loading, blocking or upgrades.'] },
-        'SEC-010': { source: 'resource', status: resources.scriptCoverage, reason: 'Main document external script declarations', limits: ['At most 500 HTTP or HTTPS references from 1000 elements.', 'Nonempty integrity is a declaration, not hash validation or browser enforcement.'] },
-      };
+      const { evidence, coverage } = projectEvidence(context, local, session, resources, forms, metaCsp);
       const findingIds = Object.fromEntries(v1RuleIds.map(rule => [rule, crypto.randomUUID()])) as Record<V1RuleId, string>;
       publish({ phase: 'COMPLETE', result: evaluateScan(context, evidence, coverage, findingIds), evidence });
     } catch {

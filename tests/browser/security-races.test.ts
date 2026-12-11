@@ -1,10 +1,10 @@
-import { test, expect, chromium } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { chromium, expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 // Browser metadata and collector results are native. Only delivery timing is held in the worker.
 test('rejects native subframe and page ports and discards held results after navigation and redirect', async () => {
@@ -134,13 +134,13 @@ test('rejects native subframe and page ports and discards held results after nav
       });
       const count = (await messages()).filter(item => item.phase === 'COMPLETE').length;
       await action();
-      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeld.length)).toBe(3);
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeld.length)).toBe(5);
       const held = await worker.evaluate(() => (globalThis as any).raceHeld as any[]);
       expect(held.every(result => result.length === 1 && result[0].frameId === 0 && result[0].documentId === complete.result.context.documentId)).toBe(true);
       await page.goto(`${originA}/next`);
       await expect.poll(async () => (await messages()).some(item => item.phase === 'INTERRUPTED' && item.reason === 'NAVIGATION')).toBe(true);
       await worker.evaluate(() => { (globalThis as any).raceRelease(); (globalThis as any).raceRestore(); });
-      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(3);
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(5);
       await expect.poll(async () => (await messages()).at(-1)?.phase).toBe('INTERRUPTED');
       expect((await messages()).filter(item => item.phase === 'COMPLETE')).toHaveLength(count);
       // Repeat with a real HTTP redirect while native collector responses are pending.
@@ -153,11 +153,11 @@ test('rejects native subframe and page ports and discards held results after nav
         Object.assign(globalThis, { raceHeldCount: () => held, raceDelivered: () => delivered, raceRelease: release, raceRestore: () => { (chrome.scripting as any).executeScript = original; } });
       });
       await action();
-      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeldCount())).toBe(3);
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceHeldCount())).toBe(5);
       await page.goto(`${originA}/redirect`);
       expect(page.url()).toBe(`${originB}/destination`);
       await worker.evaluate(() => { (globalThis as any).raceRelease(); (globalThis as any).raceRestore(); });
-      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(3);
+      await expect.poll(async () => worker.evaluate(() => (globalThis as any).raceDelivered())).toBe(5);
       await expect.poll(async () => (await messages()).at(-1)?.phase).toBe('INTERRUPTED');
       expect((await messages()).filter(item => item.phase === 'COMPLETE')).toHaveLength(count);
       // activeTab access is checked by Chrome itself after cross-origin navigation.
@@ -222,7 +222,7 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
       const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));
       const workerData = await worker.evaluate(() => ({ logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches, returns: (globalThis as any).privacyReturns }));
-      expect(workerData.returns).toHaveLength(3);
+      expect(workerData.returns).toHaveLength(5);
       expect(panelData.messages.some((item: any) => item.phase === 'COMPLETE')).toBe(true);
       expect(panelData.fetches.length).toBeGreaterThan(0);
       expect(panelData.fetches.every((url: string) => { const parsed = new URL(url, `chrome-extension://${id}/`); return parsed.protocol === 'chrome-extension:' && parsed.hostname === id; })).toBe(true);

@@ -76,7 +76,13 @@ describe('message origin and shape', () => {
   });
   it('rejects a result message without trusted evidence for referenced findings', () => {
     const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
-    const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map(ruleId => ({ ruleId, scanId, status: 'PASSED', evidenceIds: ['33333333-3333-4333-8333-333333333333'], coverage, reason: 'Observed', findingIds: [] }));
+    const metaCoverage = { ...coverage, source: 'meta' };
+    const formCoverage = { ...coverage, source: 'form' };
+    const evaluations = [
+      ...['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map(ruleId => ({ ruleId, scanId, status: 'PASSED', evidenceIds: [], coverage, reason: 'Observed', findingIds: [] })),
+      { ruleId: 'SEC-002', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: metaCoverage, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: formCoverage, reason: 'Observed', findingIds: [] },
+    ];
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [], correlations: [], coverage: [coverage], limitations: [] };
     const input = { version: 1, type: 'SCAN_RESULT', requestId: scanId, scanId, documentId, payload: result };
@@ -91,7 +97,11 @@ describe('explanation request references', () => {
     const evidence = { evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] };
     const input = { version: 1, type: 'REQUEST_EXPLANATION', requestId: scanId, scanId, documentId, payload: { finding, evidence: [evidence], chunks: [] } };
     const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
-    const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [finding.findingId] : [] }));
+    const evaluations = [
+      ...['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [finding.findingId] : [] })),
+      { ruleId: 'SEC-002', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'form' }, reason: 'Observed', findingIds: [] },
+    ];
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };
     const active = { tabId: 1, documentId, scanId, result, evidence: [evidence] };

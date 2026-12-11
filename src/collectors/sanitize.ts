@@ -5,6 +5,8 @@ const base = { evidenceId: z.string(), scanId: z.string(), documentId: z.string(
 const inputSchema = z.discriminatedUnion('kind', [
   z.object({ ...base, kind: z.literal('storage'), source: z.literal('storage'), facts: z.object({ area: z.enum(['localStorage', 'sessionStorage']), jwtLike: z.boolean() }) }),
   z.object({ ...base, kind: z.literal('resource'), source: z.literal('resource'), facts: z.object({ scheme: z.enum(['http', 'https']), external: z.boolean(), hasIntegrity: z.boolean().optional(), state: z.literal('REFERENCED') }) }),
+  z.object({ ...base, kind: z.literal('form'), source: z.literal('form'), facts: z.object({ scheme: z.enum(['http', 'https']), targetKind: z.enum(['FORM_ACTION', 'SUBMITTER_FORMACTION']) }) }),
+  z.object({ ...base, kind: z.literal('meta'), source: z.literal('meta'), facts: z.object({ cspPresent: z.boolean(), scriptPolicy: z.enum(['ALLOWS_UNSAFE_EVAL', 'BLOCKS_UNSAFE_EVAL', 'UNRESTRICTED', 'UNKNOWN']).optional() }) }),
 ]);
 
 export function sanitizeEvidence(input: unknown): Evidence | null {

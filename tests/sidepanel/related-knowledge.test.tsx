@@ -1,14 +1,14 @@
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { createRetriever } from '../../src/knowledge/retrieve';
+import baseline from '../../knowledge/manifest.json';
+import supplementalManifest from '../../knowledge/v1.1/manifest.json';
 import manifest from '../../knowledge/v1/manifest.json';
+import { expandParentContexts } from '../../src/knowledge/context';
+import { createRetriever, createSupplementalRetriever } from '../../src/knowledge/retrieve';
 import { RelatedKnowledgeContent } from '../../src/sidepanel/related-knowledge';
 import { Results } from '../../src/sidepanel/results';
 import { completeState } from '../fixtures/scan';
-import { expandParentContexts } from '../../src/knowledge/context';
-import baseline from '../../knowledge/manifest.json';
 
 describe('related knowledge UI', () => {
   it('renders actual retrieved excerpts and traceable references as text, separate from recommendations', async () => {
@@ -22,6 +22,24 @@ describe('related knowledge UI', () => {
     expect(html).toContain('CC-BY-SA-4.0');
     expect(html).not.toContain('<script');
     expect(html).toContain('&lt;script');
+  });
+  it('renders supplemental SEC-002 and SEC-015 hits with revisioned sources in both locales', async () => {
+    const retrieve = await createSupplementalRetriever(
+      readFileSync('knowledge/v1/index.json', 'utf8'), manifest,
+      readFileSync('knowledge/v1.1/index.json', 'utf8'), supplementalManifest,
+    );
+    for (const ruleId of ['SEC-002', 'SEC-015'] as const) {
+      const hits = retrieve(ruleId);
+      const en = renderToStaticMarkup(<RelatedKnowledgeContent state={{ status: 'AVAILABLE', hits }} locale="en-US" />);
+      const pt = renderToStaticMarkup(<RelatedKnowledgeContent state={{ status: 'AVAILABLE', hits }} locale="pt-BR" />);
+      expect(hits).toHaveLength(3);
+      expect(en).toContain('Top 3 by cosine similarity');
+      expect(en).toContain('Versioned OWASP source');
+      expect(en).toContain('CC-BY-SA-4.0');
+      expect(pt).toContain('Três resultados por similaridade de cosseno');
+      expect(pt).toContain('Tradução ausente ou incompatível; exibindo o texto original em inglês.');
+      for (const hit of hits) { expect(en).toContain(hit.chunkId); expect(en).toContain(hit.url); }
+    }
   });
   it('keeps the scanner result and deterministic guidance intact when retrieval is unavailable', () => {
     const state = completeState();

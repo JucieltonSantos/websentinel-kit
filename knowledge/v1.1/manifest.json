@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "indexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "indexBytes": 25723,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "baseChunkCountReused": 193,
+  "supplementalChunkCount": 1,
+  "dimensions": 384,
+  "model": {
+    "id": "Xenova/all-MiniLM-L6-v2",
+    "revision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "dimensions": 384,
+    "parameters": {
+      "dtype": "q8",
+      "device": "cpu",
+      "pooling": "mean",
+      "normalize": true,
+      "truncation": true,
+      "tokenizerMaxLength": 512
+    }
+  },
+  "corpusSha256": "4db7b44c8e6ba389cc0dbf3c4617ac147fdcd450cb3be7d00ca082d37461af39",
+  "relevanceSha256": "81f595a82a51f9f16d33485bcbe68477fa8516a180b997bc5697f7c0ce6304c4",
+  "generation": {
+    "library": "@huggingface/transformers",
+    "version": "4.3.2",
+    "offline": true,
+    "dtype": "q8",
+    "device": "cpu",
+    "pooling": "mean",
+    "normalize": true,
+    "tokenizerMaxLength": 512,
+    "generatedQueryVectors": 1,
+    "reusedQueryVectors": 1,
+    "generatedChunkVectors": 0,
+    "reusedSupplementalChunkVectors": 1,
+    "baseVectorsRegenerated": false
+  },
+  "modelLicense": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "embeddingRevision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "license": "Apache-2.0",
+    "licenseEvidenceRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "licenseEvidenceUrl": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+    "licenseEvidenceSha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+    "licenseObservation": "Embedding revision model card has no explicit license. A later Apache-2.0 model card publishes the same four file Git blob IDs and the same quantized weight SHA-256. No weights are bundled with the extension.",
+    "files": [
+      {
+        "file": "config.json",
+        "bytes": 650,
+        "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+        "gitBlobSha1": "72147e4ff4426ebedbfa2146c4a0999def51a313"
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 711661,
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "gitBlobSha1": "c17ed520ed8438736732a54957a69306b8822215"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "bytes": 366,
+        "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "gitBlobSha1": "37fca74771bc76a8e01178ce3a6055a0995f8093"
+      },
+      {
+        "file": "onnx/model_quantized.onnx",
+        "bytes": 22972370,
+        "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+        "gitBlobSha1": "bdb02d11c4446148e92a9210ab4d1013b3450a72"
+      }
+    ],
+    "totalBytes": 23685047
+  },
+  "sources": [
+    {
+      "sourceId": "tls",
+      "title": "Transport Layer Security",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "hash": "9ee01542698c08958d7dbb295be4c1e44db447d8406113d69220c43fea811e62",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Transport_Layer_Security_Cheat_Sheet.md"
+    }
+  ],
+  "references": [
+    {
+      "sourceId": "tls",
+      "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+      "parentChunkId": "tls-use-tls-for-all-pages",
+      "chunkId": "tls-use-tls-for-all-pages-001",
+      "section": "Use TLS For All Pages",
+      "hash": "b74a14ed08dfce421a77c8c1f6a0b9609bff3df3b031ff48cbee88c55b3e7734"
+    }
+  ],
+  "quality": {
+    "metricsMet": true,
+    "hitAt3PerRule": {
+      "SEC-002": 1,
+      "SEC-015": 1
+    },
+    "meanHitAt3": 1,
+    "meanPrecisionAt3": 0.5,
+    "humanReview": "APPROVED"
+  }
+}

@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const idSchema = z.uuid();
 // Chromium uses a nonzero 128-bit hex token for native document identifiers.
 export const documentIdSchema = z.union([idSchema, z.string().regex(/^[0-9a-fA-F]{32}$/).refine(value => !/^0{32}$/.test(value))]);
-export const sourceSchema = z.enum(['header', 'meta', 'storage', 'cookie', 'resource']);
+export const sourceSchema = z.enum(['header', 'meta', 'storage', 'cookie', 'resource', 'form']);
 export const phaseSchema = z.enum(['IDLE', 'WAITING_PERMISSION', 'WAITING_RESPONSE_OR_RELOAD', 'COLLECTING', 'EVALUATING', 'COMPLETED', 'INTERRUPTED']);
 const boundedText = z.string().min(1).max(160).regex(/^[a-zA-Z0-9 .,;:()_-]+$/);
 const originSchema = z.url().refine(value => {
@@ -25,8 +25,9 @@ export const evidenceSchema = z.discriminatedUnion('kind', [
   ]) }),
   z.strictObject({ ...evidenceBase, kind: z.literal('meta'), source: z.literal('meta'), facts: z.strictObject({ cspPresent: z.boolean(), scriptPolicy: policy.optional() }).refine(value => value.cspPresent || value.scriptPolicy === undefined) }),
   z.strictObject({ ...evidenceBase, kind: z.literal('resource'), source: z.literal('resource'), facts: z.strictObject({ scheme: z.enum(['http', 'https']), external: z.boolean(), hasIntegrity: z.boolean().optional(), state: z.enum(['REFERENCED', 'ATTEMPTED', 'LOADED', 'BLOCKED', 'UPGRADED', 'UNKNOWN']) }) }),
+  z.strictObject({ ...evidenceBase, kind: z.literal('form'), source: z.literal('form'), facts: z.strictObject({ scheme: z.enum(['http', 'https']), targetKind: z.enum(['FORM_ACTION', 'SUBMITTER_FORMACTION']) }) }),
 ]);
-export const ruleIdSchema = z.enum(['SEC-001','SEC-002','SEC-003','SEC-004','SEC-005','SEC-006','SEC-007','SEC-008','SEC-009','SEC-010']);
+export const ruleIdSchema = z.enum(['SEC-001','SEC-002','SEC-003','SEC-004','SEC-005','SEC-006','SEC-007','SEC-008','SEC-009','SEC-010','SEC-015']);
 export const ruleEvaluationSchema = z.strictObject({ ruleId: ruleIdSchema, scanId: idSchema, status: z.enum(['PASSED', 'FAILED', 'NOT_APPLICABLE', 'NOT_EVALUATED']), evidenceIds: z.array(idSchema).max(1000), coverage: coverageSchema, reason: boundedText, findingIds: z.array(idSchema).max(1000) }).superRefine((value, ctx) => {
   if (value.status === 'FAILED' && (!value.evidenceIds.length || !value.findingIds.length)) ctx.addIssue({ code: 'custom', message: 'Failed requires evidence and findings' });
   if (value.status !== 'FAILED' && value.findingIds.length) ctx.addIssue({ code: 'custom', message: 'Only failed evaluations have findings' });

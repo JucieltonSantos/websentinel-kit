@@ -5,7 +5,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
     name: 'WebSentinelKit',
-    description: 'User-authorized local page scan checks storage for JWT-like data and script/resource declarations; results stay on device.',
+    description: 'User-authorized local page scan checks storage, resource/form declarations and CSP meta policies; results stay on device.',
     icons: {
       16: 'icons/websentinelkit-16.png',
       32: 'icons/websentinelkit-32.png',

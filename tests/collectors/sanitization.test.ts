@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sanitizeEvidence } from '../../src/collectors/sanitize';
-import { validateEvidence } from '../../src/contracts/scan';
 import { validateMessage } from '../../src/contracts/messages';
+import { validateEvidence } from '../../src/contracts/scan';
 
 const scanId = '11111111-1111-4111-8111-111111111111';
 const documentId = '22222222-2222-4222-8222-222222222222';
@@ -53,5 +53,36 @@ describe('storage evidence sanitization', () => {
     const output = sanitizeEvidence({ ...raw, limitations: Array(1001).fill('x'.repeat(161)) });
     expect(validateEvidence(output)).toBe(true);
     expect(output?.limitations).toEqual([]);
+  });
+});
+
+describe('form destination evidence sanitization', () => {
+  it('projects only destination scheme and category at the source', () => {
+    const formEvidence = {
+      evidenceId, scanId, documentId, observedAt: '2026-11-26T12:00:00.000Z', kind: 'form', source: 'form', limitations: [],
+      facts: { scheme: 'http', targetKind: 'SUBMITTER_FORMACTION', url: `http://example.test/submit?token=${canary}`, value: canary },
+    };
+    const output = sanitizeEvidence(formEvidence);
+    expect(output).toEqual({ ...formEvidence, facts: { scheme: 'http', targetKind: 'SUBMITTER_FORMACTION' } });
+    expect(validateEvidence(output)).toBe(true);
+    expect(JSON.stringify(output)).not.toContain('example.test');
+    expect(JSON.stringify(output)).not.toContain(canary);
+  });
+  it('rejects invalid form evidence facts', () => {
+    expect(sanitizeEvidence({ ...raw, kind: 'form', source: 'form', facts: { scheme: 'ftp', targetKind: 'FORM_ACTION' } })).toBeNull();
+  });
+});
+
+describe('CSP meta evidence sanitization', () => {
+  it('projects only the normalized policy state and presence flag', () => {
+    const policy = "script-src 'nonce-SYNTHETIC_SECRET' 'unsafe-eval'";
+    const output = sanitizeEvidence({
+      evidenceId, scanId, documentId, observedAt: '2026-11-26T12:00:00.000Z', kind: 'meta', source: 'meta', limitations: [],
+      facts: { cspPresent: true, scriptPolicy: 'ALLOWS_UNSAFE_EVAL', raw: policy, content: policy },
+    });
+    expect(output).toEqual({ evidenceId, scanId, documentId, observedAt: '2026-11-26T12:00:00.000Z', kind: 'meta', source: 'meta', limitations: [], facts: { cspPresent: true, scriptPolicy: 'ALLOWS_UNSAFE_EVAL' } });
+    expect(validateEvidence(output)).toBe(true);
+    expect(JSON.stringify(output)).not.toContain('SYNTHETIC_SECRET');
+    expect(JSON.stringify(output)).not.toContain('script-src');
   });
 });

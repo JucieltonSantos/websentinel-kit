@@ -7,10 +7,16 @@ const findingId = '44444444-4444-4444-8444-444444444444';
 const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
 const evidence = [{ evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] }];
 const finding = { findingId, ruleId: 'SEC-005', scanId, evidenceIds: [evidenceId], severity: 'MEDIUM', evidenceConfidence: 'HIGH', riskConfidence: 'LOW', technicalJustification: 'Potential risk', remediationId: 'SEC-005' };
-const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [findingId] : [] }));
+const activeRules = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015'];
+const evaluations = activeRules.map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : i < 4 ? 'PASSED' : 'NOT_EVALUATED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [findingId] : [] }));
 const result = { context: { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' }, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };
 describe('result contracts', () => {
-  it('accepts four consistent evaluations and scoped references', () => expect(validateScanResult(result, evidence)).toBe(true));
+  it('accepts six consistent active evaluations and scoped references', () => expect(validateScanResult(result, evidence)).toBe(true));
+  it('includes SEC-002 and SEC-015 without changing the existing four rule IDs', () => {
+    expect(evaluations.map(evaluation => evaluation.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
+    expect(evaluations.slice(0, 4).map(evaluation => evaluation.status)).toEqual(['FAILED', 'PASSED', 'PASSED', 'PASSED']);
+    expect(evaluations.slice(4).map(evaluation => evaluation.status)).toEqual(['NOT_EVALUATED', 'NOT_EVALUATED']);
+  });
   it('rejects duplicated or missing rules', () => expect(validateScanResult({ ...result, evaluations: [...evaluations.slice(0, 3), evaluations[0]] }, evidence)).toBe(false));
   it('rejects a deferred rule in place of a V1 rule', () => expect(validateScanResult({ ...result, evaluations: [{ ...evaluations[0], ruleId: 'SEC-001' }, ...evaluations.slice(1)] }, evidence)).toBe(false));
   it('rejects a result with a missing V1 rule', () => expect(validateScanResult({ ...result, evaluations: evaluations.slice(0, 3) }, evidence)).toBe(false));

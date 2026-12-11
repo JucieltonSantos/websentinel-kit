@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>WebSentinelKit six-rule local fixture</title><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:4180"></head><body>
+<h1>WebSentinelKit six-rule local fixture</h1>
+<p>This controlled page stores synthetic JWT-like data in both storage areas and references a local external script without SRI.</p>
+<p>On HTTPS, the declared HTTP resources also demonstrate SEC-009. Resource references do not establish successful loading.</p>
+<p><a href="/clean.html">Clean page</a> · <a href="/integrity.html">Declared SRI control</a></p>
+<p>This HTTPS-only six-rule demonstration also declares unsafe-eval in CSP meta and an HTTP submitter override. No form is submitted; all values are synthetic.</p>
+<section lang="pt-BR"><h2>Seis regras</h2><p>Em HTTPS, a CSP meta declara unsafe-eval e o controle declara formaction HTTP. Nenhum formulário é enviado; todos os valores são sintéticos.</p></section>
+<form action="/secure-submit" onsubmit="return false">
+<label>Synthetic value / Valor sintético <input name="synthetic-field" value="SYNTHETIC_FORM_VALUE"></label>
+<button type="submit" formaction="http://127.0.0.1:4180/synthetic-submit?synthetic=1">Synthetic submit (disabled by fixture) / Envio bloqueado pela fixture</button>
+</form>
+<img src="http://127.0.0.1:4180/pixel.svg" alt="Controlled local resource" width="24" height="24">
+<section lang="pt-BR"><h2>Demonstração positiva</h2><p>Esta página controlada armazena dados sintéticos com estrutura semelhante a JWT nas duas áreas de armazenamento e referencia um script externo local sem SRI.</p><p>Em HTTPS, as referências HTTP também demonstram SEC-009. Uma referência não comprova carregamento nem exploração.</p></section>
+<script>
+const synthetic = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMifQ.';
+localStorage.removeItem('synthetic-fixture');
+localStorage.setItem('synthetic-local-fixture', synthetic);
+sessionStorage.setItem('synthetic-session-fixture', synthetic);
+</script>
+<script src="http://127.0.0.1:4180/controlled.js"></script>
+</body></html>

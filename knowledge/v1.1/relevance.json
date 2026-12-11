@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "baselineRelevanceSha256": "814b1d9676ae9dd6aeaef34dc9c7e32ee7491d51c8c9cc6c54fff5d3d1289ac2",
+  "criteriaFrozenBeforeRanking": true,
+  "policy": "A chunk is relevant only when its text directly supports the rule's observed condition, interpretation, or stated mitigation. Shared-source membership, broad security context, or a lexical match alone is insufficient. SEC-002 labels require direct support for unsafe string evaluation, the applicable script-src/default-src source list, or CSP meta delivery. SEC-015 labels require direct support for TLS on all pages, form submission destinations, or form-action restriction. Labels are fixed before ranking and are not changed after scores are seen.",
+  "thresholds": {
+    "hitAt3PerRule": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "canonical": [
+    {
+      "ruleId": "SEC-002",
+      "query": "What does the 'unsafe-eval' source expression allow in scripts?",
+      "relevantChunkIds": [
+        "csp-006-001",
+        "csp-014-001",
+        "csp-024-003",
+        "csp-024-004",
+        "csp-028-001"
+      ],
+      "rationale": "These frozen CSP chunks respectively explain evaluation risk, meta delivery, script-src scope, default-src fallback, and the unsafe-eval source expression."
+    },
+    {
+      "ruleId": "SEC-015",
+      "query": "OWASP recommends TLS for all pages. Which guidance also explains restricting HTML form submission destinations with form-action?",
+      "relevantChunkIds": [
+        "csp-007-001",
+        "csp-026-001",
+        "csp-032-002",
+        "tls-use-tls-for-all-pages-001"
+      ],
+      "rationale": "The frozen CSP chunks address form submission and destination restriction; the one supplemental TLS chunk directly supports use of HTTPS for all pages."
+    }
+  ],
+  "humanReview": "APPROVED"
+}

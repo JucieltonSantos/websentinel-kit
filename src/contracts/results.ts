@@ -7,14 +7,14 @@ export const findingSchema = z.strictObject({ findingId: idSchema, ruleId: ruleI
   if (value.riskConfidence !== (low ? 'LOW' : 'MEDIUM')) ctx.addIssue({ code: 'custom', message: 'Invalid risk confidence' });
 });
 export const correlationResultSchema = z.strictObject({ correlationId: z.enum(['COR-001', 'COR-002']), scanId: idSchema, documentId: documentIdSchema, findingIds: z.array(idSchema).min(2).max(1000), evidenceIds: z.array(idSchema).min(2).max(1000), explanation: boundedText });
-export const scanResultSchema = z.strictObject({ context: scanContextSchema, status: z.enum(['COMPLETED', 'INTERRUPTED']), incomplete: z.boolean(), evaluations: z.array(ruleEvaluationSchema).length(4), findings: z.array(findingSchema).max(1000), correlations: z.array(correlationResultSchema).max(0), coverage: z.array(coverageSchema).max(1000), limitations: z.array(boundedText).max(1000) }).superRefine((value, ctx) => {
+export const scanResultSchema = z.strictObject({ context: scanContextSchema, status: z.enum(['COMPLETED', 'INTERRUPTED']), incomplete: z.boolean(), evaluations: z.array(ruleEvaluationSchema).length(6), findings: z.array(findingSchema).max(1000), correlations: z.array(correlationResultSchema).max(0), coverage: z.array(coverageSchema).max(1000), limitations: z.array(boundedText).max(1000) }).superRefine((value, ctx) => {
   if (value.context.phase !== value.status || (value.status === 'INTERRUPTED' && !value.incomplete)) ctx.addIssue({ code: 'custom', message: 'Invalid terminal state' });
-  const v1Rules = new Set(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010']);
-  if (new Set(value.evaluations.map(e => e.ruleId)).size !== 4 || value.evaluations.some(e => !v1Rules.has(e.ruleId) || e.scanId !== value.context.scanId)) ctx.addIssue({ code: 'custom', message: 'Invalid evaluations' });
+  const activeRules = new Set(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015']);
+  if (new Set(value.evaluations.map(e => e.ruleId)).size !== 6 || value.evaluations.some(e => !activeRules.has(e.ruleId) || e.scanId !== value.context.scanId)) ctx.addIssue({ code: 'custom', message: 'Invalid evaluations' });
   if (new Set(value.findings.map(f => f.findingId)).size !== value.findings.length || new Set(value.correlations.map(c => c.correlationId)).size !== value.correlations.length) ctx.addIssue({ code: 'custom', message: 'Duplicate IDs' });
   for (const f of value.findings) {
     const e = value.evaluations.find(item => item.ruleId === f.ruleId);
-    if (new Set(f.evidenceIds).size !== f.evidenceIds.length || f.scanId !== value.context.scanId || !e || e.status !== 'FAILED' || !e.findingIds.includes(f.findingId) || f.evidenceIds.some(id => !e.evidenceIds.includes(id))) ctx.addIssue({ code: 'custom', message: 'Finding mismatch' });
+    if (new Set(f.evidenceIds).size !== f.evidenceIds.length || f.scanId !== value.context.scanId || e?.status !== 'FAILED' || !e.findingIds.includes(f.findingId) || f.evidenceIds.some(id => !e.evidenceIds.includes(id))) ctx.addIssue({ code: 'custom', message: 'Finding mismatch' });
   }
   for (const e of value.evaluations) if (new Set(e.findingIds).size !== e.findingIds.length || new Set(e.evidenceIds).size !== e.evidenceIds.length || e.findingIds.some(id => !value.findings.some(f => f.findingId === id && f.ruleId === e.ruleId))) ctx.addIssue({ code: 'custom', message: 'Unknown or duplicated reference' });
   for (const c of value.correlations) {

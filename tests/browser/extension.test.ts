@@ -1,8 +1,8 @@
-import { test, expect, chromium } from '@playwright/test';
+import { chromium, expect, test } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { existsSync, readFileSync } from 'node:fs';
 
 // Functional compiled-extension check; CDP triggers toolbar actions because the
 // panel document is rendered outside Chrome's native Side Panel widget.
@@ -156,7 +156,157 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
         await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(4);
       await expect(panel.getByText('Recommendation · Offline deterministic', { exact: true })).toHaveCount(4);
-      await expect(panel.locator('.rule')).toHaveCount(4);
+      await expect(panel.locator('.rule')).toHaveCount(6);
+    } finally { await context.close(); }
+  } finally { await rm(profile, { recursive: true, force: true }); }
+});
+
+test('retrieves both new rules offline after consent without transporting synthetic secrets in Chrome', async () => {
+  test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable; no browser is downloaded.');
+  const profile = await mkdtemp(join(tmpdir(), 'wsk-v11-semantic-'));
+  try {
+    const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging'], timeout: 10000 });
+    try {
+      const cdp = await context.browser()!.newBrowserCDPSession();
+      const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('.output/chrome-mv3') });
+      const panel = await context.newPage();
+      await panel.addInitScript(() => {
+        const reads: { url: string; status: number; sha256: string }[] = [], calls: string[] = [];
+        const nativeFetch = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = async (...args) => {
+          calls.push(String(args[0]));
+          const response = await nativeFetch(...args);
+          const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+          reads.push({ url: response.url, status: response.status, sha256: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') });
+          return response;
+        };
+        Object.assign(globalThis, { semanticReads: reads, semanticFetches: calls });
+      });
+      await panel.goto(`chrome-extension://${id}/sidepanel.html`);
+      await panel.evaluate(() => {
+        const messages: unknown[] = [];
+        const port = chrome.runtime.connect({ name: 'wsk-panel' });
+        port.onMessage.addListener(message => messages.push(message));
+        Object.assign(globalThis, { semanticMessages: messages, semanticPort: port });
+      });
+      const worker = context.serviceWorkers().find(item => item.url() === `chrome-extension://${id}/background.js`)!;
+      expect(worker).toBeDefined();
+      // Observe real collector return values before background projection and port transport.
+      await worker.evaluate(() => {
+        const returns: unknown[] = [], fetches: string[] = [];
+        const executeOriginal = chrome.scripting.executeScript.bind(chrome.scripting);
+        (chrome.scripting as any).executeScript = async (...args: any[]) => {
+          const result = await (executeOriginal as any)(...args);
+          returns.push(result);
+          return result;
+        };
+        const nativeFetch = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = (...args) => { fetches.push(String(args[0])); return nativeFetch(...args); };
+        Object.assign(globalThis, { semanticReturns: returns, semanticFetches: fetches });
+      });
+      const fixtureUrl = 'https://127.0.0.1:4443/semantics.html?PAGE_PRIVATE_QUERY=1#PAGE_PRIVATE_FRAGMENT';
+      const formUrl = 'http://127.0.0.1:4443/insecure-submit?FORM_PRIVATE_QUERY=1';
+      await context.route('https://127.0.0.1:4443/semantics.html?PAGE_PRIVATE_QUERY=1', route => route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'nonce-CSP_PRIVATE_NONCE'"></head><body><form action="/secure-submit"><input name="FORM_PRIVATE_NAME" value="FORM_PRIVATE_VALUE"><button type="submit" formaction="${formUrl}">Send</button></form></body></html>`,
+      }));
+      const fixture = await context.newPage();
+      await fixture.goto(fixtureUrl);
+      await fixture.bringToFront();
+      const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+      const target = targetInfos.find(info => info.url === fixture.url());
+      expect(target).toBeDefined();
+      const externalRequests: string[] = [];
+      context.on('request', request => { if (/^https?:/.test(request.url())) externalRequests.push(request.url()); });
+      await context.setOffline(true);
+      await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+      expect(await worker.evaluate(() => (globalThis as any).semanticReturns)).toEqual([]);
+      expect(await panel.evaluate(() => (globalThis as any).semanticFetches)).toEqual([]);
+      await expect(panel.locator('.finding')).toHaveCount(0);
+      await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
+      await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await expect(panel.locator('.rule')).toHaveCount(6);
+      await expect(panel.locator('.finding')).toHaveCount(2);
+      for (const ruleId of ['SEC-002', 'SEC-015']) {
+        await expect(panel.locator('.rule').filter({ has: panel.locator('strong', { hasText: ruleId }) }).locator('.badge')).toHaveText('FAILED');
+      }
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
+      await expect(panel.locator('.finding').filter({ hasText: 'SEC-015' }).locator('.recommendation a')).toHaveAttribute('href', 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html#use-tls-for-all-pages');
+      const evaluation = JSON.parse(readFileSync('knowledge/v1.1/evaluation.json', 'utf8'));
+      const translations = JSON.parse(readFileSync('src/i18n/owasp-pt.json', 'utf8'));
+      for (const row of evaluation.results) {
+        const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
+        await expect(excerpts).toHaveCount(3);
+        for (const [position, hit] of row.top.entries()) {
+          const excerpt = excerpts.nth(position);
+          expect(await excerpt.locator('pre').textContent()).toBe(hit.text);
+          await expect(excerpt).toContainText(`${hit.chunkId} · Cosine similarity ${hit.score.toFixed(3)}`);
+          await expect(excerpt).toContainText(hit.title);
+          await expect(excerpt.getByRole('link', { name: 'Versioned OWASP source' })).toHaveAttribute('href', hit.url);
+          await expect(excerpt).toContainText(`${hit.revision} · ${hit.license}`);
+        }
+      }
+      const messagesBeforeLocale = await panel.evaluate(() => JSON.stringify((globalThis as any).semanticMessages));
+      const complete = JSON.parse(messagesBeforeLocale).find((message: { phase: string }) => message.phase === 'COMPLETE');
+      expect(complete).toBeDefined();
+      expect(complete.result.evaluations.map((row: { ruleId: string; status: string }) => [row.ruleId, row.status])).toEqual([
+        ['SEC-005', 'PASSED'], ['SEC-006', 'PASSED'], ['SEC-009', 'PASSED'], ['SEC-010', 'NOT_APPLICABLE'], ['SEC-002', 'FAILED'], ['SEC-015', 'FAILED'],
+      ]);
+      expect(complete.evidence).toEqual(expect.arrayContaining([
+        expect.objectContaining({ kind: 'meta', facts: { cspPresent: true, scriptPolicy: 'ALLOWS_UNSAFE_EVAL' } }),
+        expect.objectContaining({ kind: 'form', facts: { scheme: 'http', targetKind: 'SUBMITTER_FORMACTION' } }),
+      ]));
+      const reads = await panel.evaluate(() => (globalThis as any).semanticReads as { url: string; status: number; sha256: string }[]);
+      const baseManifest = JSON.parse(readFileSync('knowledge/v1/manifest.json', 'utf8'));
+      const overlayManifest = JSON.parse(readFileSync('knowledge/v1.1/manifest.json', 'utf8'));
+      expect(reads).toHaveLength(2);
+      expect(reads.map(read => read.sha256).sort()).toEqual([baseManifest.indexSha256, overlayManifest.indexSha256].sort());
+      expect(reads.every(read => read.status === 200 && read.url.startsWith(`chrome-extension://${id}/assets/`))).toBe(true);
+      await panel.getByRole('button', { name: 'Português', exact: true }).click();
+      await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+      await expect(panel.getByText('Tradução para português pelo WebSentinelKit; não é tradução oficial da OWASP.')).toHaveCount(6);
+      for (const row of evaluation.results) {
+        const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
+        for (const [position, hit] of row.top.entries()) {
+          const excerpt = excerpts.nth(position);
+          await expect(excerpt.locator('pre')).toHaveText(translations[hit.chunkId].text);
+          await expect(excerpt.locator('pre')).toHaveAttribute('lang', 'pt-BR');
+          await expect(excerpt.getByRole('link', { name: 'Fonte OWASP versionada' })).toHaveAttribute('href', hit.url);
+          await expect(excerpt).toContainText(`${hit.revision} · ${hit.license}`);
+        }
+      }
+      expect(await panel.evaluate(() => JSON.stringify((globalThis as any).semanticMessages))).toBe(messagesBeforeLocale);
+      expect(await panel.evaluate(() => (globalThis as any).semanticReads)).toEqual(reads);
+      const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).semanticMessages, fetches: (globalThis as any).semanticFetches as string[], html: document.body.innerHTML }));
+      const workerData = await worker.evaluate(() => ({ returns: (globalThis as any).semanticReturns, fetches: (globalThis as any).semanticFetches }));
+      expect(workerData.returns).toHaveLength(5);
+      expect(workerData.fetches).toEqual([]);
+      expect(panelData.fetches).toHaveLength(2);
+      expect(panelData.fetches.every(url => new URL(url, panel.url()).origin === new URL(panel.url()).origin)).toBe(true);
+      expect(externalRequests).toEqual([]);
+      for (const canary of ['CSP_PRIVATE_NONCE', 'FORM_PRIVATE_NAME', 'FORM_PRIVATE_VALUE', 'FORM_PRIVATE_QUERY', 'PAGE_PRIVATE_QUERY', 'PAGE_PRIVATE_FRAGMENT', fixtureUrl, formUrl, '/insecure-submit', '/secure-submit', "script-src 'self'"]) {
+        expect(JSON.stringify({ panelData, workerData })).not.toContain(canary);
+      }
+      // Exercise the shipped demonstration using only intercepted loopback files.
+      await context.setOffline(false);
+      await context.route(/^https?:/, async route => {
+        const name = new URL(route.request().url()).pathname.split('/').pop();
+        if (!name || !['six-rules.html', 'controlled.js', 'pixel.svg'].includes(name)) { await route.abort(); return; }
+        await route.fulfill({ body: readFileSync(resolve('demo', name)), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.svg') ? 'image/svg+xml' : 'text/html' });
+      });
+      await fixture.goto('https://127.0.0.1:4443/six-rules.html');
+      await fixture.bringToFront();
+      await context.setOffline(true);
+      const requestCount = externalRequests.length;
+      await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true }).click();
+      await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+      await expect(panel.locator('.rule .badge.failed')).toHaveCount(6);
+      await expect(panel.locator('.finding')).toHaveCount(6);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(18);
+      await expect(panel.locator('body')).not.toContainText('SYNTHETIC_FORM_VALUE');
+      expect(externalRequests).toHaveLength(requestCount);
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }
 });

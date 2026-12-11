@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { defaultLocale, diagnostic, dictionaries, type Locale } from '../../src/i18n/dictionaries';
 import { parsePanelState, type PanelState } from '../../src/sidepanel/protocol';
 import { Results } from '../../src/sidepanel/results';
 import { updateViewState, type ViewState } from '../../src/sidepanel/view-state';
-import { dictionaries, defaultLocale, diagnostic, type Locale } from '../../src/i18n/dictionaries';
 import './style.css';
 
 const privacyPolicyUrl = 'https://jucieltonsantos.github.io/websentinel-kit/privacy/';
@@ -100,6 +100,8 @@ function App() {
         <li>{t.consentMetadata}</li>
         <li>{t.consentStorage}</li>
         <li>{t.consentResources}</li>
+        <li>{t.consentForms}</li>
+        <li>{t.consentCsp}</li>
         <li>{t.consentContext}</li>
         <li>{t.consentLocal}</li>
         <li>{t.consentNoExternal}</li>

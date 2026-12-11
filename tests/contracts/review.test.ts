@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateMessage } from '../../src/contracts/messages';
-import { validateEvidence } from '../../src/contracts/scan';
 import { validateScanResult } from '../../src/contracts/results';
+import { validateEvidence } from '../../src/contracts/scan';
 
 const extensionId = 'a'.repeat(32);
 const scanId = '11111111-1111-4111-8111-111111111111';
@@ -11,7 +11,11 @@ const findingId = '44444444-4444-4444-8444-444444444444';
 const coverage = { source: 'storage', status: 'COMPLETE', reason: 'Observed', limits: [] };
 const evidence = { evidenceId, scanId, documentId, kind: 'storage', facts: { area: 'localStorage', jwtLike: true }, source: 'storage', observedAt: '2026-11-26T12:00:00.000Z', limitations: [] };
 const finding = { findingId, ruleId: 'SEC-005', scanId, evidenceIds: [evidenceId], severity: 'MEDIUM', evidenceConfidence: 'HIGH', riskConfidence: 'LOW', technicalJustification: 'Potential risk', remediationId: 'SEC-005' };
-const evaluations = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [findingId] : [] }));
+const evaluations = [
+  ...['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'].map((ruleId, i) => ({ ruleId, scanId, status: i === 0 ? 'FAILED' : 'PASSED', evidenceIds: i === 0 ? [evidenceId] : [], coverage, reason: 'Observed', findingIds: i === 0 ? [findingId] : [] })),
+  { ruleId: 'SEC-002', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Insufficient evidence', findingIds: [] },
+  { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'form' }, reason: 'Insufficient evidence', findingIds: [] },
+];
 const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
 const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };
 const input = { version: 1, type: 'REQUEST_EXPLANATION', requestId: scanId, scanId, documentId, payload: { finding, evidence: [evidence], chunks: [] } };

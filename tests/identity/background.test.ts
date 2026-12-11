@@ -1,5 +1,5 @@
-import { parsePanelState } from '../../src/sidepanel/protocol';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parsePanelState } from '../../src/sidepanel/protocol';
 
 function event() {
   const handlers: ((...args: any[]) => any)[] = [];
@@ -12,7 +12,7 @@ function setup() {
   const getFrame = vi.fn().mockResolvedValue(frame);
   const getTab = vi.fn().mockResolvedValue({ id: 1, windowId: 1, active: true });
   const getLastFocused = vi.fn().mockResolvedValue({ id: 1 });
-  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : { status: 'COMPLETE', jwtLike: true } }]);
+  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : func.name === 'inspectForms' ? { targets: [], status: 'COMPLETE' } : func.name === 'inspectMetaCsp' ? { policies: [], status: 'COMPLETE' } : { status: 'COMPLETE', jwtLike: true } }]);
   const chrome = { runtime: { id: 'test-extension', onConnect: connect }, action: { onClicked: action }, sidePanel: { open: vi.fn().mockResolvedValue(undefined) }, webNavigation: { getFrame, onBeforeNavigate: before, onCommitted: committed, onHistoryStateUpdated: history, onReferenceFragmentUpdated: fragment }, scripting: { executeScript }, tabs: { get: getTab, onRemoved: removed, onActivated: activated }, windows: { getLastFocused, onFocusChanged: focus }, permissions: { onRemoved: permission, onAdded: permissionAdded } };
   const send = vi.fn(); const disconnect = vi.fn();
   const port = { name: 'wsk-panel', sender: { id: 'test-extension', url: 'chrome-extension://test-extension/sidepanel.html' }, postMessage: send, disconnect, onDisconnect: event(), onMessage: event() };
@@ -52,10 +52,12 @@ describe('background consent identity and delivery', () => {
     authorize(x, request.requestId);
     await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE', result: expect.objectContaining({ evaluations: expect.arrayContaining([expect.objectContaining({ ruleId: 'SEC-005', status: 'FAILED' })]) }) })));
     expect(x.executeScript.mock.calls[0]?.[0].target).toEqual({ tabId: 1, documentIds: [x.frame.documentId] });
-    expect(x.executeScript).toHaveBeenCalledTimes(3);
+    expect(x.executeScript).toHaveBeenCalledTimes(5);
+    expect(x.executeScript.mock.calls.every(call => JSON.stringify(call[0].target) === JSON.stringify({ tabId: 1, documentIds: [x.frame.documentId] }))).toBe(true);
     const completed = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
     expect(parsePanelState(completed)).not.toBeNull();
-    expect(completed.result.evaluations.map((item: { ruleId: string }) => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010']);
+    expect(completed.result.evaluations.map((item: { ruleId: string }) => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
+    expect(completed.result.evaluations.slice(4).map((item: { status: string }) => item.status)).toEqual(['NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(completed.result.findings).toHaveLength(4);
     expect(JSON.stringify(x.send.mock.calls)).not.toContain('eyJ');
     expect(JSON.stringify(x.send.mock.calls)).not.toContain('SYNTHETIC_SECRET');
@@ -65,7 +67,7 @@ describe('background consent identity and delivery', () => {
     const x = setup(); x.frame.documentId = 'A1B2C3D4E5F60718293A4B5C6D7E8F90';
     await import('../../entrypoints/background'); x.connect.emit(x.port);
     const request = await openConsent(x); authorize(x, request.requestId);
-    await vi.waitFor(() => expect(x.executeScript).toHaveBeenCalledTimes(3));
+    await vi.waitFor(() => expect(x.executeScript).toHaveBeenCalledTimes(5));
     expect(x.executeScript.mock.calls[0]?.[0].target.documentIds).toEqual([x.frame.documentId]);
   });
 
@@ -103,8 +105,8 @@ describe('background consent identity and delivery', () => {
     expect(x.executeScript).not.toHaveBeenCalled();
     authorize(x, currentRequest.requestId);
     authorize(x, currentRequest.requestId);
-    await vi.waitFor(() => expect(x.executeScript).toHaveBeenCalledTimes(3));
-    expect(x.executeScript).toHaveBeenCalledTimes(3);
+    await vi.waitFor(() => expect(x.executeScript).toHaveBeenCalledTimes(5));
+    expect(x.executeScript).toHaveBeenCalledTimes(5);
   });
 
   it.each([
@@ -201,7 +203,7 @@ describe('background consent identity and delivery', () => {
     const reconnected = { ...x.port, postMessage: vi.fn(), onDisconnect: event(), onMessage: event() };
     x.connect.emit(reconnected);
     expect(reconnected.postMessage).toHaveBeenCalledWith({ phase: 'INTERRUPTED', reason: 'CONNECTION_LOST' });
-    expect(x.executeScript).toHaveBeenCalledTimes(3);
+    expect(x.executeScript).toHaveBeenCalledTimes(5);
   });
 
   it('rejects unexpected raw collector data rather than forwarding it', async () => {

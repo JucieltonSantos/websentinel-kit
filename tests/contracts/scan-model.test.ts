@@ -25,6 +25,12 @@ describe('scan contracts', () => {
   });
   it('rejects origins carrying sensitive data', () => expect(validateScanContext({ ...context, origin: 'https://user:secret@example.com/path?token=secret' })).toBe(false));
   it('accepts sanitized evidence', () => expect(validateEvidence(evidence)).toBe(true));
+  it('accepts minimal form destination facts without a URL', () => {
+    expect(validateEvidence({ ...evidence, kind: 'form', source: 'form', facts: { scheme: 'http', targetKind: 'FORM_ACTION' } })).toBe(true);
+  });
+  it('rejects a full form destination URL in evidence', () => {
+    expect(validateEvidence({ ...evidence, kind: 'form', source: 'form', facts: { scheme: 'http', targetKind: 'FORM_ACTION', url: 'http://example.test/submit' } })).toBe(false);
+  });
   it('rejects raw tokens and unexpected fields', () => expect(validateEvidence({ ...evidence, facts: { ...evidence.facts, token: 'secret' } })).toBe(false));
   it('accepts partial coverage without treating it as complete', () => expect(validateCoverage({ ...coverage, status: 'PARTIAL', reason: 'Limit reached' })).toBe(true));
   it('rejects unknown coverage', () => expect(validateCoverage({ ...coverage, status: 'UNKNOWN' })).toBe(false));

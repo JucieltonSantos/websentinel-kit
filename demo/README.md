@@ -1,4 +1,16 @@
-# Demonstração local — scanner de quatro regras
+# Demonstração local — scanner de seis regras
+
+## v1.1.0 — seis regras / six rules
+
+Após iniciar o servidor e carregar a extensão conforme abaixo, abra **https://127.0.0.1:4443/six-rules.html**, clique no ícone, revise o consentimento e autorize. A página sintética deve produzir seis avaliações `FAILED`: SEC-005/006/009/010 e as novas SEC-002 (CSP meta com `unsafe-eval`) e SEC-015 (`formaction` HTTP aplicável, ação padrão HTTPS). A fixture bloqueia o envio pelo handler local e não usa aplicações de terceiros. O scanner não submete formulários nem lê valores de campos.
+
+São esperados seis findings e 18 hits semânticos (três por finding), além dos dois contextos pais de SEC-006. SEC-015 apresenta TLS como referência estática principal e CSP como conhecimento complementar. Trocar EN/PT altera somente a apresentação. A ausência de nonce, destino completo, query e valor sintético nas evidências/painel deve ser preservada. Este roteiro não é confirmação manual de execução; os gates automatizados são registrados na preparação de release.
+
+As páginas históricas `/` e `/index.html` permanecem com quatro findings; agora há seis avaliações: SEC-002 `NOT_EVALUATED`, SEC-015 `NOT_APPLICABLE`. A limpa acrescenta esses mesmos dois estados aos quatro anteriores. O controle SRI em HTTP também tem SEC-002 `NOT_EVALUATED` e SEC-015 `NOT_APPLICABLE`. As confirmações manuais históricas abaixo referem-se à versão anterior.
+
+After starting the local server and loading the extension using the commands below, open **https://127.0.0.1:4443/six-rules.html**, click the toolbar icon, review the disclosure and authorize. Expect six `FAILED` evaluations, six findings and 18 retrieved excerpts plus SEC-006 parent contexts. The new conditions are applicable `unsafe-eval` in CSP meta and an HTTP submitter `formaction` on HTTPS. The fixture blocks submission locally; the scanner never submits forms or reads field values. TLS is SEC-015's main static reference; CSP is complementary. EN/PT switching changes presentation only. Historical fixtures retain their four-rule outcomes while also displaying SEC-002 `NOT_EVALUATED` and SEC-015 `NOT_APPLICABLE`.
+
+## Registro e roteiro histórico da v1
 
 Fixture exclusivamente sintética para V06–V09. A extensão não executa requisições para investigar recursos. A própria página referencia arquivos controlados no loopback, em outra porta, para demonstrar origem externa e HTTP em HTTPS.
 
@@ -45,7 +57,7 @@ O responsável confirmou o funcionamento esperado do roteiro HTTPS positivo e da
 | `http://127.0.0.1:4179/` | FAILED | FAILED | NOT_APPLICABLE | FAILED |
 | `http://127.0.0.1:4179/integrity.html` | PASSED | PASSED | NOT_APPLICABLE | PASSED |
 
-Após cada navegação, clique novamente no ícone, revise a divulgação e selecione **Autorizar e iniciar análise**. Cada análise deve mostrar exatamente quatro avaliações, cobertura e, quando houver falha, finding com evidência sanitizada, severidade, duas confianças e recomendação determinística. Os resultados não devem mostrar chave de storage, token ou suas partes, URL de recurso, parâmetros, conteúdo de scripts ou HTML bruto.
+Após cada navegação, clique novamente no ícone, revise a divulgação e selecione **Autorizar e iniciar análise**. Na v1.1.0, cada análise deve mostrar exatamente seis avaliações, cobertura e, quando houver falha, finding com evidência sanitizada, severidade, duas confianças e recomendação determinística. Os resultados não devem mostrar chave de storage, token ou suas partes, URL de recurso, parâmetros, conteúdo de scripts ou HTML bruto.
 
 O certificado não altera a classificação: SEC-009 verifica o esquema HTTPS e referências HTTP. O navegador pode bloquear ou tratar recursos de loopback de modo especial. A evidência do scanner é `REFERENCED`, sem afirmar requisição, carregamento, bloqueio ou upgrade. SEC-010 verifica somente atributo `integrity` não vazio. O controle SRI contém o hash SHA-384 do arquivo local; o scanner não valida esse hash nem comprova enforcement do navegador.
 
@@ -53,7 +65,7 @@ Com a página já carregada, as recomendações continuam disponíveis sem Inter
 
 ## Limites e verificações já executadas
 
-- Coleta limitada ao documento principal: até 1000 entradas por área de storage; até 500 referências HTTP(S) em 1000 elementos. Não lê DOM de iframes, formulários ou conteúdo de scripts.
+- Coleta limitada ao documento principal: até 1000 entradas por área de storage; até 500 referências HTTP(S) em 1000 elementos. Não lê DOM de iframes, valores de campos ou conteúdo de scripts. A v1.1.0 acrescenta projeções sanitizadas de declarações de formulários e CSP meta.
 - Recursos cobertos: declarações diretas de scripts, imagens, mídia, objetos e links de recursos aplicáveis. Links de navegação são excluídos. CSS e `srcset` não são expandidos; sua presença reduz a cobertura de SEC-009. A cobertura de scripts é independente.
 - A fotografia não é atômica nem monitora alterações futuras; dependências de CSS, requisições dinâmicas, nós removidos e conteúdo de outros frames ficam fora da observação.
 - Na perda de conexão, um resultado concluído pode permanecer identificado como anterior e possivelmente desatualizado, apenas na memória do painel. Mudanças de contexto o descartam. Reconexão não retoma a análise automaticamente.

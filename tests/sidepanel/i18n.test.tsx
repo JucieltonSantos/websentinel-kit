@@ -1,15 +1,15 @@
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { dictionaries, defaultLocale, diagnostic, localizeText, recommendation } from '../../src/i18n/dictionaries';
-import { translateExcerpt } from '../../src/i18n/knowledge';
-import { createRetriever } from '../../src/knowledge/retrieve';
-import { expandParentContexts } from '../../src/knowledge/context';
-import { Results } from '../../src/sidepanel/results';
-import { RelatedKnowledgeContent } from '../../src/sidepanel/related-knowledge';
-import manifest from '../../knowledge/v1/manifest.json';
 import baseline from '../../knowledge/manifest.json';
+import supplementalManifest from '../../knowledge/v1.1/manifest.json';
+import manifest from '../../knowledge/v1/manifest.json';
+import { defaultLocale, diagnostic, dictionaries, localizeText, recommendation } from '../../src/i18n/dictionaries';
+import { translateExcerpt } from '../../src/i18n/knowledge';
+import { expandParentContexts } from '../../src/knowledge/context';
+import { createRetriever, createSupplementalRetriever } from '../../src/knowledge/retrieve';
+import { RelatedKnowledgeContent } from '../../src/sidepanel/related-knowledge';
+import { Results } from '../../src/sidepanel/results';
 import { completeState } from '../fixtures/scan';
 
 describe('local presentation translations', () => {
@@ -24,6 +24,8 @@ describe('local presentation translations', () => {
       expect(dictionaries[locale].consentStorage).toContain('localStorage');
       expect(dictionaries[locale].consentStorage).toContain('sessionStorage');
       expect(dictionaries[locale].consentResources).toContain(locale === 'en-US' ? 'script' : 'scripts');
+      expect(dictionaries[locale].consentForms).toContain(locale === 'en-US' ? 'form actions' : 'ações declaradas');
+      expect(dictionaries[locale].consentCsp).toContain(locale === 'en-US' ? 'CSP meta' : 'CSP meta');
       expect(dictionaries[locale].consentLocal).toContain(locale === 'en-US' ? 'locally' : 'localmente');
       expect(dictionaries[locale].consentNoExternal).toContain(locale === 'en-US' ? 'not transmitted' : 'não são transmitidos');
       expect(dictionaries[locale].consentClose).toContain(locale === 'en-US' ? 'without authorizing' : 'sem autorizar');
@@ -39,11 +41,15 @@ describe('local presentation translations', () => {
     expect(JSON.stringify(state)).toBe(before);
   });
   it('localizes every rule recommendation and keeps its reference unchanged', () => {
-    for (const rule of ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010'] as const) {
+    for (const rule of ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015'] as const) {
       const en = recommendation('en-US', rule), pt = recommendation('pt-BR', rule);
       for (const key of ['title', 'risk', 'evidence', 'action', 'limitation'] as const) expect(pt[key]).not.toBe(en[key]);
       expect(pt.url).toBe(en.url);
       expect(pt.source).toBe(en.source);
+      if (rule === 'SEC-015') {
+        expect(en.source).toBe('OWASP Transport Layer Security');
+        expect(en.url).toBe('https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html#use-tls-for-all-pages');
+      }
       expect(localizeText('pt-BR', en.evidence)).toBe(pt.evidence);
       expect(localizeText('pt-BR', en.risk)).toBe(pt.risk);
     }
@@ -77,5 +83,16 @@ describe('local presentation translations', () => {
     const parents = await expandParentContexts(hits, readFileSync('knowledge/corpus.json', 'utf8'), { corpusSha256: baseline.artifacts['corpus.json'].sha256, sources: manifest.sources, references: manifest.references });
     for (const parent of parents) expect(await translateExcerpt({ id: parent.parentChunkId, sourceId: parent.sourceId, revision: parent.revision, text: parent.text })).not.toBeNull();
     expect(await translateExcerpt({ id: 'missing', sourceId: 'html5', revision: 'x', text: 'x' })).toBeNull();
+  });
+  it('translates each supplemental Top-3 excerpt only when source, revision, and hash match', async () => {
+    const retrieve = await createSupplementalRetriever(readFileSync('knowledge/v1/index.json', 'utf8'), manifest, readFileSync('knowledge/v1.1/index.json', 'utf8'), supplementalManifest);
+    for (const rule of ['SEC-002', 'SEC-015'] as const) {
+      for (const hit of retrieve(rule)) {
+        const translated = await translateExcerpt({ id: hit.chunkId, sourceId: hit.sourceId, revision: hit.revision, text: hit.text });
+        expect(translated).not.toBeNull();
+        expect(translated).not.toBe(hit.text);
+        expect(await translateExcerpt({ id: hit.chunkId, sourceId: hit.sourceId, revision: hit.revision, text: `${hit.text} changed` })).toBeNull();
+      }
+    }
   });
 });

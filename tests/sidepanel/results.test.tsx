@@ -1,4 +1,3 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { parsePanelState } from '../../src/sidepanel/protocol';
@@ -6,9 +5,9 @@ import { Results } from '../../src/sidepanel/results';
 import { completeState } from '../fixtures/scan';
 
 describe('scanner results UI', () => {
-  it('renders four evaluations, separate confidence, sanitized evidence and offline guidance', () => {
+  it('renders six evaluations, separate confidence, sanitized evidence and offline guidance', () => {
     const output = renderToStaticMarkup(<Results state={completeState()} />);
-    for (const rule of ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010']) expect(output).toContain(rule);
+    for (const rule of ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']) expect(output).toContain(rule);
     expect(output).toContain('MEDIUM SEVERITY');
     expect(output).toContain('evidence high; risk interpretation low');
     expect(output).toContain('Offline deterministic');

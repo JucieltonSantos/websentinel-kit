@@ -1,5 +1,11 @@
 # Base de conhecimento — V10 e V11
 
+## Overlay v1.1.0 — aprovado / approved
+
+SEC-002 e SEC-015 usam `v1.1/index.json` unido aos 193 chunks da v1; o overlay contém somente um chunk TLS e duas queries. As quatro regras históricas continuam exclusivamente no índice v1. Nenhum vetor, query, modelo, ranking ou score histórico foi modificado. Rótulos congelados: Hit@3 100%, Precision@3 média 50% nas duas consultas novas. Aprovação e ressalvas qualitativas separadas em [v1.1/REVIEW.md](v1.1/REVIEW.md). Apenas duas queries não comprovam generalização. `node scripts/evaluate-knowledge-v1.1.mjs --check` verifica a avaliação sem gerar embeddings ou gravar arquivos.
+
+SEC-002 and SEC-015 use the incremental index over the unchanged v1 base plus one TLS chunk/two fixed queries. Historical retrieval is unchanged. Official incremental Hit@3 is 100%; mean Precision@3 is 50% over only two queries. Human approval and complementary relevance are documented separately in [v1.1/REVIEW.md](v1.1/REVIEW.md); no generalization is claimed. The sections below retain the historical v1 record.
+
 Estado atual: **V10 e V11 concluídas; GO humano final da expansão SEC-006 recebido; V12 e V13 aprovadas, progresso 14/14 (100%); V14 e V1 aprovadas com limitações documentadas**. O pai permanece contexto adicional, sem score próprio e sem alegação literal OWASP sobre JWT em sessionStorage. A aprovação atual consta em `REVIEW.md`; estados pendentes abaixo são históricos. O índice usado pela extensão está em `v1/`. A seção histórica abaixo registra a tentativa inicial de reaproveitamento, preservada sem alterações nos artefatos. Após aprovação explícita do responsável, foram executados novo chunking e download do mesmo modelo. Nenhuma dependência foi instalada.
 
 ## Baseline histórica — origem e reaproveitamento
