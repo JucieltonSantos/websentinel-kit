@@ -54,17 +54,23 @@ export default defineBackground(() => {
     metaCsp: ReturnType<typeof metaCspObservationSchema.parse>,
   ): { evidence: Evidence[]; coverage: Record<V1RuleId, Coverage> } {
     const evidence: Evidence[] = [];
-    function add(kind: 'storage' | 'resource' | 'form' | 'meta', facts: unknown) {
-      const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId: context.scanId, documentId: context.documentId, observedAt: context.startedAt, kind, source: kind, facts });
+    function add(kind: 'storage' | 'resource' | 'form' | 'meta' | 'csp-inline', facts: unknown) {
+      const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId: context.scanId, documentId: context.documentId, observedAt: context.startedAt, kind, source: kind === 'csp-inline' ? 'meta' : kind, facts });
       if (!item) throw new Error('Invalid evidence');
       evidence.push(item);
     }
-    if (local.status !== 'UNAVAILABLE') add('storage', { area: 'localStorage', jwtLike: local.jwtLike });
-    if (session.status !== 'UNAVAILABLE') add('storage', { area: 'sessionStorage', jwtLike: session.jwtLike });
+    if (local.status !== 'UNAVAILABLE' || local.credentialStatus !== 'UNAVAILABLE') add('storage', { area: 'localStorage', jwtLike: local.jwtLike, credentialClasses: local.credentialClasses, credentialStatus: local.credentialStatus });
+    if (session.status !== 'UNAVAILABLE' || session.credentialStatus !== 'UNAVAILABLE') add('storage', { area: 'sessionStorage', jwtLike: session.jwtLike, credentialClasses: session.credentialClasses, credentialStatus: session.credentialStatus });
     for (const facts of resources.resources) add('resource', facts);
     for (const facts of forms.targets) add('form', facts);
     for (const scriptPolicy of metaCsp.policies) add('meta', { cspPresent: true, scriptPolicy });
+    const remaining = Math.max(0, 1000 - evidence.length);
+    for (const facts of metaCsp.inline.contexts.slice(0, remaining)) add('csp-inline', facts);
+    const credentialStatuses = [local.credentialStatus, session.credentialStatus];
+    const credentialCoverage = credentialStatuses.every(status => status === 'COMPLETE') ? 'COMPLETE' : credentialStatuses.every(status => status === 'UNAVAILABLE') ? 'UNAVAILABLE' : 'PARTIAL';
     const coverage: Record<V1RuleId, Coverage> = {
+      'SEC-013': { source: 'meta', status: metaCsp.inline.contexts.length > remaining ? 'PARTIAL' : metaCsp.inline.status, reason: 'Main document CSP meta inline declarations', limits: ['Only script elements and event attributes are summarized.', 'Declarations are evaluated per meta policy; headers and the combined effective policy are not evaluated.', 'At most 500 meta elements and policies; inline policy text limited to 65536 code units.'] },
+      'SEC-014': { source: 'storage', status: credentialCoverage, reason: 'Potential credentials in Web Storage', limits: ['At most 1000 entries per area; keys limited to 256 code units and candidate values to 4096.', 'Explicit key and value heuristics only; nested data and credential validity are not evaluated.', 'JWT entries are excluded individually; names and values are not retained.'] },
       'SEC-005': { source: 'storage', status: local.status, reason: 'localStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
       'SEC-006': { source: 'storage', status: session.status, reason: 'sessionStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },
       'SEC-009': { source: 'resource', status: resources.resourceCoverage, reason: 'Main document resource references', limits: ['At most 500 HTTP or HTTPS references from 1000 elements.', 'CSS dependencies, srcset, frames and runtime network requests are not inspected.', 'References do not prove loading, blocking or upgrades.'] },

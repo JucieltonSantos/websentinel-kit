@@ -3,14 +3,15 @@ import { coverageSchema, documentIdSchema, evidenceSchema, idSchema, ruleEvaluat
 const boundedText = z.string().min(1).max(500).regex(/^[a-zA-Z0-9 .,;:()_-]+$/);
 export const findingSchema = z.strictObject({ findingId: idSchema, ruleId: ruleIdSchema, scanId: idSchema, evidenceIds: z.array(idSchema).min(1).max(1000), severity: z.enum(['LOW', 'MEDIUM']), evidenceConfidence: z.enum(['HIGH', 'MEDIUM']), riskConfidence: z.enum(['LOW', 'MEDIUM']), technicalJustification: boundedText, remediationId: ruleIdSchema }).superRefine((value, ctx) => {
   if (value.severity !== (value.ruleId === 'SEC-010' ? 'LOW' : 'MEDIUM')) ctx.addIssue({ code: 'custom', message: 'Invalid severity' });
-  const low = ['SEC-005','SEC-006','SEC-007','SEC-008'].includes(value.ruleId);
+  if (['SEC-013', 'SEC-014'].includes(value.ruleId) && value.evidenceConfidence !== 'HIGH') ctx.addIssue({ code: 'custom', message: 'Direct observation requires high evidence confidence' });
+  const low = ['SEC-005','SEC-006','SEC-007','SEC-008','SEC-014'].includes(value.ruleId);
   if (value.riskConfidence !== (low ? 'LOW' : 'MEDIUM')) ctx.addIssue({ code: 'custom', message: 'Invalid risk confidence' });
 });
 export const correlationResultSchema = z.strictObject({ correlationId: z.enum(['COR-001', 'COR-002']), scanId: idSchema, documentId: documentIdSchema, findingIds: z.array(idSchema).min(2).max(1000), evidenceIds: z.array(idSchema).min(2).max(1000), explanation: boundedText });
-export const scanResultSchema = z.strictObject({ context: scanContextSchema, status: z.enum(['COMPLETED', 'INTERRUPTED']), incomplete: z.boolean(), evaluations: z.array(ruleEvaluationSchema).length(6), findings: z.array(findingSchema).max(1000), correlations: z.array(correlationResultSchema).max(0), coverage: z.array(coverageSchema).max(1000), limitations: z.array(boundedText).max(1000) }).superRefine((value, ctx) => {
+export const scanResultSchema = z.strictObject({ context: scanContextSchema, status: z.enum(['COMPLETED', 'INTERRUPTED']), incomplete: z.boolean(), evaluations: z.array(ruleEvaluationSchema).length(8), findings: z.array(findingSchema).max(1000), correlations: z.array(correlationResultSchema).max(0), coverage: z.array(coverageSchema).max(1000), limitations: z.array(boundedText).max(1000) }).superRefine((value, ctx) => {
   if (value.context.phase !== value.status || (value.status === 'INTERRUPTED' && !value.incomplete)) ctx.addIssue({ code: 'custom', message: 'Invalid terminal state' });
-  const activeRules = new Set(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015']);
-  if (new Set(value.evaluations.map(e => e.ruleId)).size !== 6 || value.evaluations.some(e => !activeRules.has(e.ruleId) || e.scanId !== value.context.scanId)) ctx.addIssue({ code: 'custom', message: 'Invalid evaluations' });
+  const activeRules = new Set(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-013', 'SEC-014', 'SEC-015']);
+  if (new Set(value.evaluations.map(e => e.ruleId)).size !== 8 || value.evaluations.some(e => !activeRules.has(e.ruleId) || e.scanId !== value.context.scanId)) ctx.addIssue({ code: 'custom', message: 'Invalid evaluations' });
   if (new Set(value.findings.map(f => f.findingId)).size !== value.findings.length || new Set(value.correlations.map(c => c.correlationId)).size !== value.correlations.length) ctx.addIssue({ code: 'custom', message: 'Duplicate IDs' });
   for (const f of value.findings) {
     const e = value.evaluations.find(item => item.ruleId === f.ruleId);

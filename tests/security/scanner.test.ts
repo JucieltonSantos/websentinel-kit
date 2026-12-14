@@ -17,25 +17,25 @@ function inputs() {
     { ...base, evidenceId: ids[2]!, kind: 'resource', source: 'resource', facts: { scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' } },
   ];
   const cov = (source: Coverage['source']): Coverage => ({ source, status: 'COMPLETE', reason: 'Observed snapshot', limits: [] });
-  const coverage = { 'SEC-005': cov('storage'), 'SEC-006': cov('storage'), 'SEC-009': cov('resource'), 'SEC-010': cov('resource'), 'SEC-002': cov('meta'), 'SEC-015': cov('form') };
-  const findingIds = Object.fromEntries(activeRuleIds.map((rule, index) => [rule, ids[index] ?? '77777777-7777-4777-8777-777777777777'])) as Record<typeof activeRuleIds[number], string>;
+  const coverage = { 'SEC-005': cov('storage'), 'SEC-006': cov('storage'), 'SEC-009': cov('resource'), 'SEC-010': cov('resource'), 'SEC-002': cov('meta'), 'SEC-015': cov('form'), 'SEC-013': cov('meta'), 'SEC-014': cov('storage') };
+  const findingIds = Object.fromEntries(v1RuleIds.map((rule, index) => [rule, ids[index] ?? '77777777-7777-4777-8777-777777777777'])) as Record<typeof v1RuleIds[number], string>;
   return { evidence, coverage, findingIds };
 }
 describe('complete scanner', () => {
   it('reserves six rule evaluations while preserving existing results', () => {
     const { evidence, coverage, findingIds } = inputs();
     const result = evaluateScan(context, evidence, coverage, findingIds);
-    expect(result.evaluations.map(item => item.ruleId)).toEqual(activeRuleIds);
+    expect(result.evaluations.slice(0, 6).map(item => item.ruleId)).toEqual(activeRuleIds);
     expect(result.evaluations.slice(0, 4).map(item => item.status)).toEqual(['FAILED', 'FAILED', 'FAILED', 'FAILED']);
-    expect(result.evaluations.slice(4).map(item => item.status)).toEqual(['NOT_EVALUATED', 'NOT_APPLICABLE']);
+    expect(result.evaluations.slice(4, 6).map(item => item.status)).toEqual(['NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(result.findings.map(item => item.ruleId)).toEqual(activeRuleIds.slice(0, 4));
     expect(validateScanResult(result, evidence)).toBe(true);
   });
   it('builds six consistent evaluations with four existing findings and separate confidences', () => {
     const { evidence, coverage, findingIds } = inputs();
     const result = evaluateScan(context, evidence, coverage, findingIds);
-    expect(result.evaluations.map(item => item.ruleId)).toEqual(v1RuleIds);
-    expect(result.evaluations.map(item => item.status)).toEqual(['FAILED', 'FAILED', 'FAILED', 'FAILED', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
+    expect(result.evaluations.slice(0, 6).map(item => item.ruleId)).toEqual(v1RuleIds.slice(0, 6));
+    expect(result.evaluations.slice(0, 6).map(item => item.status)).toEqual(['FAILED', 'FAILED', 'FAILED', 'FAILED', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(result.findings.map(item => [item.severity, item.evidenceConfidence, item.riskConfidence])).toEqual([
       ['MEDIUM', 'HIGH', 'LOW'], ['MEDIUM', 'HIGH', 'LOW'], ['MEDIUM', 'HIGH', 'MEDIUM'], ['LOW', 'HIGH', 'MEDIUM'],
     ]);
@@ -47,7 +47,7 @@ describe('complete scanner', () => {
     const { evidence, coverage, findingIds } = inputs();
     const clean = evidence.filter(item => item.kind === 'storage').map(item => ({ ...item, facts: { ...item.facts, jwtLike: false } }));
     const result = evaluateScan(context, clean, coverage, findingIds);
-    expect(result.evaluations.map(item => item.status)).toEqual(['PASSED', 'PASSED', 'PASSED', 'NOT_APPLICABLE', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
+    expect(result.evaluations.slice(0, 6).map(item => item.status)).toEqual(['PASSED', 'PASSED', 'PASSED', 'NOT_APPLICABLE', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(result.findings).toEqual([]);
     expect(result.incomplete).toBe(false);
   });
@@ -56,7 +56,7 @@ describe('complete scanner', () => {
     coverage['SEC-005'].status = 'PARTIAL';
     coverage['SEC-006'].status = 'UNAVAILABLE';
     const result = evaluateScan(context, evidence.filter(item => !(item.kind === 'storage' && item.facts.area === 'sessionStorage')), coverage, findingIds);
-    expect(result.evaluations.map(item => item.status)).toEqual(['FAILED', 'NOT_EVALUATED', 'FAILED', 'FAILED', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
+    expect(result.evaluations.slice(0, 6).map(item => item.status)).toEqual(['FAILED', 'NOT_EVALUATED', 'FAILED', 'FAILED', 'NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(result.incomplete).toBe(true);
     expect(validateScanResult(result, evidence.filter(item => !(item.kind === 'storage' && item.facts.area === 'sessionStorage')))).toBe(true);
   });

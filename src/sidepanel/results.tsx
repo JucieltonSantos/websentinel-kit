@@ -6,12 +6,12 @@ import type { V1RuleId } from '../security/scanner';
 import type { CompleteState } from './protocol';
 import { RelatedKnowledge } from './related-knowledge';
 
-const knowledgeRuleIds = new Set<RetrievableRuleId>(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015']);
+const knowledgeRuleIds = new Set<RetrievableRuleId>(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015', 'SEC-013', 'SEC-014']);
 function hasKnowledge(ruleId: V1RuleId): ruleId is RetrievableRuleId { return knowledgeRuleIds.has(ruleId as RetrievableRuleId); }
 
 function renderStorageEvidence(item: Extract<Evidence, { kind: 'storage' }>, locale: Locale) {
   const t = dictionaries[locale]; const status = item.facts.jwtLike ? t.observed : t.notObserved;
-  return <p>{item.facts.area}: {t.structure} {status}. {t.keysOmitted}</p>;
+  return <><p>{item.facts.area}: {t.structure} {status}. {t.keysOmitted}</p>{(item.facts.credentialClasses ?? []).map(category => <p key={category}>{item.facts.area}: {t.credentialCategory}: {t[category]}. {t.keysOmitted}</p>)}</>;
 }
 
 function renderResourceEvidence(item: Extract<Evidence, { kind: 'resource' }>, locale: Locale) {
@@ -38,8 +38,14 @@ function renderMetaEvidence(item: Extract<Evidence, { kind: 'meta' }>, locale: L
   return <p>{t.cspMeta}: {status}</p>;
 }
 
+function renderInlineEvidence(item: Extract<Evidence, { kind: 'csp-inline' }>, locale: Locale) {
+  const t = dictionaries[locale]; const facts = item.facts;
+  return <p>{t[facts.context]} · {t.inlineDeclaration}: {facts.declarationObserved ? t.observed : t.notObserved}. {t[facts.effect]}. {facts.modifiers.length > 0 && <>{facts.modifiers.map(modifier => t[modifier]).join('; ')}. </>}{t.inlineScope}</p>;
+}
+
 function EvidenceSummary({ item, locale }: Readonly<{ item: Evidence; locale: Locale }>) {
   switch (item.kind) {
+    case 'csp-inline': return renderInlineEvidence(item, locale);
     case 'storage': return renderStorageEvidence(item, locale);
     case 'resource': return renderResourceEvidence(item, locale);
     case 'form': return renderFormEvidence(item, locale);
@@ -52,7 +58,7 @@ function FindingCard({ finding, evidence, locale }: Readonly<{ finding: Finding;
   const t = dictionaries[locale];
   const info = recommendation(locale, finding.ruleId as V1RuleId);
   const severity = locale === 'en-US' ? finding.severity : t[finding.severity].toUpperCase();
-  const knowledge = hasKnowledge(finding.ruleId as V1RuleId) ? <RelatedKnowledge ruleId={finding.ruleId as RetrievableRuleId} locale={locale} /> : null;
+  const knowledge = hasKnowledge(finding.ruleId as V1RuleId) ? <RelatedKnowledge ruleId={finding.ruleId as RetrievableRuleId} locale={locale} /> : <p className="muted">{t.relatedUnavailable}</p>;
   return <article className={`finding severity-${finding.severity.toLowerCase()}`}>
     <div className="finding-meta">
       <span className="rule-label">{finding.ruleId} · {t.potential}</span>
@@ -81,6 +87,7 @@ export function Results({ state, locale = 'en-US' }: Readonly<{ state: CompleteS
       <div className="row"><strong>{evaluation.ruleId}</strong><span className={`badge ${evaluation.status.toLowerCase()}`}>{t[evaluation.status]}</span></div>
       <h3>{recommendation(locale, evaluation.ruleId as V1RuleId).title}</h3>
       <p>{localizeText(locale, evaluation.reason)}</p>
+      {evaluation.ruleId === 'SEC-013' && evaluation.evidenceIds.map(id => { const item = evidence.find(entry => entry.evidenceId === id); return item?.kind === 'csp-inline' ? <EvidenceSummary key={id} item={item} locale={locale} /> : null; })}
       <small>{t.coverage}: {t[evaluation.coverage.status]} · {localizeText(locale, evaluation.coverage.reason)}</small>
       {evaluation.coverage.limits.length > 0 && <details><summary>{t.limits}</summary><ul>{evaluation.coverage.limits.map(limit => <li key={limit}>{localizeText(locale, limit)}</li>)}</ul></details>}
     </article>)}</div>

@@ -2,6 +2,22 @@ import type { V1RuleId } from './scanner';
 
 // Authored offline fallback. These static links are not semantic retrieval.
 export const recommendations: Record<V1RuleId, { title: string; risk: string; evidence: string; action: string; limitation: string; source: string; url: string }> = {
+  'SEC-013': {
+    title: 'Potential unsafe inline CSP declaration',
+    risk: 'An observed CSP meta policy contains unsafe-inline with permissive inline semantics for a script context. This is a potential risk, not confirmation of inline execution or exploitable XSS.',
+    evidence: 'An applicable unsafe-inline declaration without contextual neutralization was observed in a CSP meta policy.',
+    action: 'Remove broad unsafe-inline authorization where possible. Move inline scripts to reviewed external files and event handlers to addEventListener; review a nonce or hash based CSP for required inline scripts.',
+    limitation: 'Only meta declarations are inspected, separately by script context and policy. Headers, application timing and the combined effective document policy are not evaluated.',
+    source: 'OWASP Content Security Policy', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html#refactoring-inline-code',
+  },
+  'SEC-014': {
+    title: 'Potential sensitive credentials in Web Storage',
+    risk: 'A directly observed key and value combination matches a potential credential heuristic. Scripts in this origin can read Web Storage; sensitivity, validity and authentication use are not established.',
+    evidence: 'A potential password, API secret or client secret heuristic matched in Web Storage. Names and values are omitted.',
+    action: 'Review whether credentials need browser storage. Minimize sensitive data and retention; sessionStorage also remains readable by page scripts. Review script access and XSS prevention.',
+    limitation: 'Explicit heuristics are not universal credential validity criteria. Placeholders and public identifiers may still resemble credentials; nested data and external credential validation are not inspected.',
+    source: 'OWASP HTML5 Security', url: 'https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage',
+  },
   'SEC-005': {
     title: 'Potential JWT in localStorage',
     risk: 'JWT-like data is accessible to scripts running in this origin. This is a potential exposure, not a confirmed vulnerability.',

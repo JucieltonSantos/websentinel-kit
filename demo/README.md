@@ -1,14 +1,27 @@
-# Demonstração local — scanner de seis regras
+# Demonstração local — WebSentinelKit v1.2.0
 
-## v1.1.0 — seis regras / six rules
+## Oito regras / Eight rules
 
-Após iniciar o servidor e carregar a extensão conforme abaixo, abra **https://127.0.0.1:4443/six-rules.html**, clique no ícone, revise o consentimento e autorize. A página sintética deve produzir seis avaliações `FAILED`: SEC-005/006/009/010 e as novas SEC-002 (CSP meta com `unsafe-eval`) e SEC-015 (`formaction` HTTP aplicável, ação padrão HTTPS). A fixture bloqueia o envio pelo handler local e não usa aplicações de terceiros. O scanner não submete formulários nem lê valores de campos.
+Use o servidor e instalação descritos em **Iniciar** abaixo, em perfil Chrome isolado, e abra **https://127.0.0.1:4443/eight-rules.html**. Clique no ícone, revise a divulgação e autorize. São esperadas **oito avaliações FAILED, oito findings e 24 hits** (mais os dois contextos pais de SEC-006):
 
-São esperados seis findings e 18 hits semânticos (três por finding), além dos dois contextos pais de SEC-006. SEC-015 apresenta TLS como referência estática principal e CSP como conhecimento complementar. Trocar EN/PT altera somente a apresentação. A ausência de nonce, destino completo, query e valor sintético nas evidências/painel deve ser preservada. Este roteiro não é confirmação manual de execução; os gates automatizados são registrados na preparação de release.
+| ID | Título canônico |
+|---|---|
+| SEC-002 | Unsafe CSP evaluation declaration |
+| SEC-005 | Potential JWT in localStorage |
+| SEC-006 | Potential JWT in sessionStorage |
+| SEC-009 | HTTP resource reference in an HTTPS page |
+| SEC-010 | External script without declared SRI |
+| SEC-013 | Potential unsafe inline CSP declaration |
+| SEC-014 | Potential sensitive credentials in Web Storage |
+| SEC-015 | Insecure form submission destination |
 
-As páginas históricas `/` e `/index.html` permanecem com quatro findings; agora há seis avaliações: SEC-002 `NOT_EVALUATED`, SEC-015 `NOT_APPLICABLE`. A limpa acrescenta esses mesmos dois estados aos quatro anteriores. O controle SRI em HTTP também tem SEC-002 `NOT_EVALUATED` e SEC-015 `NOT_APPLICABLE`. As confirmações manuais históricas abaixo referem-se à versão anterior.
+SEC-013 observa unsafe-inline permissivo na meta para scripts; não prova autorização pela política completa ou XSS. SEC-014 observa uma senha exclusivamente sintética sob chave controlada, sem validar sua autenticidade. O handler impede envio; o scanner não submete formulários nem lê campos. Não use dados reais. A página limpa e o controle SRI removem essa entrada somente quando seu valor corresponde ao canário sintético.
 
-After starting the local server and loading the extension using the commands below, open **https://127.0.0.1:4443/six-rules.html**, click the toolbar icon, review the disclosure and authorize. Expect six `FAILED` evaluations, six findings and 18 retrieved excerpts plus SEC-006 parent contexts. The new conditions are applicable `unsafe-eval` in CSP meta and an HTTP submitter `formaction` on HTTPS. The fixture blocks submission locally; the scanner never submits forms or reads field values. TLS is SEC-015's main static reference; CSP is complementary. EN/PT switching changes presentation only. Historical fixtures retain their four-rule outcomes while also displaying SEC-002 `NOT_EVALUATED` and SEC-015 `NOT_APPLICABLE`.
+Não devem aparecer chaves/valores de storage, fragmentos, hashes derivados de credenciais, CSP bruta, nonces ou hashes nos resultados. Sanitização ocorre na origem antes do transporte. A automação Chrome existente verifica a fixture, ambos os idiomas, recomendações e recuperação offline; não há nova confirmação manual. Consulte [validação da release](../docs/validation/release-1.2.0.md).
+
+Em v1.2 todas as páginas têm oito avaliações. A fixture histórica `six-rules.html` permanece intacta, mas sua declaração unsafe-inline também aciona SEC-013: sete findings/21 hits, SEC-014 PASSED em storage limpo. As fixtures `/` e `/index.html` continuam com quatro findings; SEC-013 NOT_EVALUATED e SEC-014 PASSED. Nas páginas `clean.html` e `integrity.html`, SEC-013 NOT_EVALUATED e SEC-014 PASSED se não houver outros dados; os seis estados anteriores seguem a tabela histórica abaixo. SEC-002 sem meta é NOT_EVALUATED e SEC-015 sem formulário é NOT_APPLICABLE.
+
+Start the controlled server and load the extension using the commands below, in an isolated Chrome profile. Open **https://127.0.0.1:4443/eight-rules.html**, click the toolbar icon, review the disclosure and explicitly authorize. Expect **eight FAILED evaluations, eight findings and 24 excerpts**, plus SEC-006 parent contexts. SEC-013 observes a contextual unsafe-inline meta declaration, not whole-policy authorization or exploitable XSS. SEC-014 recognizes a synthetic password candidate, not a validated credential. Raw keys/credentials/CSP/nonces/hashes must not appear in results. Switching EN/PT changes presentation only; packaged recommendations/retrieval work offline. The historical six-rule fixture now yields seven findings because it also declares unsafe-inline. No new manual execution is claimed.
 
 ## Registro e roteiro histórico da v1
 

@@ -6,6 +6,7 @@
 <section lang="pt-BR"><h2>Demonstração limpa</h2><p>Esta página remove apenas as entradas sintéticas da demonstração das duas áreas de armazenamento. Não declara scripts externos nem referências a recursos HTTP.</p></section>
 <script>
 localStorage.removeItem('synthetic-fixture');
+if (localStorage.getItem('account_password') === 'SYNTHETIC_DEMO_PASSWORD_120') localStorage.removeItem('account_password');
 localStorage.removeItem('synthetic-local-fixture');
 sessionStorage.removeItem('synthetic-session-fixture');
 </script>

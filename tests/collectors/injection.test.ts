@@ -9,7 +9,7 @@ describe('serialized collector functions', () => {
     const storage = { length: 1, key: () => 'SECRET_KEY', getItem: () => jwt };
     for (const area of ['localStorage', 'sessionStorage']) {
       const result = runInNewContext(`(${inspectStorage.toString()})('${area}')`, { [area]: storage, atob, TextDecoder, Uint8Array });
-      expect(result).toEqual({ status: 'COMPLETE', jwtLike: true });
+      expect(result).toMatchObject({ status: 'COMPLETE', jwtLike: true });
       expect(JSON.stringify(result)).not.toContain(jwt);
       expect(JSON.stringify(result)).not.toContain('SECRET_KEY');
     }

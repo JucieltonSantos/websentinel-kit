@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "frozenOn": "2026-12-14",
+  "criteriaFrozenBeforeRanking": true,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "policy": "A chunk must directly support the observed condition, its bounded interpretation or stated mitigation. Shared source, lexical mention or general CSP/JavaScript/storage context is insufficient. Labels inherit the pre-ranking protocol in specs/003-client-side-security/research.md. Parent context cannot retroactively make an unsupported child relevant. All unlisted chunks are non-relevant. No label or query tuning after rankings.",
+  "thresholds": {
+    "hitAt3PerRule": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "canonical": [
+    {
+      "ruleId": "SEC-013",
+      "query": "How can unsafe-inline in a script CSP be replaced with nonces, hashes, and external scripts or event listeners?",
+      "relevantChunkIds": [
+        "csp-004-001",
+        "csp-018-001",
+        "csp-020-001",
+        "csp-020-002",
+        "csp-022-001",
+        "csp-024-003",
+        "csp-024-004",
+        "csp-028-001",
+        "csp-035-001",
+        "csp-035-002"
+      ],
+      "rationale": "Direct support for the unsafe-inline source expression, contextual script restrictions or concrete nonce/hash/external-script/event-listener alternatives; generic CSP or XSS mentions are insufficient."
+    },
+    {
+      "ruleId": "SEC-014",
+      "query": "Why should passwords, API secrets, and client secrets not be kept in localStorage or sessionStorage accessible to JavaScript?",
+      "relevantChunkIds": [
+        "html5-006-001",
+        "html5-006-002",
+        "html5-006-003"
+      ],
+      "rationale": "Direct support for sensitive data in Web Storage, JavaScript access, retention/minimization or same-origin visibility; IndexedDB-only or generic storage material is insufficient."
+    }
+  ],
+  "humanReview": "PENDING"
+}

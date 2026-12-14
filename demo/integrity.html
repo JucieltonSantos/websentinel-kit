@@ -6,6 +6,7 @@
 <section lang="pt-BR"><h2>Controle de SRI declarado</h2><p>Esta página declara um script externo controlado com atributo integrity preenchido. O scanner verifica sua presença, sem validar o hash ou a aplicação pelo navegador.</p></section>
 <script>
 localStorage.removeItem('synthetic-fixture');
+if (localStorage.getItem('account_password') === 'SYNTHETIC_DEMO_PASSWORD_120') localStorage.removeItem('account_password');
 localStorage.removeItem('synthetic-local-fixture');
 sessionStorage.removeItem('synthetic-session-fixture');
 </script>

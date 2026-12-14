@@ -1,5 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -173,13 +173,13 @@ test('rejects native subframe and page ports and discards held results after nav
 test('checks synthetic canaries at worker, port, storage and retrieval boundaries', async () => {
   test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable');
   const profile = await mkdtemp(join(tmpdir(), 'wsk-privacy-'));
-  const canaries = ['V12_PRIVATE_KEY', 'V12_PRIVATE_VALUE', 'V12_PRIVATE_QUERY', 'V12_PRIVATE_FRAGMENT', 'V12_PRIVATE_RESOURCE', 'eyJhbGciOiJub25lIn0', 'eyJzdWIiOiJWMTJfU0VDUkVUIn0'];
+  const canaries = ['V12_PRIVATE_KEY', 'V12_PRIVATE_VALUE', 'V12_PRIVATE_QUERY', 'V12_PRIVATE_FRAGMENT', 'V12_PRIVATE_RESOURCE', 'eyJhbGciOiJub25lIn0', 'eyJzdWIiOiJWMTJfU0VDUkVUIn0', 'A_c_c_o_u_n_t._P_a_s_s_w_o_r_d', 'A_P_I._S_E_C_R_E_T', 'V13_CREDENTIAL_CANARY_123', 'V13_CREDENTIAL', 'CREDENTIAL_CANARY_123', 'V13_API_CANARY_1234567890', 'V13_API_CANARY', 'API_CANARY_1234567890', 'V13_NONCE_CANARY', 'V13_HASH_CANARY'];
   try {
     const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging'] });
     try {
       const cdp = await context.browser()!.newBrowserCDPSession();
       const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('.output/chrome-mv3') });
-      await context.route('http://127.0.0.1:4179/**', route => route.fulfill({ contentType: 'text/html', body: '<script>localStorage.setItem("V12_PRIVATE_KEY", "V12_PRIVATE_VALUE"); sessionStorage.setItem("V12_PRIVATE_KEY", "eyJhbGciOiJub25lIn0.eyJzdWIiOiJWMTJfU0VDUkVUIn0.c2ln");</script><script src="http://127.0.0.1:4180/a.js?V12_PRIVATE_RESOURCE"></script>' }));
+      await context.route('http://127.0.0.1:4179/**', route => route.fulfill({ contentType: 'text/html', body: `<html><head><script>localStorage.clear(); sessionStorage.clear(); localStorage.setItem("V12_PRIVATE_KEY", "V12_PRIVATE_VALUE"); sessionStorage.setItem("V12_PRIVATE_KEY", "eyJhbGciOiJub25lIn0.eyJzdWIiOiJWMTJfU0VDUkVUIn0.c2ln"); localStorage.setItem("A_c_c_o_u_n_t._P_a_s_s_w_o_r_d", "V13_CREDENTIAL_CANARY_123"); sessionStorage.setItem("A_P_I._S_E_C_R_E_T", "V13_API_CANARY_1234567890");</script><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; script-src-attr 'unsafe-inline' 'nonce-V13_NONCE_CANARY' 'sha256-V13_HASH_CANARY'"></head><body><script src="http://127.0.0.1:4180/a.js?V12_PRIVATE_RESOURCE"></script></body></html>` }));
       await context.route('http://127.0.0.1:4180/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
       const panel = await context.newPage();
       await panel.addInitScript(() => {
@@ -212,16 +212,54 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       const page = await context.newPage();
       await page.goto('http://127.0.0.1:4179/?V12_PRIVATE_QUERY#V12_PRIVATE_FRAGMENT');
       await page.bringToFront();
+      await context.setOffline(true);
       const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
       const target = targetInfos.find(item => item.url === page.url());
       expect(target).toBeDefined();
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
       await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+      expect(await worker.evaluate(() => (globalThis as any).privacyReturns)).toEqual([]);
+      expect(await panel.evaluate(() => (globalThis as any).privacyFetches)).toEqual([]);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
-      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);
       const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));
       const workerData = await worker.evaluate(() => ({ logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches, returns: (globalThis as any).privacyReturns }));
+      const complete = panelData.messages.find((item: any) => item.phase === 'COMPLETE');
+      expect(complete.result.evaluations).toHaveLength(8);
+      expect(complete.result.findings.map((finding: any) => finding.ruleId)).toEqual(['SEC-006', 'SEC-010', 'SEC-013', 'SEC-014']);
+      expect(complete.result.findings.find((finding: any) => finding.ruleId === 'SEC-014')).toMatchObject({ evidenceConfidence: 'HIGH', riskConfidence: 'LOW' });
+      expect(complete.evidence.filter((item: any) => item.kind === 'csp-inline').map((item: any) => item.facts.effect)).toEqual(['ALLOWS_UNSAFE_INLINE', 'NO_EFFECTIVE_UNSAFE_INLINE']);
+      expect(workerData.logs).toEqual([]);
+      const evaluation = JSON.parse(readFileSync('knowledge/v1.2/evaluation.json', 'utf8'));
+      const translations = JSON.parse(readFileSync('src/i18n/owasp-pt.json', 'utf8'));
+      for (const row of evaluation.results) {
+        const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
+        await expect(excerpts).toHaveCount(3);
+        for (const [position, hit] of row.top.entries()) {
+          const excerpt = excerpts.nth(position);
+          expect(await excerpt.locator('pre').textContent()).toBe(hit.text);
+          await expect(excerpt).toContainText(`${hit.chunkId} · Cosine similarity ${hit.score.toFixed(3)}`);
+          await expect(excerpt).toContainText(`${hit.revision} · CC-BY-SA-4.0`);
+          await expect(excerpt.getByRole('link', { name: 'Versioned OWASP source' })).toHaveAttribute('href', hit.url);
+        }
+      }
+      const beforeLocale = JSON.stringify(panelData.messages);
+      await panel.getByRole('button', { name: 'Português', exact: true }).click();
+      await expect(panel.getByRole('heading', { name: 'Possíveis credenciais sensíveis em Web Storage', exact: true }).first()).toBeVisible();
+      for (const row of evaluation.results) {
+        const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
+        for (const [position, hit] of row.top.entries()) {
+          const excerpt = excerpts.nth(position);
+          await expect(excerpt.locator('pre')).toHaveText(translations[hit.chunkId].text);
+          await expect(excerpt.locator('pre')).toHaveAttribute('lang', 'pt-BR');
+          await excerpt.getByRole('button', { name: 'Mostrar texto original em inglês' }).click();
+          expect(await excerpt.locator('pre').textContent()).toBe(hit.text);
+          await excerpt.getByRole('button', { name: 'Mostrar tradução em português' }).click();
+        }
+      }
+      expect(await panel.evaluate(() => JSON.stringify((globalThis as any).privacyMessages))).toBe(beforeLocale);
+      expect(await worker.evaluate(() => (globalThis as any).privacyReturns.length)).toBe(5);
       expect(workerData.returns).toHaveLength(5);
       expect(panelData.messages.some((item: any) => item.phase === 'COMPLETE')).toBe(true);
       expect(panelData.fetches.length).toBeGreaterThan(0);
@@ -240,7 +278,38 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
         return { areas, local: { ...localStorage }, session: { ...sessionStorage }, databases: await indexedDB.databases(), cacheNames: await caches.keys() };
       });
       console.log('Storage areas:', Object.fromEntries(Object.entries(storage.areas).map(([name, value]) => [name, value === 'unavailable' ? 'unavailable' : 'readable'])));
-      for (const canary of canaries) expect(JSON.stringify({ panelData, workerData, snapshot, storage })).not.toContain(canary);
+      for (const canary of canaries) expect(JSON.stringify({ panelData, workerData, snapshot, storage, translatedText: await panel.locator('body').innerText() })).not.toContain(canary);
+      // Corrupt only the new packaged query index; historical routes and all findings survive.
+      await panel.addInitScript(() => {
+        const original = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = async (...args) => {
+          const response = await original(...args);
+          if (String(args[0]).includes('/assets/index-')) {
+            const text = await response.clone().text();
+            try { if (JSON.parse(text).queries?.['SEC-013']) return new Response('corrupt', { status: 200 }); } catch { /* The loader rejects invalid content. */ }
+          }
+          return response;
+        };
+      });
+      await panel.reload();
+      await page.bringToFront();
+      await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
+      await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
+      await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await expect(panel.locator('.rule')).toHaveCount(8);
+      await expect(panel.locator('.finding')).toHaveCount(4);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
+      await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(2);
+      for (const ruleId of ['SEC-013', 'SEC-014']) {
+        const card = panel.locator('.finding').filter({ hasText: ruleId });
+        await expect(card).toContainText('MEDIUM SEVERITY');
+        await expect(card).toContainText(ruleId === 'SEC-014' ? 'risk interpretation low' : 'risk interpretation medium');
+        await expect(card.getByRole('heading', { name: 'Recommendation · Offline deterministic' })).toBeVisible();
+      }
+      const after = await worker.evaluate(() => ({ returns: (globalThis as any).privacyReturns, logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches }));
+      expect(after.returns).toHaveLength(10); expect(after.logs).toEqual([]); expect(after.fetches).toEqual([]);
+      for (const canary of canaries) expect(JSON.stringify({ after, text: await panel.locator('body').innerText() })).not.toContain(canary);
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }
 });

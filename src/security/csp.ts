@@ -11,3 +11,13 @@ export function evaluateUnsafeEval(
   if (coverage !== 'COMPLETE' || observed.length === 0 || observed.some(policy => policy.facts.scriptPolicy !== 'BLOCKS_UNSAFE_EVAL')) return 'NOT_EVALUATED';
   return 'PASSED';
 }
+
+// A permissive declaration in one meta policy is not the document's combined policy.
+export function evaluateUnsafeInline(
+  contexts: import('../contracts/scan').InlineContext[],
+  coverage: 'COMPLETE' | 'PARTIAL' | 'UNAVAILABLE',
+): RuleEvaluation['status'] {
+  if (contexts.some(context => context.declarationObserved && context.effect === 'ALLOWS_UNSAFE_INLINE')) return 'FAILED';
+  if (coverage !== 'COMPLETE' || contexts.length !== 2 || new Set(contexts.map(context => context.context)).size !== 2 || contexts.some(context => context.effect === 'UNKNOWN')) return 'NOT_EVALUATED';
+  return 'PASSED';
+}

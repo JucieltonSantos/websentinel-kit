@@ -12,7 +12,7 @@ function setup() {
   const getFrame = vi.fn().mockResolvedValue(frame);
   const getTab = vi.fn().mockResolvedValue({ id: 1, windowId: 1, active: true });
   const getLastFocused = vi.fn().mockResolvedValue({ id: 1 });
-  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : func.name === 'inspectForms' ? { targets: [], status: 'COMPLETE' } : func.name === 'inspectMetaCsp' ? { policies: [], status: 'COMPLETE' } : { status: 'COMPLETE', jwtLike: true } }]);
+  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : func.name === 'inspectForms' ? { targets: [], status: 'COMPLETE' } : func.name === 'inspectMetaCsp' ? { policies: [], status: 'COMPLETE', inline: { contexts: [], status: 'COMPLETE' } } : { status: 'COMPLETE', jwtLike: true, credentialClasses: [], credentialStatus: 'COMPLETE' } }]);
   const chrome = { runtime: { id: 'test-extension', onConnect: connect }, action: { onClicked: action }, sidePanel: { open: vi.fn().mockResolvedValue(undefined) }, webNavigation: { getFrame, onBeforeNavigate: before, onCommitted: committed, onHistoryStateUpdated: history, onReferenceFragmentUpdated: fragment }, scripting: { executeScript }, tabs: { get: getTab, onRemoved: removed, onActivated: activated }, windows: { getLastFocused, onFocusChanged: focus }, permissions: { onRemoved: permission, onAdded: permissionAdded } };
   const send = vi.fn(); const disconnect = vi.fn();
   const port = { name: 'wsk-panel', sender: { id: 'test-extension', url: 'chrome-extension://test-extension/sidepanel.html' }, postMessage: send, disconnect, onDisconnect: event(), onMessage: event() };
@@ -56,8 +56,8 @@ describe('background consent identity and delivery', () => {
     expect(x.executeScript.mock.calls.every(call => JSON.stringify(call[0].target) === JSON.stringify({ tabId: 1, documentIds: [x.frame.documentId] }))).toBe(true);
     const completed = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
     expect(parsePanelState(completed)).not.toBeNull();
-    expect(completed.result.evaluations.map((item: { ruleId: string }) => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
-    expect(completed.result.evaluations.slice(4).map((item: { status: string }) => item.status)).toEqual(['NOT_EVALUATED', 'NOT_APPLICABLE']);
+    expect(completed.result.evaluations.slice(0, 6).map((item: { ruleId: string }) => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
+    expect(completed.result.evaluations.slice(4, 6).map((item: { status: string }) => item.status)).toEqual(['NOT_EVALUATED', 'NOT_APPLICABLE']);
     expect(completed.result.findings).toHaveLength(4);
     expect(JSON.stringify(x.send.mock.calls)).not.toContain('eyJ');
     expect(JSON.stringify(x.send.mock.calls)).not.toContain('SYNTHETIC_SECRET');
@@ -223,5 +223,45 @@ describe('background consent identity and delivery', () => {
     const restarted = setup(); await import('../../entrypoints/background'); restarted.connect.emit(restarted.port);
     expect(restarted.send.mock.calls).toEqual([[{ phase: 'IDLE' }]]);
     expect(restarted.executeScript).not.toHaveBeenCalled();
+  });
+});
+
+describe('incremental client-side projection', () => {
+  it('retains a non-JWT positive under independent partial coverage and sends eight evaluations', async () => {
+    const x = setup(); const original = x.executeScript.getMockImplementation()!;
+    x.executeScript.mockImplementation(async (input: any) => {
+      if (input.func.name === 'inspectStorage' && input.args[0] === 'localStorage') return [{ frameId: 0, documentId: x.frame.documentId, result: { status: 'UNAVAILABLE', jwtLike: false, credentialStatus: 'PARTIAL', credentialClasses: ['PASSWORD_CANDIDATE'] } }];
+      if (input.func.name === 'inspectMetaCsp') return [{ frameId: 0, documentId: x.frame.documentId, result: { policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: false, effect: 'NO_EFFECTIVE_UNSAFE_INLINE', modifiers: [] }] } } }];
+      return original(input);
+    });
+    await import('../../entrypoints/background'); x.connect.emit(x.port);
+    const request = await openConsent(x); expect(x.executeScript).not.toHaveBeenCalled(); authorize(x, request.requestId);
+    await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
+    const complete = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
+    expect(complete.result.evaluations).toHaveLength(8);
+    expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-005').status).toBe('NOT_EVALUATED');
+    expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-013').status).toBe('FAILED');
+    expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-014')).toMatchObject({ status: 'FAILED', coverage: { status: 'PARTIAL' } });
+    expect(complete.result.findings.find((f: any) => f.ruleId === 'SEC-014')).toMatchObject({ evidenceConfidence: 'HIGH', riskConfidence: 'LOW' });
+    expect(parsePanelState(complete)).not.toBeNull();
+  });
+  it('keeps the 1000 evidence budget without displacing legacy evidence or creating an unsupported finding', async () => {
+    const x = setup(); const original = x.executeScript.getMockImplementation()!;
+    x.executeScript.mockImplementation(async (input: any) => {
+      let result: unknown;
+      if (input.func.name === 'inspectResources') result = { resources: Array(497).fill({ scheme: 'https', external: false, state: 'REFERENCED' }), resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' };
+      else if (input.func.name === 'inspectForms') result = { targets: Array(500).fill({ scheme: 'https', targetKind: 'FORM_ACTION' }), status: 'COMPLETE' };
+      else if (input.func.name === 'inspectMetaCsp') result = { policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }] } };
+      else return original(input);
+      return [{ frameId: 0, documentId: x.frame.documentId, result }];
+    });
+    await import('../../entrypoints/background'); x.connect.emit(x.port); const request = await openConsent(x); authorize(x, request.requestId);
+    await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
+    const complete = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
+    expect(complete.evidence).toHaveLength(1000);
+    expect(complete.evidence.filter((item: any) => item.kind === 'form')).toHaveLength(500);
+    expect(complete.evidence.filter((item: any) => item.kind === 'resource')).toHaveLength(497);
+    expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-013')).toMatchObject({ status: 'NOT_EVALUATED', coverage: { status: 'PARTIAL' }, findingIds: [] });
+    expect(parsePanelState(complete)).not.toBeNull();
   });
 });

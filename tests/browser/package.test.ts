@@ -44,16 +44,18 @@ test('ships a local MV3 release without dynamic code evaluation or development a
     // OWASP excerpts/translations contain eval examples as inert strings.
     // Inspect executable identifiers without treating licensed prose as code.
     expect(dynamicCodeIdentifiers(code), name).toEqual([]);
+    expect(code, name).not.toMatch(/\b(?:InferenceSession|ONNXRuntime|AutoTokenizer|PreTrainedModel)\b/);
     expect(code.match(/\bimport\s*\(\s*["'`]https?:\/\//)?.[0] ?? null, name).toBeNull();
   }
-  expect(manifest.version).toBe('1.1.0');
+  expect(manifest.version).toBe('1.2.0');
   expect(manifest.description).toMatch(/user-authorized local page scan/i);
   for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'knowledge/ATTRIBUTION.md', 'knowledge/OWASP-LICENSE.md', 'knowledge/MODEL-LICENSE.txt', 'knowledge/MODEL-PROVENANCE.json']) expect(readFileSync(join(root, name)).length).toBeGreaterThan(0);
   const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
   const index = JSON.parse(readFileSync('knowledge/v1/manifest.json', 'utf8'));
   const supplemental = JSON.parse(readFileSync('knowledge/v1.1/manifest.json', 'utf8'));
+  const clientSide = JSON.parse(readFileSync('knowledge/v1.2/manifest.json', 'utf8'));
   const baseline = JSON.parse(readFileSync('knowledge/manifest.json', 'utf8'));
-  for (const [prefix, expected] of [['index-', [index.indexSha256, supplemental.indexSha256]], ['corpus-', [baseline.artifacts['corpus.json'].sha256]]] as const) {
+  for (const [prefix, expected] of [['index-', [index.indexSha256, supplemental.indexSha256, clientSide.indexSha256]], ['corpus-', [baseline.artifacts['corpus.json'].sha256]]] as const) {
     const matches = files(root).filter(file => relative(root, file).startsWith(`assets/${prefix}`) && file.endsWith('.json'));
     expect(matches.map(sha256).sort()).toEqual(expected.slice().sort());
   }

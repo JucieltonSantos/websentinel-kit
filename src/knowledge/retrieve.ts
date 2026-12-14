@@ -1,7 +1,8 @@
 import { z } from 'zod';
 export type KnowledgeRuleId = 'SEC-005' | 'SEC-006' | 'SEC-009' | 'SEC-010';
 export type SupplementalRuleId = 'SEC-002' | 'SEC-015';
-export type RetrievableRuleId = KnowledgeRuleId | SupplementalRuleId;
+export type ClientSideRuleId = 'SEC-013' | 'SEC-014';
+export type RetrievableRuleId = KnowledgeRuleId | SupplementalRuleId | ClientSideRuleId;
 
 export const canonicalQueries: Record<KnowledgeRuleId, string> = {
   'SEC-005': 'A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?',
@@ -12,6 +13,10 @@ export const canonicalQueries: Record<KnowledgeRuleId, string> = {
 export const supplementalCanonicalQueries: Record<SupplementalRuleId, string> = {
   'SEC-002': "What does the 'unsafe-eval' source expression allow in scripts?",
   'SEC-015': 'OWASP recommends TLS for all pages. Which guidance also explains restricting HTML form submission destinations with form-action?',
+};
+export const clientSideCanonicalQueries: Record<ClientSideRuleId, string> = {
+  'SEC-013': 'How can unsafe-inline in a script CSP be replaced with nonces, hashes, and external scripts or event listeners?',
+  'SEC-014': 'Why should passwords, API secrets, and client secrets not be kept in localStorage or sessionStorage accessible to JavaScript?',
 };
 const digestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const revisionSchema = z.string().regex(/^[a-f0-9]{40}$/);
@@ -46,6 +51,14 @@ const supplementalIndexSchema = z.strictObject({
   }),
   chunks: z.array(chunkSchema).max(20),
 });
+const clientSideIndexSchema = z.strictObject({
+  version: z.literal(1), baseIndexSha256: digestSchema, supplementalIndexSha256: digestSchema, model: modelSchema,
+  queries: z.strictObject({
+    'SEC-013': z.strictObject({ text: z.literal(clientSideCanonicalQueries['SEC-013']), vector: vectorSchema }),
+    'SEC-014': z.strictObject({ text: z.literal(clientSideCanonicalQueries['SEC-014']), vector: vectorSchema }),
+  }),
+});
+export type ClientSideKnowledgeManifest = { indexSha256: string; baseIndexSha256: string; supplementalIndexSha256: string };
 export type KnowledgeManifest = { indexSha256: string; sources: unknown[]; references: unknown[] };
 export type SupplementalKnowledgeManifest = { indexSha256: string; baseIndexSha256: string; sources: unknown[]; references: unknown[] };
 export type KnowledgeHit = { sourceId: string; revision: string; chunkId: string; section: string; score: number; text: string; title: string; url: string; license: string };
@@ -124,4 +137,30 @@ export async function createSupplementalRetriever(
   }));
   const chunks = [...baseIndex.chunks, ...supplemental.chunks];
   return ruleId => rankChunks(chunks, sources, supplemental.queries[ruleId].vector);
+}
+
+
+// Query-only increment: all 194 chunk vectors remain in their original indexes.
+export async function createClientSideRetriever(
+  baseText: string,
+  baseExpected: KnowledgeManifest,
+  supplementalText: string,
+  supplementalExpected: SupplementalKnowledgeManifest,
+  queryText: string,
+  queryExpected: ClientSideKnowledgeManifest,
+): Promise<(ruleId: ClientSideRuleId) => KnowledgeHit[]> {
+  const { index: base, sources } = await loadBaseIndex(baseText, baseExpected);
+  // Reuse the existing integrity boundary for the inherited v1.1 chunk/source.
+  await createSupplementalRetriever(baseText, baseExpected, supplementalText, supplementalExpected);
+  if (queryText.length > 64 * 1024 || await sha256(queryText) !== queryExpected.indexSha256) throw new Error('Client-side query integrity failure');
+  const queryIndex = clientSideIndexSchema.parse(JSON.parse(queryText));
+  if (queryExpected.baseIndexSha256 !== baseExpected.indexSha256 || queryIndex.baseIndexSha256 !== baseExpected.indexSha256 || queryExpected.supplementalIndexSha256 !== supplementalExpected.indexSha256 || queryIndex.supplementalIndexSha256 !== supplementalExpected.indexSha256 || JSON.stringify(queryIndex.model) !== JSON.stringify(base.model)) throw new Error('Client-side query ancestry mismatch');
+  const supplemental = supplementalIndexSchema.parse(JSON.parse(supplementalText));
+  for (const source of supplemental.sources) sources.set(source.sourceId, source);
+  const chunks = [...base.chunks, ...supplemental.chunks];
+  if (chunks.length !== 194) throw new Error('Unexpected inherited chunk count');
+  return ruleId => {
+    if (!Object.hasOwn(clientSideCanonicalQueries, ruleId)) throw new Error('Unsupported client-side query');
+    return rankChunks(chunks, sources, queryIndex.queries[ruleId].vector);
+  };
 }

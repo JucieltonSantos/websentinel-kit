@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "indexSha256": "cd9ca68dba04a319293c07c4b5016a5ace82f8364a4f80a7830efc0b46109ae6",
+  "indexBytes": 16855,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "relevanceSha256": "67191ebae771ef60be33bf6723f2d28f1696c565fb1b15c9260c3e470153b643",
+  "freezeSha256": "0b2f36425c22224b18e53bb18cb884cb88482186b43cbcee3f2b742d79128cdb",
+  "model": {
+    "id": "Xenova/all-MiniLM-L6-v2",
+    "revision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "dimensions": 384,
+    "parameters": {
+      "dtype": "q8",
+      "device": "cpu",
+      "pooling": "mean",
+      "normalize": true,
+      "truncation": true,
+      "tokenizerMaxLength": 512
+    }
+  },
+  "modelLicense": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "embeddingRevision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "license": "Apache-2.0",
+    "licenseEvidenceRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "licenseEvidenceUrl": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+    "licenseEvidenceSha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+    "licenseObservation": "Embedding revision model card has no explicit license. A later Apache-2.0 model card publishes the same four file Git blob IDs and the same quantized weight SHA-256. No weights are bundled with the extension.",
+    "files": [
+      {
+        "file": "config.json",
+        "bytes": 650,
+        "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+        "gitBlobSha1": "72147e4ff4426ebedbfa2146c4a0999def51a313"
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 711661,
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "gitBlobSha1": "c17ed520ed8438736732a54957a69306b8822215"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "bytes": 366,
+        "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "gitBlobSha1": "37fca74771bc76a8e01178ce3a6055a0995f8093"
+      },
+      {
+        "file": "onnx/model_quantized.onnx",
+        "bytes": 22972370,
+        "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+        "gitBlobSha1": "bdb02d11c4446148e92a9210ab4d1013b3450a72"
+      }
+    ],
+    "totalBytes": 23685047
+  },
+  "chunkCountReused": 194,
+  "generation": {
+    "library": "@huggingface/transformers",
+    "version": "4.3.2",
+    "offline": true,
+    "dtype": "q8",
+    "device": "cpu",
+    "pooling": "mean",
+    "normalize": true,
+    "truncation": true,
+    "tokenizerMaxLength": 512,
+    "generatedQueryVectors": 2,
+    "generatedChunkVectors": 0,
+    "historicalVectorsRegenerated": false,
+    "modelFilesVerified": true,
+    "modelDownloadRequired": false
+  },
+  "quality": {
+    "metricsMet": true,
+    "hitAt3PerRule": {
+      "SEC-013": 1,
+      "SEC-014": 1
+    },
+    "meanHitAt3": 1,
+    "meanPrecisionAt3": 0.8333333333333333,
+    "humanReview": "APPROVED"
+  },
+  "historicalTranslations": {
+    "entryIds": [
+      "html5-006-002",
+      "html5-006-001",
+      "third-party-js-002-001",
+      "csp-033-001",
+      "xss-015-001",
+      "csp-012-001",
+      "third-party-js-015-001",
+      "third-party-js-004-004",
+      "third-party-js-015-002",
+      "third-party-js-002",
+      "html5-006",
+      "csp-006-001",
+      "xss-015-003",
+      "xss-011-002",
+      "tls-use-tls-for-all-pages-001",
+      "csp-032-001",
+      "csp-007-001"
+    ],
+    "sha256": "23b8c8f88b2bdb16056fc60deb6e5499d4fb072bbf844b0d8f940db162f55a8e"
+  },
+  "humanReviewRecord": {
+    "date": "2026-12-14",
+    "reviewer": "Responsável pelo projeto, por aprovação explícita nesta sessão",
+    "decision": "APPROVED",
+    "scope": "Queries canônicas, top-3, Hit@3 de 100%, Precision@3 média de 83,33% e recomendações determinísticas EN-US/PT-BR aprovados; rótulos congelados preservados. SEC-014 recupera três chunks da mesma seção OWASP Local Storage; fronteiras dos chunks continuam limitando a sustentação."
+  }
+}

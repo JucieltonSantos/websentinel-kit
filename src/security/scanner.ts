@@ -1,13 +1,13 @@
 import type { ResourceObservation } from '../collectors/resources';
 import { validateScanResult, type Finding, type ScanResult } from '../contracts/results';
 import { type Coverage, type Evidence, type RuleEvaluation, type ScanContext } from '../contracts/scan';
-import { evaluateUnsafeEval } from './csp';
+import { evaluateUnsafeEval, evaluateUnsafeInline } from './csp';
 import { evaluateFormSubmission } from './forms';
 import { recommendations } from './recommendations';
 import { evaluateIntegrity, evaluateMixedContent } from './resources';
-import { evaluateStorage } from './storage';
+import { evaluateStorage, evaluateCredentials } from './storage';
 
-export const v1RuleIds = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015'] as const;
+export const v1RuleIds = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015', 'SEC-013', 'SEC-014'] as const;
 export type V1RuleId = typeof v1RuleIds[number];
 
 function pageScheme(context: ScanContext): 'http' | 'https' | undefined {
@@ -18,6 +18,8 @@ function pageScheme(context: ScanContext): 'http' | 'https' | undefined {
 
 function evidenceForRule(ruleId: V1RuleId, evidence: Evidence[], resources: Extract<Evidence, { kind: 'resource' }>[]): Evidence[] {
   switch (ruleId) {
+    case 'SEC-013': return evidence.filter(item => item.kind === 'csp-inline');
+    case 'SEC-014': return evidence.filter(item => item.kind === 'storage');
     case 'SEC-002': return evidence.filter((item): item is Extract<Evidence, { kind: 'meta' }> => item.kind === 'meta');
     case 'SEC-005': return evidence.filter((item): item is Extract<Evidence, { kind: 'storage' }> => item.kind === 'storage' && item.facts.area === 'localStorage');
     case 'SEC-006': return evidence.filter((item): item is Extract<Evidence, { kind: 'storage' }> => item.kind === 'storage' && item.facts.area === 'sessionStorage');
@@ -30,6 +32,8 @@ function evidenceForRule(ruleId: V1RuleId, evidence: Evidence[], resources: Extr
 function positiveEvidence(ruleId: V1RuleId, items: Evidence[]): Evidence[] {
   return items.filter(item => {
     switch (ruleId) {
+      case 'SEC-013': return item.kind === 'csp-inline' && item.facts.declarationObserved && item.facts.effect === 'ALLOWS_UNSAFE_INLINE';
+      case 'SEC-014': return item.kind === 'storage' && (item.facts.credentialClasses?.length ?? 0) > 0;
       case 'SEC-002': return item.kind === 'meta' && item.facts.cspPresent && item.facts.scriptPolicy === 'ALLOWS_UNSAFE_EVAL';
       case 'SEC-005':
       case 'SEC-006': return item.kind === 'storage' && item.facts.jwtLike;
@@ -49,6 +53,12 @@ function evaluateRule(
   coverage: Coverage,
 ): RuleEvaluation['status'] {
   switch (ruleId) {
+    case 'SEC-013': return evaluateUnsafeInline(items.filter(item => item.kind === 'csp-inline').map(item => item.facts), coverage.status);
+    case 'SEC-014': {
+      const areas = items.filter((item): item is Extract<Evidence, { kind: 'storage' }> => item.kind === 'storage' && item.facts.credentialClasses !== undefined && item.facts.credentialStatus !== undefined);
+      if (!positives.length && new Set(areas.map(item => item.facts.area)).size !== 2) return 'NOT_EVALUATED';
+      return evaluateCredentials(areas.map(item => ({ credentialClasses: item.facts.credentialClasses!, credentialStatus: item.facts.credentialStatus! })), coverage.status);
+    }
     case 'SEC-002': return evaluateUnsafeEval(items.filter((item): item is Extract<Evidence, { kind: 'meta' }> => item.kind === 'meta'), coverage.status);
     case 'SEC-005':
     case 'SEC-006': return items.length && coverage.status !== 'UNAVAILABLE'
@@ -67,6 +77,7 @@ function evaluationReason(ruleId: V1RuleId, status: RuleEvaluation['status']): s
     if (ruleId === 'SEC-015') return 'No applicable HTTPS form destination was observed.';
     return 'Rule applicability was checked and no applicable context or script was observed.';
   }
+  if (ruleId === 'SEC-013') return 'No complete applicable CSP meta inline context could be determined.';
   if (ruleId === 'SEC-002') return 'No applicable CSP meta source list could be determined.';
   return 'Insufficient evidence or coverage; this does not establish safety.';
 }
@@ -75,7 +86,7 @@ function createFinding(ruleId: V1RuleId, context: ScanContext, findingId: string
   return {
     findingId, ruleId, scanId: context.scanId, evidenceIds,
     severity: ruleId === 'SEC-010' ? 'LOW' : 'MEDIUM', evidenceConfidence: 'HIGH',
-    riskConfidence: ruleId === 'SEC-005' || ruleId === 'SEC-006' ? 'LOW' : 'MEDIUM',
+    riskConfidence: ruleId === 'SEC-005' || ruleId === 'SEC-006' || ruleId === 'SEC-014' ? 'LOW' : 'MEDIUM',
     technicalJustification: recommendations[ruleId].risk, remediationId: ruleId,
   };
 }

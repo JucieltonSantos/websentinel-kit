@@ -1,3 +1,27 @@
+# WebSentinelKit v1.2.0 — Client-Side Security
+
+Prepared locally / Preparada localmente em **2026-12-14**. Human review: **APPROVED**. T001–T006 concluídas. Publicação depende de autorização; nenhuma submissão, tag, commit ou push executado.
+
+## English
+
+- Adds **SEC-013 — Potential unsafe inline CSP declaration** and **SEC-014 — Potential sensitive credentials in Web Storage**, preserving the previous six rules and producing exactly eight evaluations on complete scans. EN-US/PT-BR deterministic recommendations are approved.
+- SEC-013 separates script elements/event attributes, directive precedence, duplicates and multiple meta policies; contextual nonce/hash/strict-dynamic neutralization is evaluated. It does not establish whole-document inline authorization or exploitable XSS; HTTP headers and style-only CSP are outside scope.
+- SEC-014 uses explicit key/value heuristics: password candidates 8–4096 characters, API/client secrets 20–256 with controlled format. Empty/placeholder/public identifiers are excluded; JWT deduplication is per entry. No entropy-only decisions, nested expansion or external credential validation.
+- Sanitization occurs in the origin context before internal transport. Raw credentials, sensitive keys, token parts, raw CSP, nonces, hashes and credential-derived hashes are not transported or retained. Local processing, explicit one-use consent, document isolation and four permissions without host permissions are preserved.
+- Reuses 194 OWASP chunks and all historical vectors/scores; eight canonical queries total. New queries: Hit@3 100%, mean Precision@3 83.33%, humanReview APPROVED. Frozen labels remain unchanged. SEC-014's three hits share one OWASP section; chunk boundaries and the third SEC-013 nonrelevant hit remain limitations. No new embeddings were generated for release preparation.
+- No new dependencies, model weights or inference runtime. See [release validation](docs/validation/release-1.2.0.md), [privacy](PRIVACY.md), [demo](demo/README.md) and [semantic review](knowledge/v1.2/REVIEW.md).
+
+## Português brasileiro
+
+- Acrescenta **SEC-013 — Potential unsafe inline CSP declaration** e **SEC-014 — Potential sensitive credentials in Web Storage**, preservando as seis regras anteriores e exatamente oito avaliações em scans completos. Recomendações determinísticas EN-US/PT-BR aprovadas.
+- SEC-013 separa elementos script/atributos de eventos, precedência, duplicatas e múltiplas políticas meta; avalia neutralização contextual por nonce/hash/strict-dynamic. Não afirma autorização inline por toda a política ou XSS explorável; headers HTTP e CSP exclusiva de estilos ficam fora do escopo.
+- SEC-014 usa heurísticas explícitas de chave/valor: possíveis senhas de 8–4096 caracteres, API/client secrets de 20–256 com formato controlado. Exclui vazios, placeholders e identificadores públicos; deduplica JWT por entrada. Sem decisões por entropia isolada, expansão aninhada ou validação externa.
+- Sanitização na origem antes do transporte interno. Credenciais brutas, nomes sensíveis de chaves, partes de tokens, CSP bruta, nonces, hashes e hashes derivados de credenciais não são transportados nem retidos. Processamento local, consentimento explícito de uso único, isolamento documental e quatro permissões sem hosts preservados.
+- Reutiliza 194 chunks OWASP e todos os vetores/scores históricos; oito queries canônicas no total. Novas queries: Hit@3 100%, Precision@3 média 83,33%, humanReview APPROVED. Rótulos congelados preservados. Os três hits SEC-014 compartilham uma seção OWASP; fronteiras dos chunks e terceiro hit SEC-013 não relevante continuam limitações. Nenhum embedding gerado nesta preparação.
+- Sem novas dependências, pesos ou runtime de inferência. Consulte os relatórios vinculados acima.
+
+---
+
 # WebSentinelKit v1.1.0 — prepared release / release preparada
 
 Prepared locally on 2026-12-11. Human reference review approved; no commit, push, tag, publication or Chrome Web Store submission performed.

@@ -156,7 +156,7 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
         await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(4);
       await expect(panel.getByText('Recommendation · Offline deterministic', { exact: true })).toHaveCount(4);
-      await expect(panel.locator('.rule')).toHaveCount(6);
+      await expect(panel.locator('.rule')).toHaveCount(8);
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }
 });
@@ -226,7 +226,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await expect(panel.locator('.finding')).toHaveCount(0);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
-      await expect(panel.locator('.rule')).toHaveCount(6);
+      await expect(panel.locator('.rule')).toHaveCount(8);
       await expect(panel.locator('.finding')).toHaveCount(2);
       for (const ruleId of ['SEC-002', 'SEC-015']) {
         await expect(panel.locator('.rule').filter({ has: panel.locator('strong', { hasText: ruleId }) }).locator('.badge')).toHaveText('FAILED');
@@ -250,7 +250,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       const messagesBeforeLocale = await panel.evaluate(() => JSON.stringify((globalThis as any).semanticMessages));
       const complete = JSON.parse(messagesBeforeLocale).find((message: { phase: string }) => message.phase === 'COMPLETE');
       expect(complete).toBeDefined();
-      expect(complete.result.evaluations.map((row: { ruleId: string; status: string }) => [row.ruleId, row.status])).toEqual([
+      expect(complete.result.evaluations.slice(0, 6).map((row: { ruleId: string; status: string }) => [row.ruleId, row.status])).toEqual([
         ['SEC-005', 'PASSED'], ['SEC-006', 'PASSED'], ['SEC-009', 'PASSED'], ['SEC-010', 'NOT_APPLICABLE'], ['SEC-002', 'FAILED'], ['SEC-015', 'FAILED'],
       ]);
       expect(complete.evidence).toEqual(expect.arrayContaining([
@@ -292,20 +292,22 @@ test('retrieves both new rules offline after consent without transporting synthe
       await context.setOffline(false);
       await context.route(/^https?:/, async route => {
         const name = new URL(route.request().url()).pathname.split('/').pop();
-        if (!name || !['six-rules.html', 'controlled.js', 'pixel.svg'].includes(name)) { await route.abort(); return; }
+        if (!name || !['eight-rules.html', 'controlled.js', 'pixel.svg'].includes(name)) { await route.abort(); return; }
         await route.fulfill({ body: readFileSync(resolve('demo', name)), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.svg') ? 'image/svg+xml' : 'text/html' });
       });
-      await fixture.goto('https://127.0.0.1:4443/six-rules.html');
+      await fixture.goto('https://127.0.0.1:4443/eight-rules.html');
       await fixture.bringToFront();
       await context.setOffline(true);
       const requestCount = externalRequests.length;
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
       await panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true }).click();
       await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
-      await expect(panel.locator('.rule .badge.failed')).toHaveCount(6);
-      await expect(panel.locator('.finding')).toHaveCount(6);
-      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(18);
+      await expect(panel.locator('.rule .badge.failed')).toHaveCount(8);
+      await expect(panel.locator('.finding')).toHaveCount(8);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(24);
       await expect(panel.locator('body')).not.toContainText('SYNTHETIC_FORM_VALUE');
+      await expect(panel.locator('body')).not.toContainText('SYNTHETIC_DEMO_PASSWORD_120');
+      await expect(panel.locator('body')).not.toContainText('account_password');
       expect(externalRequests).toHaveLength(requestCount);
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }

@@ -42,8 +42,8 @@ describe('four-rule flow with simulated Chrome APIs', () => {
     const completed = parsePanelState(send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE'));
     expect(completed?.phase).toBe('COMPLETE');
     if (completed?.phase !== 'COMPLETE') throw new Error('Missing result');
-    expect(completed.result.evaluations.map(item => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
-    expect(completed.result.evaluations.map(item => item.status)).toEqual(['FAILED', 'FAILED', 'FAILED', 'FAILED', 'FAILED', 'FAILED']);
+    expect(completed.result.evaluations.slice(0, 6).map(item => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
+    expect(completed.result.evaluations.slice(0, 6).map(item => item.status)).toEqual(['FAILED', 'FAILED', 'FAILED', 'FAILED', 'FAILED', 'FAILED']);
     expect(completed.result.findings.map(item => item.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015']);
     const rendered = renderToStaticMarkup(<Results state={completed} />);
     const renderedPt = renderToStaticMarkup(<Results state={completed} locale="pt-BR" />);

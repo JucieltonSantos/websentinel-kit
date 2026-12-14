@@ -13,10 +13,36 @@ export const coverageSchema = z.strictObject({ source: sourceSchema, status: z.e
 export const scanContextSchema = z.strictObject({ scanId: idSchema, tabId: z.number().int().nonnegative(), frameId: z.literal(0), documentId: documentIdSchema.optional(), navigationId: idSchema, origin: originSchema.optional(), startedAt: z.iso.datetime(), phase: phaseSchema }).superRefine((value, ctx) => {
   if (['COLLECTING', 'EVALUATING', 'COMPLETED'].includes(value.phase) && !value.documentId) ctx.addIssue({ code: 'custom', message: 'Confirmed document required' });
 });
+export const credentialClassSchema = z.enum(['PASSWORD_CANDIDATE', 'API_SECRET_CANDIDATE', 'CLIENT_SECRET_CANDIDATE']);
+export const credentialFields = {
+  credentialClasses: z.array(credentialClassSchema).max(3).refine(items => new Set(items).size === items.length),
+  credentialStatus: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']),
+};
+export const credentialSummarySchema = z.strictObject(credentialFields).refine(value => value.credentialStatus !== 'UNAVAILABLE' || value.credentialClasses.length === 0);
+export const inlineContextFields = {
+  context: z.enum(['SCRIPT_ELEMENT', 'SCRIPT_ATTRIBUTE']), declarationObserved: z.boolean(),
+  effect: z.enum(['ALLOWS_UNSAFE_INLINE', 'NO_EFFECTIVE_UNSAFE_INLINE', 'UNKNOWN']),
+  modifiers: z.array(z.enum(['SHADOWED', 'NONCE_OR_HASH', 'STRICT_DYNAMIC'])).max(3).refine(items => new Set(items).size === items.length),
+};
+export const inlineContextSchema = z.strictObject(inlineContextFields).refine(value => value.effect !== 'ALLOWS_UNSAFE_INLINE' || value.declarationObserved);
+export const inlineObservationSchema = z.strictObject({
+  contexts: z.array(inlineContextSchema).max(2).refine(items => new Set(items.map(item => item.context)).size === items.length),
+  status: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']),
+}).refine(value => value.status !== 'UNAVAILABLE' || value.contexts.length === 0);
+export type InlineContext = z.infer<typeof inlineContextSchema>;
+export type InlineObservation = z.infer<typeof inlineObservationSchema>;
+export type CredentialSummary = z.infer<typeof credentialSummarySchema>;
+// Older sanitized evidence remains readable; missing summaries never imply a clean new rule.
+export const storageEvidenceFactsSchema = z.strictObject({
+  area: z.enum(['localStorage', 'sessionStorage']), jwtLike: z.boolean(),
+  credentialClasses: credentialFields.credentialClasses.optional(), credentialStatus: credentialFields.credentialStatus.optional(),
+}).refine(value => (value.credentialClasses === undefined) === (value.credentialStatus === undefined))
+  .refine(value => value.credentialStatus !== 'UNAVAILABLE' || value.credentialClasses?.length === 0);
 const policy = z.enum(['ALLOWS_UNSAFE_EVAL', 'BLOCKS_UNSAFE_EVAL', 'UNRESTRICTED', 'UNKNOWN']);
 const evidenceBase = { evidenceId: idSchema, scanId: idSchema, documentId: documentIdSchema, observedAt: z.iso.datetime(), limitations: z.array(boundedText).max(1000) };
 export const evidenceSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ ...evidenceBase, kind: z.literal('storage'), source: z.literal('storage'), facts: z.strictObject({ area: z.enum(['localStorage', 'sessionStorage']), jwtLike: z.boolean() }) }),
+  z.strictObject({ ...evidenceBase, kind: z.literal('csp-inline'), source: z.literal('meta'), facts: inlineContextSchema }),
+  z.strictObject({ ...evidenceBase, kind: z.literal('storage'), source: z.literal('storage'), facts: storageEvidenceFactsSchema }),
   z.strictObject({ ...evidenceBase, kind: z.literal('cookie'), source: z.literal('cookie'), facts: z.strictObject({ candidate: z.boolean(), httpOnly: z.boolean(), secure: z.boolean() }) }),
   z.strictObject({ ...evidenceBase, kind: z.literal('header'), source: z.literal('header'), facts: z.discriminatedUnion('header', [
     z.strictObject({ header: z.literal('csp'), present: z.boolean(), scriptPolicy: policy.optional(), frameAncestors: z.enum(['RESTRICTED', 'UNRESTRICTED', 'UNKNOWN']).optional() }).refine(value => value.present || (value.scriptPolicy === undefined && value.frameAncestors === undefined)),
@@ -27,7 +53,7 @@ export const evidenceSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...evidenceBase, kind: z.literal('resource'), source: z.literal('resource'), facts: z.strictObject({ scheme: z.enum(['http', 'https']), external: z.boolean(), hasIntegrity: z.boolean().optional(), state: z.enum(['REFERENCED', 'ATTEMPTED', 'LOADED', 'BLOCKED', 'UPGRADED', 'UNKNOWN']) }) }),
   z.strictObject({ ...evidenceBase, kind: z.literal('form'), source: z.literal('form'), facts: z.strictObject({ scheme: z.enum(['http', 'https']), targetKind: z.enum(['FORM_ACTION', 'SUBMITTER_FORMACTION']) }) }),
 ]);
-export const ruleIdSchema = z.enum(['SEC-001','SEC-002','SEC-003','SEC-004','SEC-005','SEC-006','SEC-007','SEC-008','SEC-009','SEC-010','SEC-015']);
+export const ruleIdSchema = z.enum(['SEC-001','SEC-002','SEC-003','SEC-004','SEC-005','SEC-006','SEC-007','SEC-008','SEC-009','SEC-010','SEC-013','SEC-014','SEC-015']);
 export const ruleEvaluationSchema = z.strictObject({ ruleId: ruleIdSchema, scanId: idSchema, status: z.enum(['PASSED', 'FAILED', 'NOT_APPLICABLE', 'NOT_EVALUATED']), evidenceIds: z.array(idSchema).max(1000), coverage: coverageSchema, reason: boundedText, findingIds: z.array(idSchema).max(1000) }).superRefine((value, ctx) => {
   if (value.status === 'FAILED' && (!value.evidenceIds.length || !value.findingIds.length)) ctx.addIssue({ code: 'custom', message: 'Failed requires evidence and findings' });
   if (value.status !== 'FAILED' && value.findingIds.length) ctx.addIssue({ code: 'custom', message: 'Only failed evaluations have findings' });

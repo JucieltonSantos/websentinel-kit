@@ -1,0 +1,117 @@
+{
+  "indexSha256": "cd9ca68dba04a319293c07c4b5016a5ace82f8364a4f80a7830efc0b46109ae6",
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "relevanceSha256": "67191ebae771ef60be33bf6723f2d28f1696c565fb1b15c9260c3e470153b643",
+  "freezeSha256": "0b2f36425c22224b18e53bb18cb884cb88482186b43cbcee3f2b742d79128cdb",
+  "criteriaFrozenBeforeRanking": true,
+  "methodology": "A chunk must directly support the observed condition, its bounded interpretation or stated mitigation. Shared source, lexical mention or general CSP/JavaScript/storage context is insufficient. Labels inherit the pre-ranking protocol in specs/003-client-side-security/research.md. Parent context cannot retroactively make an unsupported child relevant. All unlisted chunks are non-relevant. No label or query tuning after rankings.",
+  "thresholds": {
+    "hitAt3PerRule": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "chunkCountReused": 194,
+  "results": [
+    {
+      "ruleId": "SEC-013",
+      "query": "How can unsafe-inline in a script CSP be replaced with nonces, hashes, and external scripts or event listeners?",
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-035-001",
+          "section": "Refactoring inline code",
+          "score": 0.6645061708699682,
+          "text": "When `default-src` or `script-src*` directives are active, CSP by default disables any JavaScript code placed inline in the HTML source, such as this:\n\n```javascript\n<script>\nvar foo = \"314\"\n<script>\n```\n\nThe inline code can be moved to a separate JavaScript file and the code in the page becomes:\n\n```javascript\n<script src=\"app.js\">\n</script>\n```\n\nWith `app.js` containing the `var foo = \"314\"` code.\n\nThe inline code restriction also applies to `inline event handlers`, so that the following construct will be blocked under CSP:",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-022-001",
+          "section": "strict-dynamic",
+          "score": 0.6544674224917388,
+          "text": "The `strict-dynamic` directive can be used as part of a Strict CSP in combination with either hashes or nonces.\n\nIf a script block which has either the correct hash or nonce is creating additional DOM elements and executing JS inside of them, `strict-dynamic` tells the browser to trust those elements as well without having to explicitly add nonces or hashes for each one.\n\nNote that while `strict-dynamic` is a CSP level 3 feature, CSP level 3 is very widely supported in common, modern browsers.\n\nFor more details, check out [strict-dynamic usage](https://w3c.github.io/webappsec-csp/#strict-dynamic-usage).",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-017-001",
+          "section": "Strict CSP",
+          "score": 0.6430508099457516,
+          "text": "A strict CSP can be created by using a limited number of the granular [Fetch Directives listed below](#fetch-directives) along with one of two mechanisms:\n\n- Nonce based\n- Hash based\n\nThe `strict-dynamic` directive can optionally also be used to make it easier to implement a Strict CSP.\n\nThe following sections will provide some basic guidance to these mechanisms but it is strongly recommended to follow Google's detailed and methodological instructions for creating a Strict CSP:\n\n__[Mitigate cross-site scripting (XSS) with a strict Content Security Policy (CSP)](https://web.dev/strict-csp/)__",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": false
+        }
+      ],
+      "hitAt3": 1,
+      "precisionAt3": 0.6666666666666666
+    },
+    {
+      "ruleId": "SEC-014",
+      "query": "Why should passwords, API secrets, and client secrets not be kept in localStorage or sessionStorage accessible to JavaScript?",
+      "top": [
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006-001",
+          "section": "Local Storage",
+          "score": 0.697217250997102,
+          "text": "- Also known as Offline Storage, Web Storage. Underlying storage mechanism may vary from one user agent to the next. In other words, any authentication your application requires can be bypassed by a user with local privileges to the machine on which the data is stored. Therefore, it's recommended to avoid storing any sensitive information in local storage where authentication would be assumed. - Due to the browser's security guarantees it is appropriate to use local storage where access to the data is not assuming authentication or authorization. - Use the object sessionStorage instead of localStorage if persistent storage is not needed. sessionStorage object is available only to that window/tab until the window is closed. - A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to steal all the data",
+          "title": "HTML5 Security",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006-002",
+          "section": "Local Storage",
+          "score": 0.6695666959002315,
+          "text": "in these objects, so again it's recommended not to store sensitive information in local storage. - A single [Cross Site Scripting](https://owasp.org/www-community/attacks/xss/) can be used to load malicious data into these objects too, so don't consider objects in these to be trusted. - Pay extra attention to \"localStorage.getItem\" and \"setItem\" calls implemented in HTML5 page. It helps in detecting when developers build solutions that put sensitive information in local storage, which can be a severe risk if authentication or authorization to that data is incorrectly assumed. - Do not store session identifiers in local storage as the data is always accessible by JavaScript. Cookies can mitigate this risk using the `httpOnly` flag. - There is no way to restrict",
+          "title": "HTML5 Security",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        },
+        {
+          "sourceId": "html5",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "html5-006-003",
+          "section": "Local Storage",
+          "score": 0.558199840774061,
+          "text": "the visibility of an object to a specific path like with the attribute path of HTTP Cookies, every object is shared within an origin and protected with the Same Origin Policy. Avoid hosting multiple applications on the same origin, all of them would share the same localStorage object, use different subdomains instead.",
+          "title": "HTML5 Security",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/HTML5_Security_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        }
+      ],
+      "hitAt3": 1,
+      "precisionAt3": 1
+    }
+  ],
+  "meanHitAt3": 1,
+  "meanPrecisionAt3": 0.8333333333333333,
+  "metricsMet": true,
+  "historicalFilesPreserved": 29,
+  "historicalRankingsPreserved": {
+    "SEC-005": true,
+    "SEC-006": true,
+    "SEC-009": true,
+    "SEC-010": true,
+    "SEC-002": true,
+    "SEC-015": true
+  },
+  "humanReview": "APPROVED"
+}
