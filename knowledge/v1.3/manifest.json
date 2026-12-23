@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "indexSha256": "56cac1650e166f3dcb72f56921cbbf3bf241606cc859cfbca09e7d3725c705ce",
+  "indexBytes": 16912,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "clientSideIndexSha256": "cd9ca68dba04a319293c07c4b5016a5ace82f8364a4f80a7830efc0b46109ae6",
+  "relevanceSha256": "8c708b4b9923aab2c233445d00077a1fb43ab475ae8704fc21f060b18c347d80",
+  "freezeSha256": "6c330b6f38cc01b1e634fb776f1e25eee02c93821ba0071cd209c223cf9e9850",
+  "model": {
+    "id": "Xenova/all-MiniLM-L6-v2",
+    "revision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "dimensions": 384,
+    "parameters": {
+      "dtype": "q8",
+      "device": "cpu",
+      "pooling": "mean",
+      "normalize": true,
+      "truncation": true,
+      "tokenizerMaxLength": 512
+    }
+  },
+  "modelLicense": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "embeddingRevision": "b93c588d2682bc2c3ced0fae8a50f3f48004185a",
+    "license": "Apache-2.0",
+    "licenseEvidenceRevision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "licenseEvidenceUrl": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+    "licenseEvidenceSha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+    "licenseObservation": "Embedding revision model card has no explicit license. A later Apache-2.0 model card publishes the same four file Git blob IDs and the same quantized weight SHA-256. No weights are bundled with the extension.",
+    "files": [
+      {
+        "file": "config.json",
+        "bytes": 650,
+        "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+        "gitBlobSha1": "72147e4ff4426ebedbfa2146c4a0999def51a313"
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 711661,
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "gitBlobSha1": "c17ed520ed8438736732a54957a69306b8822215"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "bytes": 366,
+        "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "gitBlobSha1": "37fca74771bc76a8e01178ce3a6055a0995f8093"
+      },
+      {
+        "file": "onnx/model_quantized.onnx",
+        "bytes": 22972370,
+        "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+        "gitBlobSha1": "bdb02d11c4446148e92a9210ab4d1013b3450a72"
+      }
+    ],
+    "totalBytes": 23685047
+  },
+  "chunkCountReused": 194,
+  "generation": {
+    "library": "@huggingface/transformers",
+    "version": "4.3.2",
+    "offline": true,
+    "dtype": "q8",
+    "device": "cpu",
+    "pooling": "mean",
+    "normalize": true,
+    "truncation": true,
+    "tokenizerMaxLength": 512,
+    "generatedQueryVectors": 2,
+    "generatedChunkVectors": 0,
+    "historicalVectorsRegenerated": false,
+    "modelFilesVerified": true,
+    "modelDownloadRequired": true
+  },
+  "quality": {
+    "metricsMet": true,
+    "hitAt3PerRule": {
+      "SEC-011": 1,
+      "SEC-012": 1
+    },
+    "meanHitAt3": 1,
+    "meanPrecisionAt3": 0.5,
+    "humanReview": "APPROVED"
+  },
+  "historicalTranslations": {
+    "entryIds": [
+      "html5-006-002",
+      "html5-006-001",
+      "third-party-js-002-001",
+      "csp-033-001",
+      "xss-015-001",
+      "csp-012-001",
+      "third-party-js-015-001",
+      "third-party-js-004-004",
+      "third-party-js-015-002",
+      "third-party-js-002",
+      "html5-006",
+      "csp-006-001",
+      "xss-015-003",
+      "xss-011-002",
+      "tls-use-tls-for-all-pages-001",
+      "csp-032-001",
+      "csp-007-001",
+      "csp-035-001",
+      "csp-022-001",
+      "csp-017-001",
+      "html5-006-003"
+    ],
+    "sha256": "7bd6fe3ba38377f5a6d7ca71db543b36eddc5a5998f9e7f25e8cb5089dd4dbc4"
+  },
+  "humanReviewRecord": {
+    "decision": "APPROVED",
+    "disposition": "APPROVED WITH DOCUMENTED LIMITATIONS",
+    "date": "2026-12-23",
+    "reviewer": "Responsável pelo projeto, por aprovação explícita nesta conversa",
+    "rationale": "Seis classificações congeladas e recomendações determinísticas EN-US/PT-BR revisadas e aprovadas. Hit@3 de 100% por query e Precision@3 média de 50% aceitos. Baixa precisão individual da SEC-012 aceita com os dois hits CSP não relevantes preservados. Fundamentação normativa do parser SRI separada da recuperação. Cinco testes manuais de internacionalização e conteúdo original confirmados pelo responsável. Sem alteração retroativa de queries, rótulos, scores ou rankings.",
+    "manualInternationalizationChecksConfirmed": 5
+  },
+  "authorizedHistoricalChanges": {
+    "package.json": {
+      "fromVersion": "1.2.0",
+      "toVersion": "1.3.0",
+      "approvedOn": "2026-12-23",
+      "baselineSha256": "ce703cdecc51fe279eec584268ad3e5bae180e3367e679976f6f73dee9750f9c",
+      "change": "version only"
+    }
+  }
+}

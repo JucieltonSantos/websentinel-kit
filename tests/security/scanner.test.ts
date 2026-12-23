@@ -17,7 +17,7 @@ function inputs() {
     { ...base, evidenceId: ids[2]!, kind: 'resource', source: 'resource', facts: { scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' } },
   ];
   const cov = (source: Coverage['source']): Coverage => ({ source, status: 'COMPLETE', reason: 'Observed snapshot', limits: [] });
-  const coverage = { 'SEC-005': cov('storage'), 'SEC-006': cov('storage'), 'SEC-009': cov('resource'), 'SEC-010': cov('resource'), 'SEC-002': cov('meta'), 'SEC-015': cov('form'), 'SEC-013': cov('meta'), 'SEC-014': cov('storage') };
+  const coverage = { 'SEC-005': cov('storage'), 'SEC-006': cov('storage'), 'SEC-009': cov('resource'), 'SEC-010': cov('resource'), 'SEC-002': cov('meta'), 'SEC-015': cov('form'), 'SEC-013': cov('meta'), 'SEC-014': cov('storage'), 'SEC-011': cov('meta'), 'SEC-012': cov('resource') };
   const findingIds = Object.fromEntries(v1RuleIds.map((rule, index) => [rule, ids[index] ?? '77777777-7777-4777-8777-777777777777'])) as Record<typeof v1RuleIds[number], string>;
   return { evidence, coverage, findingIds };
 }

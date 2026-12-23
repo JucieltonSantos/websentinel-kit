@@ -21,3 +21,13 @@ export function evaluateUnsafeInline(
   if (coverage !== 'COMPLETE' || contexts.length !== 2 || new Set(contexts.map(context => context.context)).size !== 2 || contexts.some(context => context.effect === 'UNKNOWN')) return 'NOT_EVALUATED';
   return 'PASSED';
 }
+
+// Delivery-channel validation only; this says nothing about other framing defenses.
+export function evaluateFrameAncestors(
+  facts: import('../contracts/scan').FrameAncestorSummary | undefined,
+  coverage = facts?.status ?? 'UNAVAILABLE',
+): RuleEvaluation['status'] {
+  if (facts?.declarationObserved && facts.status !== 'UNAVAILABLE' && coverage !== 'UNAVAILABLE') return 'FAILED';
+  if (!facts || facts.status !== 'COMPLETE' || coverage !== 'COMPLETE') return 'NOT_EVALUATED';
+  return facts.metaObserved ? 'PASSED' : 'NOT_APPLICABLE';
+}

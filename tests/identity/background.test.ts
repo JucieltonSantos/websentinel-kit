@@ -12,7 +12,7 @@ function setup() {
   const getFrame = vi.fn().mockResolvedValue(frame);
   const getTab = vi.fn().mockResolvedValue({ id: 1, windowId: 1, active: true });
   const getLastFocused = vi.fn().mockResolvedValue({ id: 1 });
-  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : func.name === 'inspectForms' ? { targets: [], status: 'COMPLETE' } : func.name === 'inspectMetaCsp' ? { policies: [], status: 'COMPLETE', inline: { contexts: [], status: 'COMPLETE' } } : { status: 'COMPLETE', jwtLike: true, credentialClasses: [], credentialStatus: 'COMPLETE' } }]);
+  const executeScript = vi.fn().mockImplementation(async ({ func }: { func: { name: string } }) => [{ frameId: 0, documentId: frame.documentId, result: func.name === 'inspectResources' ? { integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'COMPLETE' }, resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' } : func.name === 'inspectForms' ? { targets: [], status: 'COMPLETE' } : func.name === 'inspectMetaCsp' ? { frameAncestors: { metaObserved: false, declarationObserved: false, status: 'COMPLETE' }, policies: [], status: 'COMPLETE', inline: { contexts: [], status: 'COMPLETE' } } : { status: 'COMPLETE', jwtLike: true, credentialClasses: [], credentialStatus: 'COMPLETE' } }]);
   const chrome = { runtime: { id: 'test-extension', onConnect: connect }, action: { onClicked: action }, sidePanel: { open: vi.fn().mockResolvedValue(undefined) }, webNavigation: { getFrame, onBeforeNavigate: before, onCommitted: committed, onHistoryStateUpdated: history, onReferenceFragmentUpdated: fragment }, scripting: { executeScript }, tabs: { get: getTab, onRemoved: removed, onActivated: activated }, windows: { getLastFocused, onFocusChanged: focus }, permissions: { onRemoved: permission, onAdded: permissionAdded } };
   const send = vi.fn(); const disconnect = vi.fn();
   const port = { name: 'wsk-panel', sender: { id: 'test-extension', url: 'chrome-extension://test-extension/sidepanel.html' }, postMessage: send, disconnect, onDisconnect: event(), onMessage: event() };
@@ -227,18 +227,18 @@ describe('background consent identity and delivery', () => {
 });
 
 describe('incremental client-side projection', () => {
-  it('retains a non-JWT positive under independent partial coverage and sends eight evaluations', async () => {
+  it('retains a non-JWT positive under independent partial coverage and sends ten evaluations', async () => {
     const x = setup(); const original = x.executeScript.getMockImplementation()!;
     x.executeScript.mockImplementation(async (input: any) => {
       if (input.func.name === 'inspectStorage' && input.args[0] === 'localStorage') return [{ frameId: 0, documentId: x.frame.documentId, result: { status: 'UNAVAILABLE', jwtLike: false, credentialStatus: 'PARTIAL', credentialClasses: ['PASSWORD_CANDIDATE'] } }];
-      if (input.func.name === 'inspectMetaCsp') return [{ frameId: 0, documentId: x.frame.documentId, result: { policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: false, effect: 'NO_EFFECTIVE_UNSAFE_INLINE', modifiers: [] }] } } }];
+      if (input.func.name === 'inspectMetaCsp') return [{ frameId: 0, documentId: x.frame.documentId, result: { frameAncestors: { metaObserved: false, declarationObserved: false, status: 'COMPLETE' }, policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: false, effect: 'NO_EFFECTIVE_UNSAFE_INLINE', modifiers: [] }] } } }];
       return original(input);
     });
     await import('../../entrypoints/background'); x.connect.emit(x.port);
     const request = await openConsent(x); expect(x.executeScript).not.toHaveBeenCalled(); authorize(x, request.requestId);
     await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
     const complete = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
-    expect(complete.result.evaluations).toHaveLength(8);
+    expect(complete.result.evaluations).toHaveLength(10);
     expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-005').status).toBe('NOT_EVALUATED');
     expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-013').status).toBe('FAILED');
     expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-014')).toMatchObject({ status: 'FAILED', coverage: { status: 'PARTIAL' } });
@@ -249,9 +249,9 @@ describe('incremental client-side projection', () => {
     const x = setup(); const original = x.executeScript.getMockImplementation()!;
     x.executeScript.mockImplementation(async (input: any) => {
       let result: unknown;
-      if (input.func.name === 'inspectResources') result = { resources: Array(497).fill({ scheme: 'https', external: false, state: 'REFERENCED' }), resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' };
+      if (input.func.name === 'inspectResources') result = { integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'COMPLETE' }, resources: Array(497).fill({ scheme: 'https', external: false, state: 'REFERENCED' }), resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' };
       else if (input.func.name === 'inspectForms') result = { targets: Array(500).fill({ scheme: 'https', targetKind: 'FORM_ACTION' }), status: 'COMPLETE' };
-      else if (input.func.name === 'inspectMetaCsp') result = { policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }] } };
+      else if (input.func.name === 'inspectMetaCsp') result = { frameAncestors: { metaObserved: false, declarationObserved: false, status: 'COMPLETE' }, policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { status: 'COMPLETE', contexts: [{ context: 'SCRIPT_ELEMENT', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }, { context: 'SCRIPT_ATTRIBUTE', declarationObserved: true, effect: 'ALLOWS_UNSAFE_INLINE', modifiers: [] }] } };
       else return original(input);
       return [{ frameId: 0, documentId: x.frame.documentId, result }];
     });
@@ -263,5 +263,42 @@ describe('incremental client-side projection', () => {
     expect(complete.evidence.filter((item: any) => item.kind === 'resource')).toHaveLength(497);
     expect(complete.result.evaluations.find((e: any) => e.ruleId === 'SEC-013')).toMatchObject({ status: 'NOT_EVALUATED', coverage: { status: 'PARTIAL' }, findingIds: [] });
     expect(parsePanelState(complete)).not.toBeNull();
+  });
+});
+
+describe('policy validation projection', () => {
+  it('preserves partial positives, minimizes summary fields and keeps the original target', async () => {
+    const x = setup(); const original = x.executeScript.getMockImplementation()!;
+    x.executeScript.mockImplementation(async (input: any) => {
+      const result = await original(input);
+      if (input.func.name === 'inspectMetaCsp') result[0].result.frameAncestors = { metaObserved: true, declarationObserved: true, status: 'PARTIAL' };
+      if (input.func.name === 'inspectResources') result[0].result.integrityValidation = { applicableObserved: true, invalidObserved: true, status: 'PARTIAL' };
+      return result;
+    });
+    await import('../../entrypoints/background'); x.connect.emit(x.port);
+    const request = await openConsent(x); expect(x.executeScript).not.toHaveBeenCalled(); authorize(x, request.requestId);
+    await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
+    const complete = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
+    for (const rule of ['SEC-011', 'SEC-012']) {
+      expect(complete.result.evaluations.find((item: any) => item.ruleId === rule)).toMatchObject({ status: 'FAILED', coverage: { status: 'PARTIAL' } });
+      expect(complete.result.findings.find((item: any) => item.ruleId === rule)).toMatchObject({ evidenceConfidence: 'HIGH', riskConfidence: 'LOW' });
+    }
+    expect(x.executeScript.mock.calls.every(call => call[0].target.documentIds[0] === x.frame.documentId)).toBe(true);
+  });
+  it('does not turn dropped positive summaries into findings when the evidence budget is exhausted', async () => {
+    const x = setup(); const original = x.executeScript.getMockImplementation()!;
+    x.executeScript.mockImplementation(async (input: any) => {
+      const result = await original(input);
+      if (input.func.name === 'inspectMetaCsp') result[0].result = { policies: ['BLOCKS_UNSAFE_EVAL'], status: 'COMPLETE', inline: { contexts: [], status: 'COMPLETE' }, frameAncestors: { metaObserved: true, declarationObserved: true, status: 'COMPLETE' } };
+      if (input.func.name === 'inspectResources') result[0].result = { resources: Array(497).fill({ scheme: 'https', external: false, state: 'REFERENCED' }), resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE', integrityValidation: { applicableObserved: true, invalidObserved: true, status: 'COMPLETE' } };
+      if (input.func.name === 'inspectForms') result[0].result = { targets: Array(500).fill({ scheme: 'https', targetKind: 'FORM_ACTION' }), status: 'COMPLETE' };
+      return result;
+    });
+    await import('../../entrypoints/background'); x.connect.emit(x.port); const request = await openConsent(x); authorize(x, request.requestId);
+    await vi.waitFor(() => expect(x.send).toHaveBeenCalledWith(expect.objectContaining({ phase: 'COMPLETE' })));
+    const complete = x.send.mock.calls.map(call => call[0]).find(value => value.phase === 'COMPLETE');
+    expect(complete.evidence).toHaveLength(1000);
+    expect(complete.evidence.some((item: any) => ['csp-frame-ancestors', 'sri-validation'].includes(item.kind))).toBe(false);
+    for (const rule of ['SEC-011', 'SEC-012']) expect(complete.result.evaluations.find((item: any) => item.ruleId === rule)).toMatchObject({ status: 'NOT_EVALUATED', coverage: { status: 'PARTIAL' }, findingIds: [] });
   });
 });

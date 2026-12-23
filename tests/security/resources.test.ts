@@ -4,7 +4,7 @@ import type { ResourceFact, ResourceObservation } from '../../src/collectors/res
 
 const script: ResourceFact = { scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' };
 function facts(resources: ResourceFact[] = [], coverage: ResourceObservation['resourceCoverage'] = 'COMPLETE'): ResourceObservation {
-  return { resources, resourceCoverage: coverage, scriptCoverage: coverage };
+  return { resources, resourceCoverage: coverage, scriptCoverage: coverage, integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'UNAVAILABLE' } };
 }
 describe('SEC-009', () => {
   it('fails on an HTTP reference in HTTPS without claiming successful loading', () => {

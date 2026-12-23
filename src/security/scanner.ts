@@ -1,13 +1,13 @@
 import type { ResourceObservation } from '../collectors/resources';
 import { validateScanResult, type Finding, type ScanResult } from '../contracts/results';
 import { type Coverage, type Evidence, type RuleEvaluation, type ScanContext } from '../contracts/scan';
-import { evaluateUnsafeEval, evaluateUnsafeInline } from './csp';
+import { evaluateFrameAncestors, evaluateUnsafeEval, evaluateUnsafeInline } from './csp';
 import { evaluateFormSubmission } from './forms';
 import { recommendations } from './recommendations';
-import { evaluateIntegrity, evaluateMixedContent } from './resources';
+import { evaluateInvalidIntegrity, evaluateIntegrity, evaluateMixedContent } from './resources';
 import { evaluateStorage, evaluateCredentials } from './storage';
 
-export const v1RuleIds = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015', 'SEC-013', 'SEC-014'] as const;
+export const v1RuleIds = ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015', 'SEC-013', 'SEC-014', 'SEC-011', 'SEC-012'] as const;
 export type V1RuleId = typeof v1RuleIds[number];
 
 function pageScheme(context: ScanContext): 'http' | 'https' | undefined {
@@ -18,6 +18,8 @@ function pageScheme(context: ScanContext): 'http' | 'https' | undefined {
 
 function evidenceForRule(ruleId: V1RuleId, evidence: Evidence[], resources: Extract<Evidence, { kind: 'resource' }>[]): Evidence[] {
   switch (ruleId) {
+    case 'SEC-011': return evidence.filter(item => item.kind === 'csp-frame-ancestors');
+    case 'SEC-012': return evidence.filter(item => item.kind === 'sri-validation');
     case 'SEC-013': return evidence.filter(item => item.kind === 'csp-inline');
     case 'SEC-014': return evidence.filter(item => item.kind === 'storage');
     case 'SEC-002': return evidence.filter((item): item is Extract<Evidence, { kind: 'meta' }> => item.kind === 'meta');
@@ -32,6 +34,8 @@ function evidenceForRule(ruleId: V1RuleId, evidence: Evidence[], resources: Extr
 function positiveEvidence(ruleId: V1RuleId, items: Evidence[]): Evidence[] {
   return items.filter(item => {
     switch (ruleId) {
+      case 'SEC-011': return item.kind === 'csp-frame-ancestors' && item.facts.declarationObserved;
+      case 'SEC-012': return item.kind === 'sri-validation' && item.facts.invalidObserved;
       case 'SEC-013': return item.kind === 'csp-inline' && item.facts.declarationObserved && item.facts.effect === 'ALLOWS_UNSAFE_INLINE';
       case 'SEC-014': return item.kind === 'storage' && (item.facts.credentialClasses?.length ?? 0) > 0;
       case 'SEC-002': return item.kind === 'meta' && item.facts.cspPresent && item.facts.scriptPolicy === 'ALLOWS_UNSAFE_EVAL';
@@ -53,6 +57,8 @@ function evaluateRule(
   coverage: Coverage,
 ): RuleEvaluation['status'] {
   switch (ruleId) {
+    case 'SEC-011': return evaluateFrameAncestors(items.length === 1 && items[0]?.kind === 'csp-frame-ancestors' ? items[0].facts : undefined, coverage.status);
+    case 'SEC-012': return evaluateInvalidIntegrity(items.length === 1 && items[0]?.kind === 'sri-validation' ? items[0].facts : undefined, coverage.status);
     case 'SEC-013': return evaluateUnsafeInline(items.filter(item => item.kind === 'csp-inline').map(item => item.facts), coverage.status);
     case 'SEC-014': {
       const areas = items.filter((item): item is Extract<Evidence, { kind: 'storage' }> => item.kind === 'storage' && item.facts.credentialClasses !== undefined && item.facts.credentialStatus !== undefined);
@@ -85,8 +91,8 @@ function evaluationReason(ruleId: V1RuleId, status: RuleEvaluation['status']): s
 function createFinding(ruleId: V1RuleId, context: ScanContext, findingId: string, evidenceIds: string[]): Finding {
   return {
     findingId, ruleId, scanId: context.scanId, evidenceIds,
-    severity: ruleId === 'SEC-010' ? 'LOW' : 'MEDIUM', evidenceConfidence: 'HIGH',
-    riskConfidence: ruleId === 'SEC-005' || ruleId === 'SEC-006' || ruleId === 'SEC-014' ? 'LOW' : 'MEDIUM',
+    severity: ['SEC-010', 'SEC-012'].includes(ruleId) ? 'LOW' : 'MEDIUM', evidenceConfidence: 'HIGH',
+    riskConfidence: ruleId === 'SEC-005' || ruleId === 'SEC-006' || ruleId === 'SEC-014' || ruleId === 'SEC-011' || ruleId === 'SEC-012' ? 'LOW' : 'MEDIUM',
     technicalJustification: recommendations[ruleId].risk, remediationId: ruleId,
   };
 }
@@ -98,6 +104,7 @@ export function evaluateScan(context: ScanContext, evidence: Evidence[], coverag
   const resourceFacts: ResourceObservation = {
     resources: resources.map(item => ({ ...item.facts, state: 'REFERENCED' })),
     resourceCoverage: coverage['SEC-009'].status, scriptCoverage: coverage['SEC-010'].status,
+    integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'UNAVAILABLE' },
   };
   const findings: Finding[] = [];
   const evaluations: RuleEvaluation[] = v1RuleIds.map(ruleId => {

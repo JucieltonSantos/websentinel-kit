@@ -1,3 +1,13 @@
+# WebSentinelKit v1.3.0 — Security Policy Validation
+
+Em perfil isolado, abra **https://127.0.0.1:4443/ten-rules.html**, clique no ícone e autorize: dez avaliações FAILED, dez findings e 30 trechos recuperados. SEC-011/012 mantêm as recomendações determinísticas e os limites declarativos. Revisão humana **APPROVED WITH DOCUMENTED LIMITATIONS**, 2026-12-23, incluindo cinco testes manuais EN/PT/conteúdo original. [Revisão e limitações](../knowledge/v1.3/REVIEW.md) · [Validação final](../docs/validation/release-1.3.0.md).
+
+In an isolated profile, open **https://127.0.0.1:4443/ten-rules.html** and explicitly authorize: ten failed evaluations/findings and 30 semantic excerpts. **policy-validation-clean.html** must show SEC-011/012 PASSED for declaration structure only; unrelated synthetic storage findings may remain. Structural validity does not prove effective framing protection, digest correspondence, execution or blocking. Human review approved with documented limitations; package version **1.3.0**.
+
+O controle negativo contém candidato SRI utilizável acompanhado de token inválido: não falhar a lista inteira por esse token. SEC-012 recupera dois exemplos CSP não relevantes; não usá-los como norma de SRI. A captura inicial com oito achados foi seguida, após a orientação de recarga, por nova análise com dez; resultados anteriores com CONNECTION_LOST não constituem análise ativa.
+
+As fixtures históricas abaixo permanecem inalteradas. No incremento atual todas as análises completas têm dez avaliações; as tabelas seguintes documentam as oito avaliações/retrieval da v1.2.0.
+
 # Demonstração local — WebSentinelKit v1.2.0
 
 ## Oito regras / Eight rules

@@ -1,5 +1,7 @@
 import clientSideIndexUrl from '../../knowledge/v1.2/index.json?url';
 import clientSideManifest from '../../knowledge/v1.2/manifest.json';
+import policyValidationIndexUrl from '../../knowledge/v1.3/index.json?url';
+import policyValidationManifest from '../../knowledge/v1.3/manifest.json';
 import corpusUrl from '../../knowledge/corpus.json?url';
 import baseline from '../../knowledge/manifest.json';
 import supplementalIndexUrl from '../../knowledge/v1.1/index.json?url';
@@ -7,10 +9,11 @@ import supplementalManifest from '../../knowledge/v1.1/manifest.json';
 import indexUrl from '../../knowledge/v1/index.json?url';
 import manifest from '../../knowledge/v1/manifest.json';
 import { expandParentContexts, type ParentExpansion } from './context';
-import { createClientSideRetriever, createRetriever, createSupplementalRetriever, type KnowledgeHit, type RetrievableRuleId } from './retrieve';
+import { createPolicyValidationRetriever, createClientSideRetriever, createRetriever, createSupplementalRetriever, type KnowledgeHit, type RetrievableRuleId } from './retrieve';
 
 export type RelatedKnowledge = { status: 'AVAILABLE'; hits: KnowledgeHit[]; expansion?: ParentExpansion } | { status: 'UNAVAILABLE'; hits: [] };
 let packagedClientSideRetriever: ReturnType<typeof createClientSideRetriever> | undefined;
+let packagedPolicyValidationRetriever: ReturnType<typeof createPolicyValidationRetriever> | undefined;
 let packagedSupplementalText: Promise<string> | undefined;
 let packagedRetriever: ReturnType<typeof createRetriever> | undefined;
 let packagedSupplementalRetriever: ReturnType<typeof createSupplementalRetriever> | undefined;
@@ -40,6 +43,15 @@ async function loadSupplementalIndexText(): Promise<string> {
 // Only a deterministic rule ID enters retrieval. No scan or page data is accepted.
 export async function getRelatedKnowledge(ruleId: RetrievableRuleId): Promise<RelatedKnowledge> {
   try {
+    if (ruleId === 'SEC-011' || ruleId === 'SEC-012') {
+      packagedPolicyValidationRetriever ??= (async () => {
+        if (!policyValidationManifest.quality.metricsMet) throw new Error('Policy validation knowledge quality gate unavailable');
+        const [baseText, priorText, response] = await Promise.all([loadBaseIndexText(), loadSupplementalIndexText(), fetch(policyValidationIndexUrl)]);
+        if (!response.ok) throw new Error('Policy validation knowledge unavailable');
+        return createPolicyValidationRetriever(baseText, manifest, priorText, supplementalManifest, clientSideManifest, await response.text(), policyValidationManifest);
+      })();
+      return { status: 'AVAILABLE', hits: (await packagedPolicyValidationRetriever)(ruleId) };
+    }
     if (ruleId === 'SEC-013' || ruleId === 'SEC-014') {
       packagedClientSideRetriever ??= (async () => {
         if (!clientSideManifest.quality.metricsMet) throw new Error('Client-side knowledge quality gate unavailable');

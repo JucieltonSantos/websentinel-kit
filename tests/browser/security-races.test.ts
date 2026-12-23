@@ -173,7 +173,7 @@ test('rejects native subframe and page ports and discards held results after nav
 test('checks synthetic canaries at worker, port, storage and retrieval boundaries', async () => {
   test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable');
   const profile = await mkdtemp(join(tmpdir(), 'wsk-privacy-'));
-  const canaries = ['V12_PRIVATE_KEY', 'V12_PRIVATE_VALUE', 'V12_PRIVATE_QUERY', 'V12_PRIVATE_FRAGMENT', 'V12_PRIVATE_RESOURCE', 'eyJhbGciOiJub25lIn0', 'eyJzdWIiOiJWMTJfU0VDUkVUIn0', 'A_c_c_o_u_n_t._P_a_s_s_w_o_r_d', 'A_P_I._S_E_C_R_E_T', 'V13_CREDENTIAL_CANARY_123', 'V13_CREDENTIAL', 'CREDENTIAL_CANARY_123', 'V13_API_CANARY_1234567890', 'V13_API_CANARY', 'API_CANARY_1234567890', 'V13_NONCE_CANARY', 'V13_HASH_CANARY'];
+  const canaries = ['V12_PRIVATE_KEY', 'V12_PRIVATE_VALUE', 'V12_PRIVATE_QUERY', 'V12_PRIVATE_FRAGMENT', 'V12_PRIVATE_RESOURCE', 'eyJhbGciOiJub25lIn0', 'eyJzdWIiOiJWMTJfU0VDUkVUIn0', 'A_c_c_o_u_n_t._P_a_s_s_w_o_r_d', 'A_P_I._S_E_C_R_E_T', 'V13_CREDENTIAL_CANARY_123', 'V13_CREDENTIAL', 'CREDENTIAL_CANARY_123', 'V13_API_CANARY_1234567890', 'V13_API_CANARY', 'API_CANARY_1234567890', 'V13_NONCE_CANARY', 'V13_HASH_CANARY', 'V130_FRAME_CANARY', 'V130_DIGEST_CANARY', 'V130_OPTION_CANARY', 'V130_SCRIPT_CANARY'];
   try {
     const context = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging'] });
     try {
@@ -211,6 +211,16 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       });
       const page = await context.newPage();
       await page.goto('http://127.0.0.1:4179/?V12_PRIVATE_QUERY#V12_PRIVATE_FRAGMENT');
+      // Inert DOM declarations: no resource request or resource hash verification.
+      await page.evaluate(() => {
+        const meta = document.querySelector<HTMLMetaElement>('meta[http-equiv]')!;
+        meta.content += '; frame-ancestors https://V130_FRAME_CANARY.test';
+        for (const integrity of ['sha256-V130_DIGEST_CANARY?V130_OPTION_CANARY', 'sha256-' + 'A'.repeat(43) + '=']) {
+          const script = document.createElement('script');
+          script.type = 'application/json'; script.src = 'http://127.0.0.1:4180/V130_SCRIPT_CANARY'; script.integrity = integrity;
+          document.body.append(script);
+        }
+      });
       await page.bringToFront();
       await context.setOffline(true);
       const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
@@ -222,16 +232,19 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       expect(await panel.evaluate(() => (globalThis as any).privacyFetches)).toEqual([]);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
-      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(18);
       const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));
       const workerData = await worker.evaluate(() => ({ logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches, returns: (globalThis as any).privacyReturns }));
       const complete = panelData.messages.find((item: any) => item.phase === 'COMPLETE');
-      expect(complete.result.evaluations).toHaveLength(8);
-      expect(complete.result.findings.map((finding: any) => finding.ruleId)).toEqual(['SEC-006', 'SEC-010', 'SEC-013', 'SEC-014']);
+      expect(complete.result.evaluations).toHaveLength(10);
+      expect(complete.result.findings.map((finding: any) => finding.ruleId)).toEqual(['SEC-006', 'SEC-010', 'SEC-013', 'SEC-014', 'SEC-011', 'SEC-012']);
       expect(complete.result.findings.find((finding: any) => finding.ruleId === 'SEC-014')).toMatchObject({ evidenceConfidence: 'HIGH', riskConfidence: 'LOW' });
       expect(complete.evidence.filter((item: any) => item.kind === 'csp-inline').map((item: any) => item.facts.effect)).toEqual(['ALLOWS_UNSAFE_INLINE', 'NO_EFFECTIVE_UNSAFE_INLINE']);
+      expect(complete.result.findings.filter((finding: any) => ['SEC-011', 'SEC-012'].includes(finding.ruleId)).map((finding: any) => [finding.ruleId, finding.severity, finding.evidenceConfidence, finding.riskConfidence])).toEqual([['SEC-011', 'MEDIUM', 'HIGH', 'LOW'], ['SEC-012', 'LOW', 'HIGH', 'LOW']]);
+      expect(complete.evidence.find((item: any) => item.kind === 'csp-frame-ancestors').facts).toEqual({ metaObserved: true, declarationObserved: true, status: 'COMPLETE' });
+      expect(complete.evidence.find((item: any) => item.kind === 'sri-validation').facts).toEqual({ applicableObserved: true, invalidObserved: true, status: 'COMPLETE' });
       expect(workerData.logs).toEqual([]);
-      const evaluation = JSON.parse(readFileSync('knowledge/v1.2/evaluation.json', 'utf8'));
+      const evaluation = { results: [...JSON.parse(readFileSync('knowledge/v1.2/evaluation.json', 'utf8')).results, ...JSON.parse(readFileSync('knowledge/v1.3/evaluation.json', 'utf8')).results] };
       const translations = JSON.parse(readFileSync('src/i18n/owasp-pt.json', 'utf8'));
       for (const row of evaluation.results) {
         const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
@@ -279,7 +292,7 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       });
       console.log('Storage areas:', Object.fromEntries(Object.entries(storage.areas).map(([name, value]) => [name, value === 'unavailable' ? 'unavailable' : 'readable'])));
       for (const canary of canaries) expect(JSON.stringify({ panelData, workerData, snapshot, storage, translatedText: await panel.locator('body').innerText() })).not.toContain(canary);
-      // Corrupt only the new packaged query index; historical routes and all findings survive.
+      // Corrupt only v1.2 query bytes; the v1.3 overlay and all findings survive.
       await panel.addInitScript(() => {
         const original = globalThis.fetch.bind(globalThis);
         globalThis.fetch = async (...args) => {
@@ -297,9 +310,9 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
-      await expect(panel.locator('.rule')).toHaveCount(8);
-      await expect(panel.locator('.finding')).toHaveCount(4);
-      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(6);
+      await expect(panel.locator('.rule')).toHaveCount(10);
+      await expect(panel.locator('.finding')).toHaveCount(6);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(2);
       for (const ruleId of ['SEC-013', 'SEC-014']) {
         const card = panel.locator('.finding').filter({ hasText: ruleId });

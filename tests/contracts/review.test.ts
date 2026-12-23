@@ -17,6 +17,8 @@ const evaluations = [
   { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'form' }, reason: 'Insufficient evidence', findingIds: [] },
   { ruleId: 'SEC-013', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Insufficient evidence', findingIds: [] },
   { ruleId: 'SEC-014', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'storage' }, reason: 'Insufficient evidence', findingIds: [] },
+  { ruleId: 'SEC-011', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Insufficient evidence', findingIds: [] },
+  { ruleId: 'SEC-012', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'resource' }, reason: 'Insufficient evidence', findingIds: [] },
 ];
 const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
 const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };

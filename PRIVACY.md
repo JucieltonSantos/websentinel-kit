@@ -5,9 +5,15 @@ permalink: /privacy/
 
 # WebSentinelKit Privacy Policy
 
-**Effective date:** 2026-12-14 · **Product:** WebSentinelKit Chrome extension, version 1.2.0
+**Effective date:** 2026-12-23 · **Product:** WebSentinelKit Chrome extension, version 1.3.0
 
-This policy describes the behavior implemented in WebSentinelKit 1.2.0. It is not legal advice and does not guarantee Chrome Web Store approval.
+This policy describes the behavior implemented in WebSentinelKit 1.3.0. It is not legal advice and does not guarantee Chrome Web Store approval.
+
+## Security Policy Validation disclosure — 2026-12-23
+
+Security Policy Validation version 1.3.0 keeps the same four permissions. After consent, SEC-011 examines frame-ancestors directive names in CSP meta. SEC-012 validates the structure of nonempty integrity attributes for external HTTP(S) scripts: SHA-256/384/512 syntax, encoding and represented digest size. At most 16384 code units and 256 tokens per integrity declaration are classified. Only aggregated booleans and coverage leave the page collector; policies, integrity values, digests, options and URLs do not. The scanner never downloads scripts or calculates resource hashes, and does not determine effective framing protection, digest correspondence, execution or blocking. Semantic retrieval covers all ten rules through packaged static queries and 194 existing OWASP chunks; the eight previous routes are unchanged. This local preparation does not publish the hosted policy; that deployment remains a separate authorized step.
+
+A versão 1.3.0 — Security Policy Validation mantém as quatro permissões. Após consentimento, SEC-011 examina nomes da diretiva frame-ancestors em meta CSP. SEC-012 valida a estrutura de integrity não vazio em scripts HTTP(S) externos: sintaxe SHA-256/384/512, codificação e tamanho do digest representado. São classificados até 16384 unidades de código e 256 tokens por declaração. Somente booleanos agregados e cobertura saem do coletor; políticas, valores integrity, digests, opções e URLs não são transportados. O scanner não baixa scripts, não calcula hashes de recursos e não determina proteção efetiva contra framing, correspondência do digest, execução ou bloqueio. A recuperação semântica abrange as dez regras, com queries estáticas empacotadas e 194 chunks OWASP existentes; as oito rotas anteriores estão preservadas. Esta preparação local não publica a política hospedada; essa atualização permanece uma etapa separada sujeita a autorização.
 
 ## English
 
@@ -38,7 +44,7 @@ The count limits above are not per-value or per-attribute byte limits; a large i
 
 Collection, sanitization, deterministic rule evaluation, and semantic retrieval run locally in the browser. Raw storage values, declared resource/form URLs and CSP meta content are processed transiently inside the page collector; form field values are not read. The collector returns minimized facts to the extension background worker; the worker validates and sanitizes them before forwarding evidence and results to the Side Panel. **This is internal communication between components of the extension, not transmission to the developer or an external analysis service.** Findings do not contain raw storage keys/values, token parts, complete resource/form URLs, field values, or raw CSP policies, nonces or hashes.
 
-WebSentinelKit does not transmit analyzed page data, scan evidence, findings, or browsing history to the developer or third parties. V1.2.0 has no backend, remote analysis service, analytics endpoint, telemetry service, cloud database, or runtime model download. Packaged knowledge files are read locally. Static OWASP source links are available in the interface; if the user opens one, the browser navigates to that external source under its own privacy practices. The scanner does not fetch the page's referenced resources.
+WebSentinelKit does not transmit analyzed page data, scan evidence, findings, or browsing history to the developer or third parties. V1.3.0 has no backend, remote analysis service, analytics endpoint, telemetry service, cloud database, or runtime model download. Packaged knowledge files are read locally. Static OWASP source links are available in the interface; if the user opens one, the browser navigates to that external source under its own privacy practices. The scanner does not fetch the page's referenced resources.
 
 ### Persistence and retention
 
@@ -52,7 +58,7 @@ The extension uses information received from Chrome APIs only to provide its dis
 
 ### Permissions
 
-The V1.2.0 manifest requests only:
+The V1.3.0 manifest requests only:
 
 | Permission | Purpose |
 |---|---|
@@ -106,7 +112,7 @@ Os limites de quantidade acima não são limites de bytes por valor ou atributo;
 
 A coleta, sanitização, avaliação determinística das regras e recuperação semântica são executadas localmente no navegador. Valores brutos de armazenamento, URLs declaradas de recursos/formulários e conteúdo de CSP meta são processados transitoriamente dentro do coletor na página; valores de campos de formulário não são lidos. O coletor retorna fatos minimizados ao worker de background da extensão; o worker os valida e sanitiza antes de encaminhar evidências e resultados ao Side Panel. **Essa é uma comunicação interna entre componentes da extensão, não uma transmissão ao desenvolvedor ou a um serviço externo de análise.** Os findings não contêm chaves/valores brutos de armazenamento, partes de tokens, URLs completas de recursos/formulários, valores de campos ou políticas CSP brutas, nonces ou hashes.
 
-O WebSentinelKit não transmite dados da página analisada, evidências, findings ou histórico de navegação ao desenvolvedor ou a terceiros. A V1.2.0 não possui backend, serviço remoto de análise, endpoint de analytics, serviço de telemetria, banco de dados em nuvem ou download de modelo em tempo de execução. Os arquivos de conhecimento empacotados são lidos localmente. A interface disponibiliza links estáticos para fontes OWASP; se o usuário abrir um deles, o navegador navega até essa fonte externa, sob as práticas de privacidade do site. O scanner não busca os recursos referenciados pela página.
+O WebSentinelKit não transmite dados da página analisada, evidências, findings ou histórico de navegação ao desenvolvedor ou a terceiros. A V1.3.0 não possui backend, serviço remoto de análise, endpoint de analytics, serviço de telemetria, banco de dados em nuvem ou download de modelo em tempo de execução. Os arquivos de conhecimento empacotados são lidos localmente. A interface disponibiliza links estáticos para fontes OWASP; se o usuário abrir um deles, o navegador navega até essa fonte externa, sob as práticas de privacidade do site. O scanner não busca os recursos referenciados pela página.
 
 ### Persistência e retenção
 
@@ -120,7 +126,7 @@ A extensão usa informações recebidas das APIs do Chrome somente para fornecer
 
 ### Permissões
 
-O manifesto V1.2.0 solicita somente:
+O manifesto V1.3.0 solicita somente:
 
 | Permissão | Finalidade |
 |---|---|

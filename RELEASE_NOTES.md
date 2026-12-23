@@ -1,3 +1,27 @@
+# WebSentinelKit v1.3.0 — Security Policy Validation
+
+Preparada localmente em 2026-12-23. **APPROVED WITH DOCUMENTED LIMITATIONS** pelo responsável; seis tarefas concluídas. Sem staging, commit, push, tag, publicação ou submissão à Chrome Web Store.
+
+## Português brasileiro
+
+- Adiciona **SEC-011 — CSP Ineffective Frame Ancestors** (MEDIUM/HIGH/LOW) e **SEC-012 — Invalid Subresource Integrity** (LOW/HIGH/LOW): dez avaliações, preservando as oito regras anteriores.
+- SEC-011 identifica frame-ancestors em meta CSP, canal que não suporta a diretiva. Recomenda o header HTTP, sem ler headers nem afirmar ausência de proteção contra clickjacking.
+- SEC-012 identifica integrity não vazio sem candidato SHA-256/384/512 estruturalmente utilizável. Considera múltiplos tokens e representações toleradas; ausência/vazio permanece na SEC-010. Não baixa scripts, calcula seus hashes ou comprova correspondência, execução ou bloqueio.
+- Sanitização na origem, consentimento explícito, identidade documental, quatro estados e quatro permissões sem hosts preservados. Nenhuma dependência nova, backend, LLM ou runtime de inferência.
+- 194 chunks e dez queries. Dois vetores de queries produzidos somente na etapa T005, nenhum nesta preparação; histórico preservado. Hit@3 100% por query nova, Precision@3 média 50%; SEC-012 tem 1/3, com dois hits CSP mantidos não relevantes. Norma do parser separada dos hits OWASP. Cinco testes manuais EN/PT/original confirmados pelo responsável.
+- 474 Vitest + 9 Playwright = **483 testes**; resultados finais, ZIP/checksum e limitações em [release-1.3.0.md](docs/validation/release-1.3.0.md). A intermitência histórica de timeout permanece registrada; não foi declarada corrigida.
+
+## English
+
+- Adds **SEC-011 — CSP Ineffective Frame Ancestors** (MEDIUM/HIGH/LOW) and **SEC-012 — Invalid Subresource Integrity** (LOW/HIGH/LOW), preserving all eight prior rules and producing ten evaluations.
+- SEC-011 detects a directive delivered through unsupported CSP meta; it recommends the HTTP header without inspecting headers or proving missing clickjacking protection.
+- SEC-012 detects nonempty integrity without a structurally usable supported SHA candidate. Mixed tokens and supported tolerant representations are handled; missing/empty integrity remains SEC-010. No script downloads, resource hashing or claims of digest correspondence, execution or blocking.
+- Source sanitization, explicit consent, document identity, four states and four permissions without host permissions are unchanged. No new dependency, backend, LLM or inference runtime.
+- Reuses 194 chunks and preserves historical query vectors/rankings. Ten static queries total; no embeddings generated during release preparation. New-query Hit@3 100%, mean Precision@3 50%; SEC-012 precision 1/3 with two nonrelevant CSP hits retained. Parser norms are distinct from semantic retrieval. Five manual internationalization/original-content checks confirmed by the project owner.
+- **483 tests:** 474 Vitest and 9 Playwright. See the validation report for final checks, ZIP/checksum and residual timeout limitations. Prepared locally, not published or submitted.
+
+---
+
 # WebSentinelKit v1.2.0 — Client-Side Security
 
 Prepared locally / Preparada localmente em **2026-12-14**. Human review: **APPROVED**. T001–T006 concluídas. Publicação depende de autorização; nenhuma submissão, tag, commit ou push executado.

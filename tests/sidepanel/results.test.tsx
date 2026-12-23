@@ -5,7 +5,7 @@ import { Results } from '../../src/sidepanel/results';
 import { completeState } from '../fixtures/scan';
 
 describe('scanner results UI', () => {
-  it('renders eight evaluations, separate confidence, sanitized evidence and offline guidance', () => {
+  it('renders ten evaluations, separate confidence, sanitized evidence and offline guidance', () => {
     const output = renderToStaticMarkup(<Results state={completeState()} />);
     for (const rule of ['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015', 'SEC-013', 'SEC-014']) expect(output).toContain(rule);
     expect(output).toContain('MEDIUM SEVERITY');

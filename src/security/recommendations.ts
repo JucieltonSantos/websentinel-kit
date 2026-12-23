@@ -2,6 +2,22 @@ import type { V1RuleId } from './scanner';
 
 // Authored offline fallback. These static links are not semantic retrieval.
 export const recommendations: Record<V1RuleId, { title: string; risk: string; evidence: string; action: string; limitation: string; source: string; url: string }> = {
+  'SEC-011': {
+    title: 'CSP Ineffective Frame Ancestors',
+    risk: 'A frame-ancestors directive is declared in a CSP meta element, a delivery mechanism that does not support this directive. Other framing defenses have not been evaluated.',
+    evidence: 'A complete frame-ancestors directive name was observed in a CSP meta declaration.',
+    action: 'Configure frame-ancestors in the Content-Security-Policy HTTP response header on the server, with the intended allowed ancestors. A meta element cannot deliver this directive.',
+    limitation: 'Only current DOM declarations are inspected. This does not establish missing clickjacking protection, HTTP header presence or effective framing defenses.',
+    source: 'OWASP Content Security Policy', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html#navigation-directives',
+  },
+  'SEC-012': {
+    title: 'Invalid Subresource Integrity',
+    risk: 'An external script declares nonempty integrity metadata without a structurally usable supported SHA candidate. This is a declaration error; actual resource verification is unknown.',
+    evidence: 'A nonempty integrity declaration on an external script has no structurally valid supported SHA candidate.',
+    action: 'Review and pin the external script version. Correct SHA-256, SHA-384 or SHA-512 integrity metadata in the site build process using reviewed content, and review metadata when updating the resource.',
+    limitation: 'No script is downloaded or hashed by the scanner. Structural candidates do not establish digest correspondence, resource execution, blocking or effective SRI enforcement.',
+    source: 'OWASP Third Party Javascript Management', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html#subresource-integrity',
+  },
   'SEC-013': {
     title: 'Potential unsafe inline CSP declaration',
     risk: 'An observed CSP meta policy contains unsafe-inline with permissive inline semantics for a script context. This is a potential risk, not confirmation of inline execution or exploitable XSS.',

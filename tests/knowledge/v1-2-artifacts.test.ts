@@ -71,7 +71,7 @@ describe('v1.2 frozen query-only artifacts', () => {
     expect(fetch).toHaveBeenCalledTimes(3);
     expect(fetch.mock.calls.every(call => call.length === 1 && !String(call[0]).includes('CANARY'))).toBe(true);
     expect(JSON.stringify(scan)).toBe(before);
-    expect(scan.result.evaluations).toHaveLength(8);
+    expect(scan.result.evaluations).toHaveLength(10);
   });
   it.each(['missing', 'corrupt'])('isolates %s new query index and keeps all six previous routes available', async failure => {
     const fetch = vi.fn(async (url: string) => url === queryUrl ? new Response(failure === 'missing' ? '' : 'corrupt', { status: failure === 'missing' ? 404 : 200 }) : new Response(url === priorUrl ? priorText : baseText));

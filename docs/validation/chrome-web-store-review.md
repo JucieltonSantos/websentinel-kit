@@ -1,10 +1,14 @@
-# Chrome Web Store review preparation — WebSentinelKit 1.2.0
+# Chrome Web Store review preparation — WebSentinelKit 1.3.0
 
-## v1.2.0 disclosure / divulgação
+## v1.3.0 disclosure / divulgação
 
 After explicit consent, bounded collectors apply explicit key/value heuristics to potential passwords, API secrets and client secrets in Web Storage, and inspect contextual unsafe-inline CSP meta declarations as well as declared form actions/applicable submitter overrides and CSP meta source lists. They do not read form field values, submit forms, inspect HTTP headers or infer a combined effective CSP. Only destination scheme/category, credential categories and normalized CSP summaries leave collectors; full destinations, queries, policy text and nonces are omitted. The manifest still has the same four permissions and no host permissions. Sanitization in the origin context precedes any internal transport. Raw credentials, sensitive key names, nonces and hashes are not transported or retained; credentials are not externally validated. This document prepares review; it does not submit or publish anything.
 
 Após consentimento explícito, coletores limitados aplicam heurísticas explícitas de chave/valor a possíveis senhas, API secrets e client secrets em Web Storage e inspecionam declarações contextuais unsafe-inline CSP meta, além de ações declaradas de formulários, substituições aplicáveis de controles e listas de fontes CSP meta. Não leem valores de campos, não submetem formulários nem inspecionam headers ou inferem CSP efetiva combinada. Somente esquema/categoria do destino, categorias de possíveis credenciais e resumos CSP saem dos coletores; destinos completos, queries, políticas brutas e nonces são omitidos. As quatro permissões e ausência de permissões de host permanecem. A sanitização na origem precede qualquer transporte interno. Credenciais brutas, nomes sensíveis de chaves, nonces e hashes não são transportados nem retidos; credenciais não são validadas externamente. Este documento prepara a revisão; não realiza submissão nem publicação.
+
+Security Policy Validation adds SEC-011 (frame-ancestors in CSP meta, an unsupported delivery mechanism) and SEC-012 (nonempty external-script integrity without a structurally usable supported SHA candidate). SHA syntax/encoding/represented lengths are classified transiently in the page collector; only Boolean summaries and coverage leave it. No script is downloaded or hashed; raw integrity, digests/options, full URLs and CSP policies are not transported. It does not inspect HTTP headers, prove clickjacking protection, verify digest/content correspondence or establish execution/blocking. Ten local evaluations, 194 OWASP chunks and ten fixed queries; no inference runtime, new dependencies or permissions.
+
+Security Policy Validation acrescenta SEC-011 (frame-ancestors em meta CSP, canal não suportado) e SEC-012 (integrity não vazio sem candidato SHA suportado estruturalmente utilizável). Sintaxe/codificação/comprimentos representados são classificados transitoriamente na origem; saem somente booleanos e cobertura. Sem download/hash de scripts, transporte de integrity/digests/opções/URLs completas ou CSP bruta, leitura de headers, prova de proteção contra clickjacking ou correspondência com conteúdo/execução/bloqueio. Dez avaliações locais, 194 chunks OWASP e dez queries; sem runtime de inferência, novas dependências ou permissões.
 
 This is an implementation-based Data Usage review and synthetic reviewer procedure, not a completed Developer Dashboard submission, legal opinion, or guarantee of approval.
 
@@ -34,7 +38,7 @@ The official FAQ defines handling broadly and says local-only processing still r
 
 ### Disclosure and publication review
 
-V1.2.0 opens the Side Panel without running collectors, captures only the minimal tab/window/document/origin metadata needed to bind a one-use request, displays bilingual in-product disclosure, and starts collection only after the explicit authorization button. It revalidates the original document and invalidates pending work on navigation, tab/window changes, panel connection loss, permission loss, or worker restart. Consent is not persistent.
+V1.3.0 opens the Side Panel without running collectors, captures only the minimal tab/window/document/origin metadata needed to bind a one-use request, displays bilingual in-product disclosure, and starts collection only after the explicit authorization button. It revalidates the original document and invalidates pending work on navigation, tab/window changes, panel connection loss, permission loss, or worker restart. Consent is not persistent.
 
 This addresses the identified **pre-collection in-product disclosure/consent gap**, but is **not a declaration of full policy compliance or approval**. The official Disclosure Requirements also discuss disclosure and affirmative consent before installation. The developer must review how that requirement applies to this update and the Dashboard's live wording. The policy page must be publicly reachable, the store listing must have the prominent complementary disclosure, and Data Usage answers must match the shipped package before submission.
 
@@ -66,9 +70,9 @@ The server binds only to `127.0.0.1` and serves repository fixtures on HTTP `417
 
 ### 2. Load the extension and review the positive fixture
 
-In the fresh profile, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** for the generated `.output/chrome-mv3` directory. Open `https://127.0.0.1:4443/eight-rules.html`; accept the self-signed certificate warning only for this loopback test. Click the WebSentinelKit toolbar icon. **Review the disclosure first; no content collection occurs at this stage.** To start the scan, explicitly select **“Authorize and start scan”** (or **“Autorizar e iniciar análise”**). Closing the Side Panel without selecting the button cancels the request.
+In the fresh profile, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** for the generated `.output/chrome-mv3` directory. Open `https://127.0.0.1:4443/ten-rules.html`; accept the self-signed certificate warning only for this loopback test. Click the WebSentinelKit toolbar icon. **Review the disclosure first; no content collection occurs at this stage.** To start the scan, explicitly select **“Authorize and start scan”** (or **“Autorizar e iniciar análise”**). Closing the Side Panel without selecting the button cancels the request.
 
-Expected results for the eight-rule HTTPS fixture (automated Chrome coverage; no new manual run claimed):
+Expected results for the ten-rule HTTPS fixture (automated Chrome coverage and manual positive/negative screenshots on 2026-12-22; five manual internationalization/original-content checks confirmed by the project owner on 2026-12-23):
 
 | Rule | Expected status |
 |---|---|
@@ -80,10 +84,16 @@ Expected results for the eight-rule HTTPS fixture (automated Chrome coverage; no
 | SEC-015 — Insecure form submission destination | `FAILED` |
 | SEC-013 — Potential unsafe inline CSP declaration | `FAILED` |
 | SEC-014 — Potential sensitive credentials in Web Storage | `FAILED` |
+| SEC-011 — CSP Ineffective Frame Ancestors | `FAILED` |
+| SEC-012 — Invalid Subresource Integrity | `FAILED` |
 
-Check that the panel presents exactly eight evaluations, the current origin, coverage/limitations, and findings with the expected severity/confidence and deterministic recommendation. Evidence must not expose storage keys/values, token parts, full resource URLs, query strings, form field values, CSP policy text/nonces/hashes, raw credentials, sensitive keys, script bodies, or page HTML. These outcomes are potential-risk findings, not proof of exploitation.
+Check that the panel presents exactly ten evaluations, the current origin, coverage/limitations, and findings with the expected severity/confidence and deterministic recommendation. Expect ten findings and 30 semantic excerpts, in addition to SEC-006 parent contexts. Evidence must not expose raw integrity/digests/options, storage keys/values, token parts, full resource URLs, query strings, form field values, CSP policy text/nonces/hashes, raw credentials, sensitive keys, script bodies, or page HTML. These outcomes are potential-risk findings, not proof of exploitation.
 
 ### 3. Check clean and SRI-control pages
+
+For the new rules, open `https://127.0.0.1:4443/policy-validation-clean.html`, click the toolbar icon and explicitly authorize again. SEC-011 and SEC-012 must be PASSED with sufficient coverage. The mixed usable-plus-invalid integrity list must not create a false positive. Other findings may remain from synthetic storage in the previous page. PASSED does not prove effective framing protection, digest correspondence or native SRI enforcement. Manual screenshots confirmed both new controls PASSED on 2026-12-22.
+
+The table below retains the eight historical rule columns; every scan now has ten evaluations. For `clean.html`, the two new rules are NOT_APPLICABLE; for `integrity.html`, SEC-011 is NOT_APPLICABLE and SEC-012 is PASSED for structural metadata only.
 
 Navigate to each page, click the toolbar icon, review the disclosure, then explicitly authorize the scan:
 
@@ -92,7 +102,7 @@ Navigate to each page, click the toolbar icon, review the disclosure, then expli
 | `https://127.0.0.1:4443/clean.html` | `PASSED` | `PASSED` | `PASSED` | `NOT_APPLICABLE` | `NOT_EVALUATED` | `NOT_APPLICABLE` | `NOT_EVALUATED` | `PASSED` |
 | `http://127.0.0.1:4179/integrity.html` | `PASSED` | `PASSED` | `NOT_APPLICABLE` | `PASSED` | `NOT_EVALUATED` | `NOT_APPLICABLE` | `NOT_EVALUATED` | `PASSED` |
 
-The fixture's clean/control pages remove only its named synthetic storage entries. The SRI page's nonempty integrity attribute is a presence control; the scanner does not validate its hash or browser enforcement. SEC-009 reports declared references and does not prove a network request or successful load. The HTTP resource requests in this lab are made by Chrome to the local fixture, not by the scanner to investigate the page.
+The fixture's clean/control pages remove only its named synthetic storage entries. SEC-010 checks the SRI page's nonempty integrity presence; SEC-012 checks structural metadata. Neither checks digest correspondence or browser enforcement. SEC-009 reports declared references and does not prove a network request or successful load. The HTTP resource requests in this lab are made by Chrome to the local fixture, not by the scanner to investigate the page.
 
 ### 4. Check language and local knowledge
 
@@ -112,4 +122,4 @@ For detailed fixture behavior, see [`demo/README.md`](../../demo/README.md). For
 
 ## Release evidence
 
-See [release-1.2.0.md](release-1.2.0.md) for final checks, package checksum and prior harness timeout/retries. SEC-013/014 are heuristic/declarative observations, not validated secrets, whole-policy authorization or exploitable XSS. Header CSP and style-only inline CSP remain outside scope. The three SEC-014 semantic hits share one OWASP Local Storage section; chunk-boundary limits remain. Public policy deployment, live Dashboard answers and store approval still require the publication step.
+See [release-1.3.0.md](release-1.3.0.md) for final checks and package checksum; [release-1.2.0.md](release-1.2.0.md) and the feature validation retain historical timeout failures and separate rerun evidence. Human review is APPROVED WITH DOCUMENTED LIMITATIONS on 2026-12-23. New-query Hit@3 is 100%; mean Precision@3 is 50%, with SEC-012 individual precision 1/3 and two nonrelevant CSP hits retained. Parser norms are separate from these retrieved excerpts. Publication, the hosted privacy update and store submission have not been performed. SEC-013/014 are heuristic/declarative observations, not validated secrets, whole-policy authorization or exploitable XSS. Header CSP and style-only inline CSP remain outside scope. The three SEC-014 semantic hits share one OWASP Local Storage section; chunk-boundary limits remain. Public policy deployment, live Dashboard answers and store approval still require the publication step.

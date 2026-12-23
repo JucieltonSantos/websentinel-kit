@@ -156,7 +156,7 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
         await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(4);
       await expect(panel.getByText('Recommendation · Offline deterministic', { exact: true })).toHaveCount(4);
-      await expect(panel.locator('.rule')).toHaveCount(8);
+      await expect(panel.locator('.rule')).toHaveCount(10);
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }
 });
@@ -226,7 +226,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await expect(panel.locator('.finding')).toHaveCount(0);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
-      await expect(panel.locator('.rule')).toHaveCount(8);
+      await expect(panel.locator('.rule')).toHaveCount(10);
       await expect(panel.locator('.finding')).toHaveCount(2);
       for (const ruleId of ['SEC-002', 'SEC-015']) {
         await expect(panel.locator('.rule').filter({ has: panel.locator('strong', { hasText: ruleId }) }).locator('.badge')).toHaveText('FAILED');
@@ -292,7 +292,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await context.setOffline(false);
       await context.route(/^https?:/, async route => {
         const name = new URL(route.request().url()).pathname.split('/').pop();
-        if (!name || !['eight-rules.html', 'controlled.js', 'pixel.svg'].includes(name)) { await route.abort(); return; }
+        if (!name || !['eight-rules.html', 'ten-rules.html', 'policy-validation-clean.html', 'controlled.js', 'pixel.svg'].includes(name)) { await route.abort(); return; }
         await route.fulfill({ body: readFileSync(resolve('demo', name)), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.svg') ? 'image/svg+xml' : 'text/html' });
       });
       await fixture.goto('https://127.0.0.1:4443/eight-rules.html');
@@ -309,6 +309,56 @@ test('retrieves both new rules offline after consent without transporting synthe
       await expect(panel.locator('body')).not.toContainText('SYNTHETIC_DEMO_PASSWORD_120');
       await expect(panel.locator('body')).not.toContainText('account_password');
       expect(externalRequests).toHaveLength(requestCount);
+      // Ten-rule positive fixture, then negative policy controls, using the same consent flow.
+      for (const [name, failedCount] of [['ten-rules.html', 10], ['policy-validation-clean.html', 3]] as const) {
+        await context.setOffline(false);
+        await fixture.goto(`https://127.0.0.1:4443/${name}`);
+        await fixture.bringToFront();
+        await context.setOffline(true);
+        await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+        await panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true }).click();
+        await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+        await expect(panel.locator('.rule')).toHaveCount(10);
+        for (const ruleId of ['SEC-011', 'SEC-012']) {
+          const rule = panel.locator('.rule').filter({ has: panel.getByText(ruleId, { exact: true }) });
+          await expect(rule.locator('.badge')).toHaveClass(name === 'ten-rules.html' ? 'badge failed' : 'badge passed');
+        }
+        if (name === 'ten-rules.html') {
+          await expect(panel.locator('.finding')).toHaveCount(failedCount);
+          await expect(panel.locator('.rule .badge.failed')).toHaveCount(10);
+          await expect(panel.locator('.knowledge-excerpt')).toHaveCount(30);
+          await expect(panel.locator('.finding').filter({ hasText: 'SEC-012' })).toContainText('Hashes de scripts em CSP e metadados SRI têm finalidades distintas.');
+        }
+      }
+      await panel.addInitScript(() => {
+        const original = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = async (...args) => {
+          const response = await original(...args);
+          if (String(args[0]).includes('/assets/index-')) {
+            const text = await response.clone().text();
+            try { if (JSON.parse(text).queries?.['SEC-011']) return new Response('corrupt', { status: 200 }); } catch { /* Integrity validation rejects malformed bytes. */ }
+          }
+          return response;
+        };
+      });
+      await panel.reload();
+      await context.setOffline(false);
+      await fixture.goto('https://127.0.0.1:4443/ten-rules.html');
+      await fixture.bringToFront();
+      await context.setOffline(true);
+      await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
+      await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
+      await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await expect(panel.locator('.rule')).toHaveCount(10);
+      await expect(panel.locator('.finding')).toHaveCount(10);
+      await expect(panel.locator('.knowledge-excerpt')).toHaveCount(24);
+      for (const ruleId of ['SEC-011', 'SEC-012']) {
+        const card = panel.locator('.finding').filter({ hasText: ruleId });
+        await expect(card).toContainText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.');
+        await expect(card.getByRole('heading', { name: 'Recommendation · Offline deterministic' })).toBeVisible();
+      }
+
+
     } finally { await context.close(); }
   } finally { await rm(profile, { recursive: true, force: true }); }
 });

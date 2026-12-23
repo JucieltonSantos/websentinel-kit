@@ -6,7 +6,7 @@ import type { V1RuleId } from '../security/scanner';
 import type { CompleteState } from './protocol';
 import { RelatedKnowledge } from './related-knowledge';
 
-const knowledgeRuleIds = new Set<RetrievableRuleId>(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015', 'SEC-013', 'SEC-014']);
+const knowledgeRuleIds = new Set<RetrievableRuleId>(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015', 'SEC-013', 'SEC-014', 'SEC-011', 'SEC-012']);
 function hasKnowledge(ruleId: V1RuleId): ruleId is RetrievableRuleId { return knowledgeRuleIds.has(ruleId as RetrievableRuleId); }
 
 function renderStorageEvidence(item: Extract<Evidence, { kind: 'storage' }>, locale: Locale) {
@@ -45,6 +45,8 @@ function renderInlineEvidence(item: Extract<Evidence, { kind: 'csp-inline' }>, l
 
 function EvidenceSummary({ item, locale }: Readonly<{ item: Evidence; locale: Locale }>) {
   switch (item.kind) {
+    case 'csp-frame-ancestors': return <p>{dictionaries[locale].frameAncestorDeclaration}: {item.facts.declarationObserved ? dictionaries[locale].observed : dictionaries[locale].notObserved}. {dictionaries[locale].policyValidationScope}</p>;
+    case 'sri-validation': return <p>{dictionaries[locale].integrityInvalidDeclaration}: {item.facts.invalidObserved ? dictionaries[locale].observed : dictionaries[locale].notObserved}. {dictionaries[locale].policyValidationScope}</p>;
     case 'csp-inline': return renderInlineEvidence(item, locale);
     case 'storage': return renderStorageEvidence(item, locale);
     case 'resource': return renderResourceEvidence(item, locale);
@@ -74,6 +76,8 @@ function FindingCard({ finding, evidence, locale }: Readonly<{ finding: Finding;
       <p><a href={info.url} target="_blank" rel="noopener noreferrer">{info.source}</a> · {t.static}</p>
     </div>
     <p className="muted">{info.limitation}</p>
+    {finding.ruleId === 'SEC-011' && <p className="muted">{t.frameKnowledgeScope}</p>}
+    {finding.ruleId === 'SEC-012' && <p className="muted">{t.sriKnowledgeScope}</p>}
     {knowledge}
   </article>;
 }

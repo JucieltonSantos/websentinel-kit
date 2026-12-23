@@ -15,7 +15,7 @@ describe('final result delivery', () => {
     expect(parsePanelCommand({ type: 'AUTHORIZE_SCAN', requestId, documentId: 'native-document' })).toBeNull();
     expect(parsePanelCommand({ type: 'AUTHORIZE_SCAN', requestId: 'old-request' })).toBeNull();
   });
-  it('accepts a validated final result with exactly eight evaluations and sanitized evidence', () => {
+  it('accepts a validated final result with exactly ten evaluations and sanitized evidence', () => {
     const state = completeState();
     expect(parsePanelState(state)).toEqual(state);
   });

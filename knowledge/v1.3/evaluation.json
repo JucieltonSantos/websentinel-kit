@@ -1,0 +1,129 @@
+{
+  "indexSha256": "56cac1650e166f3dcb72f56921cbbf3bf241606cc859cfbca09e7d3725c705ce",
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "clientSideIndexSha256": "cd9ca68dba04a319293c07c4b5016a5ace82f8364a4f80a7830efc0b46109ae6",
+  "relevanceSha256": "8c708b4b9923aab2c233445d00077a1fb43ab475ae8704fc21f060b18c347d80",
+  "freezeSha256": "6c330b6f38cc01b1e634fb776f1e25eee02c93821ba0071cd209c223cf9e9850",
+  "criteriaFrozenBeforeRanking": true,
+  "methodology": "Relevante somente se o próprio chunk explica a limitação de entrega/remediação de frame-ancestors (SEC-011), ou declaração/manutenção de SRI para scripts de terceiros (SEC-012). Contexto genérico, referência isolada e exemplo de política geral não bastam. Relevância de remediação não prova detalhes normativos do parser nem proteção efetiva. Todos os demais IDs dos 194 chunks são negativos; não revisar rótulos após ranking.",
+  "thresholds": {
+    "hitAt3PerRule": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "chunkCountReused": 194,
+  "results": [
+    {
+      "ruleId": "SEC-011",
+      "query": "Why is frame-ancestors ignored in CSP meta tags, and how should it be delivered in the Content-Security-Policy response header?",
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-014-001",
+          "section": "3. Content-Security-Policy Meta Tag",
+          "score": 0.6154024532972625,
+          "text": "Sometimes you cannot use the Content-Security-Policy header if you are, e.g., Deploying your HTML files in a CDN where the headers are out of your control.\n\nIn this case, you can still use CSP by specifying a `http-equiv` meta tag in the HTML markup, like so:\n\n```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"...\">\n```",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-034-001",
+          "section": "Preventing framing attacks (clickjacking, cross-site leaks)",
+          "score": 0.5827663976282251,
+          "text": "- To prevent all framing of your content use:\n    - `Content-Security-Policy: frame-ancestors 'none';`\n- To allow for the site itself, use:\n    - `Content-Security-Policy: frame-ancestors 'self';`\n- To allow for trusted domain, do the following:\n    - `Content-Security-Policy: frame-ancestors trusted.com;`",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-014-002",
+          "section": "3. Content-Security-Policy Meta Tag",
+          "score": 0.5669157460119473,
+          "text": "Almost everything is still supported, including full XSS defenses. However, you will not be able to use [framing protections](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors), [sandboxing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/sandbox), or a [CSP violation logging endpoint](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/report-to).",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        }
+      ],
+      "hitAt3": 1,
+      "precisionAt3": 0.6666666666666666
+    },
+    {
+      "ruleId": "SEC-012",
+      "query": "How should valid SHA-256, SHA-384, or SHA-512 integrity metadata be declared and maintained for third-party scripts?",
+      "top": [
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-020-001",
+          "section": "Hashes",
+          "score": 0.5503386892964599,
+          "text": "When inline scripts are required, the `script-src 'hash_algo-hash'` is another option for allowing only specific scripts to execute.\n\n```text\nContent-Security-Policy: script-src 'sha256-V2kaaafImTjn8RQTWZmF4IfGfQ7Qsqsw9GWaFjzFNPg='\n```\n\nTo get the hash, look at Google Chrome developer tools for violations like this:",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": false
+        },
+        {
+          "sourceId": "csp",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "csp-031-001",
+          "section": "Hash-based Strict Policy",
+          "score": 0.5060799423684684,
+          "text": "```text\nContent-Security-Policy:\n  script-src 'sha256-{HASHED_INLINE_SCRIPT}' 'strict-dynamic';\n  object-src 'none';\n  base-uri 'none';\n```",
+          "title": "Content Security Policy",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Content_Security_Policy_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": false
+        },
+        {
+          "sourceId": "third-party-js",
+          "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+          "chunkId": "third-party-js-015-001",
+          "section": "Subresource Integrity",
+          "score": 0.43244509055058117,
+          "text": "[Subresource Integrity](https://www.w3.org/TR/SRI/) will ensure that only the code that has been reviewed is executed. The developer generates integrity metadata for the vendor JavaScript, and adds it to the script element like this:\n\n```javascript\n<script src=\"https://analytics.vendor.com/v1.1/script.js\"\n   integrity=\"sha384-MBO5IDfYaE6c6Aao94oZrIOiC7CGiSNE64QUbHNPhzk8Xhm0djE6QqTpL0HzTUxk\"\n   crossorigin=\"anonymous\">\n</script>\n```",
+          "title": "Third Party Javascript Management",
+          "url": "https://github.com/OWASP/CheatSheetSeries/blob/f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.md",
+          "license": "CC-BY-SA-4.0",
+          "relevant": true
+        }
+      ],
+      "hitAt3": 1,
+      "precisionAt3": 0.3333333333333333
+    }
+  ],
+  "meanHitAt3": 1,
+  "meanPrecisionAt3": 0.5,
+  "metricsMet": true,
+  "historicalFilesPreserved": 38,
+  "historicalRankingsPreserved": {
+    "SEC-005": true,
+    "SEC-006": true,
+    "SEC-009": true,
+    "SEC-010": true,
+    "SEC-002": true,
+    "SEC-015": true,
+    "SEC-013": true,
+    "SEC-014": true
+  },
+  "humanReview": "APPROVED",
+  "authorizedHistoricalChanges": {
+    "package.json": {
+      "fromVersion": "1.2.0",
+      "toVersion": "1.3.0",
+      "approvedOn": "2026-12-23",
+      "baselineSha256": "ce703cdecc51fe279eec584268ad3e5bae180e3367e679976f6f73dee9750f9c",
+      "change": "version only"
+    }
+  }
+}

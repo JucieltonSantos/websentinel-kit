@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('document resource facts', () => {
   it('projects an HTTP reference without credentials, path, query, or script contents', () => {
     page([element('script', { src: 'http://user:SECRET@controlled.test/a/SECRET.js?token=SECRET#SECRET' })]);
-    expect(inspectResources()).toEqual({ resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' });
+    expect(inspectResources()).toEqual({ resources: [{ scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED' }], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE', integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'COMPLETE' } });
     expect(JSON.stringify(inspectResources())).not.toContain('SECRET');
   });
   it('resolves relative URLs against the document base and compares origins, including ports', () => {
@@ -54,7 +54,7 @@ describe('document resource facts', () => {
   });
   it('reports inaccessible DOM without leaking its error', () => {
     vi.stubGlobal('document', { querySelectorAll() { throw new Error('SECRET'); } });
-    expect(inspectResources()).toEqual({ resources: [], resourceCoverage: 'UNAVAILABLE', scriptCoverage: 'UNAVAILABLE' });
+    expect(inspectResources()).toEqual({ resources: [], resourceCoverage: 'UNAVAILABLE', scriptCoverage: 'UNAVAILABLE', integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'UNAVAILABLE' } });
   });
   it('projects resource evidence through the existing strict evidence contract', () => {
     const output = sanitizeEvidence({ evidenceId: '11111111-1111-4111-8111-111111111111', scanId: '22222222-2222-4222-8222-222222222222', documentId: '33333333-3333-4333-8333-333333333333', observedAt: '2026-12-06T12:00:00.000Z', kind: 'resource', source: 'resource', facts: { scheme: 'http', external: true, hasIntegrity: false, state: 'REFERENCED', url: 'http://controlled.test/?SECRET' } });

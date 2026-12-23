@@ -54,8 +54,8 @@ export default defineBackground(() => {
     metaCsp: ReturnType<typeof metaCspObservationSchema.parse>,
   ): { evidence: Evidence[]; coverage: Record<V1RuleId, Coverage> } {
     const evidence: Evidence[] = [];
-    function add(kind: 'storage' | 'resource' | 'form' | 'meta' | 'csp-inline', facts: unknown) {
-      const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId: context.scanId, documentId: context.documentId, observedAt: context.startedAt, kind, source: kind === 'csp-inline' ? 'meta' : kind, facts });
+    function add(kind: 'storage' | 'resource' | 'form' | 'meta' | 'csp-inline' | 'csp-frame-ancestors' | 'sri-validation', facts: unknown) {
+      const item = sanitizeEvidence({ evidenceId: crypto.randomUUID(), scanId: context.scanId, documentId: context.documentId, observedAt: context.startedAt, kind, source: kind === 'csp-inline' || kind === 'csp-frame-ancestors' ? 'meta' : kind === 'sri-validation' ? 'resource' : kind, facts });
       if (!item) throw new Error('Invalid evidence');
       evidence.push(item);
     }
@@ -66,9 +66,19 @@ export default defineBackground(() => {
     for (const scriptPolicy of metaCsp.policies) add('meta', { cspPresent: true, scriptPolicy });
     const remaining = Math.max(0, 1000 - evidence.length);
     for (const facts of metaCsp.inline.contexts.slice(0, remaining)) add('csp-inline', facts);
+    function appendSummary(kind: 'csp-frame-ancestors' | 'sri-validation', facts: typeof metaCsp.frameAncestors | typeof resources.integrityValidation): Coverage['status'] {
+      if (facts.status === 'UNAVAILABLE') return 'UNAVAILABLE';
+      if (evidence.length >= 1000) return 'PARTIAL';
+      add(kind, facts);
+      return facts.status;
+    }
+    const frameAncestorCoverage = appendSummary('csp-frame-ancestors', metaCsp.frameAncestors);
+    const integrityValidationCoverage = appendSummary('sri-validation', resources.integrityValidation);
     const credentialStatuses = [local.credentialStatus, session.credentialStatus];
     const credentialCoverage = credentialStatuses.every(status => status === 'COMPLETE') ? 'COMPLETE' : credentialStatuses.every(status => status === 'UNAVAILABLE') ? 'UNAVAILABLE' : 'PARTIAL';
     const coverage: Record<V1RuleId, Coverage> = {
+      'SEC-011': { source: 'meta', status: frameAncestorCoverage, reason: 'CSP meta frame ancestor declarations', limits: ['Only DOM declarations; framing defenses and HTTP headers are not evaluated.', 'At most 500 meta elements; policy text limited to 65536 code units.'] },
+      'SEC-012': { source: 'resource', status: integrityValidationCoverage, reason: 'External script integrity structure', limits: ['Structure only; no resource downloads, hashing or digest correspondence.', 'At most 16384 integrity code units and 256 tokens per declaration.'] },
       'SEC-013': { source: 'meta', status: metaCsp.inline.contexts.length > remaining ? 'PARTIAL' : metaCsp.inline.status, reason: 'Main document CSP meta inline declarations', limits: ['Only script elements and event attributes are summarized.', 'Declarations are evaluated per meta policy; headers and the combined effective policy are not evaluated.', 'At most 500 meta elements and policies; inline policy text limited to 65536 code units.'] },
       'SEC-014': { source: 'storage', status: credentialCoverage, reason: 'Potential credentials in Web Storage', limits: ['At most 1000 entries per area; keys limited to 256 code units and candidate values to 4096.', 'Explicit key and value heuristics only; nested data and credential validity are not evaluated.', 'JWT entries are excluded individually; names and values are not retained.'] },
       'SEC-005': { source: 'storage', status: local.status, reason: 'localStorage snapshot', limits: ['At most 1000 entries inspected; values and keys are not retained.'] },

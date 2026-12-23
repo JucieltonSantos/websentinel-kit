@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { inlineObservationSchema, type InlineContext, type InlineObservation } from '../contracts/scan';
+import { frameAncestorSummarySchema, inlineObservationSchema, type FrameAncestorSummary, type InlineContext, type InlineObservation } from '../contracts/scan';
 
 const policyStateSchema = z.enum(['ALLOWS_UNSAFE_EVAL', 'BLOCKS_UNSAFE_EVAL', 'UNKNOWN']);
-export const metaCspObservationSchema = z.strictObject({ policies: z.array(policyStateSchema).max(500), status: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']), inline: inlineObservationSchema });
+export const metaCspObservationSchema = z.strictObject({ policies: z.array(policyStateSchema).max(500), status: z.enum(['COMPLETE', 'PARTIAL', 'UNAVAILABLE']), inline: inlineObservationSchema, frameAncestors: frameAncestorSummarySchema });
 export type MetaCspObservation = z.infer<typeof metaCspObservationSchema>;
 
 // Serialized by chrome.scripting; raw policies and source expressions stay here.
@@ -13,6 +13,7 @@ export function inspectMetaCsp(): MetaCspObservation {
   let inlineStatus: InlineObservation['status'] = 'COMPLETE';
   let inlineCount = 0;
   let metaObserved = false;
+  const frameAncestors: FrameAncestorSummary = { metaObserved: false, declarationObserved: false, status: 'UNAVAILABLE' };
   const contexts: InlineContext[] = ['SCRIPT_ELEMENT', 'SCRIPT_ATTRIBUTE'].map(context => ({ context: context as InlineContext['context'], declarationObserved: false, effect: 'NO_EFFECTIVE_UNSAFE_INLINE', modifiers: [] }));
 
   function parsePolicy(content: string): Map<string, string[]> {
@@ -51,17 +52,30 @@ export function inspectMetaCsp(): MetaCspObservation {
     }
   }
   function result(): MetaCspObservation {
-    return { policies, status, inline: { contexts: metaObserved ? contexts : [], status: inlineStatus } };
+    return { policies, status, frameAncestors, inline: { contexts: metaObserved ? contexts : [], status: inlineStatus } };
   }
   try {
     const elements = document.querySelectorAll<HTMLMetaElement>('meta[http-equiv]');
     inspected = true;
+    frameAncestors.status = elements.length > 500 ? 'PARTIAL' : 'COMPLETE';
     if (elements.length > 500) { status = 'PARTIAL'; unknownInline(); }
     for (const element of Array.from(elements).slice(0, 500)) {
-      if ((element.getAttribute('http-equiv') ?? '').trim().toLowerCase() !== 'content-security-policy') continue;
+      const equiv = element.getAttribute('http-equiv') ?? '';
+      const exactCsp = equiv.replace(/[A-Z]/g, character => character.toLowerCase()) === 'content-security-policy';
+      if (exactCsp) frameAncestors.metaObserved = true;
+      if (equiv.trim().toLowerCase() !== 'content-security-policy') continue;
       metaObserved = true;
       if (policies.length >= 500) { status = 'PARTIAL'; unknownInline(); break; }
       const content = element.getAttribute('content');
+      if (exactCsp && content !== null) {
+        if (content.length > 65536) frameAncestors.status = 'PARTIAL';
+        else for (const raw of content.split(';')) {
+          const segment = raw.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '');
+          if (!segment || /[^\x00-\x7f]/.test(segment)) continue;
+          const name = segment.split(/[\t\n\f\r ]/, 1)[0]!.replace(/[A-Z]/g, character => character.toLowerCase());
+          if (name === 'frame-ancestors') frameAncestors.declarationObserved = true;
+        }
+      }
       if (content === null || /[^\x00-\x7f]/.test(content)) {
         policies.push('UNKNOWN'); status = 'PARTIAL'; unknownInline(); continue;
       }
@@ -81,6 +95,7 @@ export function inspectMetaCsp(): MetaCspObservation {
     return result();
   } catch {
     status = inspected ? 'PARTIAL' : 'UNAVAILABLE';
+    frameAncestors.status = inspected ? 'PARTIAL' : 'UNAVAILABLE';
     if (inspected) unknownInline();
     else inlineStatus = 'UNAVAILABLE';
     return result();

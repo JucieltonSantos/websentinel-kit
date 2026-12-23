@@ -84,6 +84,8 @@ describe('message origin and shape', () => {
       { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: formCoverage, reason: 'Observed', findingIds: [] },
       { ruleId: 'SEC-013', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: metaCoverage, reason: 'Observed', findingIds: [] },
       { ruleId: 'SEC-014', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: coverage, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-011', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: coverage, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-012', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: coverage, reason: 'Observed', findingIds: [] },
     ];
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [], correlations: [], coverage: [coverage], limitations: [] };
@@ -105,6 +107,8 @@ describe('explanation request references', () => {
       { ruleId: 'SEC-015', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'form' }, reason: 'Observed', findingIds: [] },
       { ruleId: 'SEC-013', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Observed', findingIds: [] },
       { ruleId: 'SEC-014', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'storage' }, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-011', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'meta' }, reason: 'Observed', findingIds: [] },
+      { ruleId: 'SEC-012', scanId, status: 'NOT_EVALUATED', evidenceIds: [], coverage: { ...coverage, source: 'resource' }, reason: 'Observed', findingIds: [] },
     ];
     const context = { scanId, tabId: 1, frameId: 0, documentId, navigationId: scanId, origin: 'https://example.com', startedAt: '2026-11-26T12:00:00.000Z', phase: 'COMPLETED' };
     const result = { context, status: 'COMPLETED', incomplete: false, evaluations, findings: [finding], correlations: [], coverage: [coverage], limitations: [] };

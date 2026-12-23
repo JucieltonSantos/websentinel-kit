@@ -1,8 +1,12 @@
-# WebSentinelKit v1.2.0 — Client-Side Security
+# WebSentinelKit v1.3.0 — Security Policy Validation
+
+**Versão preparada localmente em 2026-12-23:** dez regras, 194 chunks OWASP e dez queries canônicas. Revisão humana **APPROVED WITH DOCUMENTED LIMITATIONS**: Hit@3 de 100% por query nova e Precision@3 média de 50%; SEC-012 mantém dois hits CSP não relevantes e precisão individual de 1/3. [Revisão integral](knowledge/v1.3/REVIEW.md) · [Validação da versão](docs/validation/release-1.3.0.md). Publicação ainda não autorizada.
+
+**Prepared locally on 2026-12-23:** ten rules, 194 OWASP chunks and ten canonical queries. Human review **APPROVED WITH DOCUMENTED LIMITATIONS**: 100% Hit@3 per new query and 50% mean Precision@3; SEC-012 retains two nonrelevant CSP hits and individual precision of 1/3. No release publication or store submission has been performed.
 
 ![WebSentinelKit geometric binocular symbol](public/icons/websentinelkit-128.png)
 
-[Português](#português) · [English](#english) · [release notes / notas das versões 1.2.0, 1.1.0, 1.0.1 e 1.0.0](RELEASE_NOTES.md)
+[Português](#português) · [English](#english) · [release notes / notas das versões 1.3.0, 1.2.0, 1.1.0, 1.0.1 e 1.0.0](RELEASE_NOTES.md)
 
 ## Português
 
@@ -10,16 +14,19 @@ WebSentinelKit é uma extensão Chrome de código aberto para análise passiva e
 
 ### Funcionalidades
 
-- Oito regras determinísticas: **SEC-005** estrutura semelhante a JWT em `localStorage`; **SEC-006** em `sessionStorage`; **SEC-009** referência HTTP em documento HTTPS; **SEC-010** script externo sem atributo SRI preenchido; **SEC-002** declaração `'unsafe-eval'` aplicável em CSP meta; **SEC-015** destino HTTP declarado em formulário ou `formaction` aplicável em página HTTPS; **SEC-013** declaração CSP meta `unsafe-inline` potencialmente permissiva para scripts; **SEC-014** possíveis credenciais sensíveis em Web Storage por heurísticas explícitas de chave e valor.
+- Dez regras determinísticas: **SEC-005** estrutura semelhante a JWT em `localStorage`; **SEC-006** em `sessionStorage`; **SEC-009** referência HTTP em documento HTTPS; **SEC-010** script externo sem atributo SRI preenchido; **SEC-002** declaração `'unsafe-eval'` aplicável em CSP meta; **SEC-015** destino HTTP declarado em formulário ou `formaction` aplicável em página HTTPS; **SEC-013** declaração CSP meta `unsafe-inline` potencialmente permissiva para scripts; **SEC-014** possíveis credenciais sensíveis em Web Storage por heurísticas explícitas de chave e valor. **SEC-011 — CSP Ineffective Frame Ancestors:** diretiva frame-ancestors em meta, canal que não a suporta; **SEC-012 — Invalid Subresource Integrity:** integrity não vazio sem candidato SHA suportado estruturalmente utilizável.
 - Cobertura, evidência sanitizada, severidade, confiança da evidência e confiança da interpretação, com estados explícitos inclusive para ausência de dados.
 - Recomendações determinísticas offline e recuperação semântica local de trechos OWASP, separadas entre si. Não há geração por LLM.
 - Interface en-US por padrão e pt-BR alternativo; tradução local identificada, com acesso ao texto original. A preferência dura apenas a sessão do painel e a troca não inicia análise ou recuperação.
+
+
+**Regras novas:** SEC-011 observa a declaração frame-ancestors em meta e recomenda o header HTTP Content-Security-Policy; não inspeciona headers nem comprova ausência de proteção contra clickjacking. SEC-012 aceita candidatos estruturais SHA-256/384/512, listas mistas e representações toleradas; ausência/vazio pertence à SEC-010. Não baixa recursos, calcula hashes de scripts ou comprova correspondência digest/conteúdo, execução ou bloqueio. MEDIUM/HIGH/LOW para SEC-011 e LOW/HIGH/LOW para SEC-012 (severidade/evidência/risco). Os quatro estados PASSED, FAILED, NOT_APPLICABLE e NOT_EVALUATED preservam cobertura e incerteza.
 
 ### Arquitetura e privacidade
 
 Antes do consentimento, o service worker lê somente metadados mínimos de aba, janela, documento e origem para vincular o pedido à página original. O scanner não lê storage nem DOM antes do botão de autorização. Após consentimento explícito, o service worker executa coletores limitados no documento original e valida as respostas. A coleta reduz dados na origem: valores e chaves de storage, partes de tokens e URLs completas de recursos/formulários, valores de campos e políticas CSP brutas não são enviados como evidências. Fatos sanitizados são comunicados internamente entre os componentes da extensão; os dados analisados não são transmitidos a serviços externos. Não há backend, banco de dados externo ou armazenamento de resultados.
 
-**Divulgação para a Chrome Web Store:** após autorização explícita, a extensão inspeciona valores de `localStorage` e `sessionStorage` em busca de estruturas compatíveis com JWT e possíveis senhas, API secrets e client secrets por heurísticas explícitas de chave/valor; também inspeciona declarações de scripts, recursos, destinos de formulários e políticas CSP meta da página ativa. Não lê valores de campos nem submete formulários; retém somente esquema/categoria do destino e resumo CSP meta de unsafe-eval/unsafe-inline sem política bruta, nonce ou hash. A sanitização ocorre na origem, antes de qualquer transporte interno; credenciais brutas e nomes sensíveis de chaves não são transportados nem retidos, e não há validação externa de credenciais. Também lê metadados mínimos da aba, janela, documento e origem para vincular e validar o pedido. O processamento ocorre localmente; evidências sanitizadas circulam apenas entre componentes da extensão e os dados analisados não são transmitidos externamente. Consulte a [Política de Privacidade](PRIVACY.md) — também publicada por [GitHub Pages](https://jucieltonsantos.github.io/websentinel-kit/privacy/) — para detalhes.
+**Divulgação para a Chrome Web Store:** após autorização explícita, a extensão inspeciona valores de `localStorage` e `sessionStorage` em busca de estruturas compatíveis com JWT e possíveis senhas, API secrets e client secrets por heurísticas explícitas de chave/valor; também inspeciona declarações de scripts, recursos, destinos de formulários e políticas CSP meta da página ativa. Não lê valores de campos nem submete formulários; retém somente esquema/categoria do destino e resumo CSP meta de unsafe-eval/unsafe-inline sem política bruta, nonce ou hash. A sanitização ocorre na origem, antes de qualquer transporte interno; credenciais brutas e nomes sensíveis de chaves não são transportados nem retidos, e não há validação externa de credenciais. Também lê metadados mínimos da aba, janela, documento e origem para vincular e validar o pedido. O processamento ocorre localmente; evidências sanitizadas circulam apenas entre componentes da extensão e os dados analisados não são transmitidos externamente. Consulte a [Política de Privacidade](PRIVACY.md) — [página pública](https://jucieltonsantos.github.io/websentinel-kit/privacy/), cuja atualização para esta versão depende de publicação autorizada — para detalhes.
 
 A recuperação preserva os 193 chunks de quatro fontes OWASP e quatro consultas históricas; um overlay incremental acrescenta um chunk TLS e duas consultas canônicas fixas. Usa similaridade de cosseno e **Top-K = 3**. Não há inferência de embeddings durante a análise nem entrada de dados da página na consulta. Em SEC-006, o *Parent-Child Retrieval* acrescenta o texto integral dos pais dos hits, identificado como contexto adicional, sem score próprio e sem atribuir à OWASP uma afirmação específica sobre JWT em sessionStorage.
 
@@ -48,7 +55,7 @@ pnpm build
 pnpm test:browser
 ```
 
-Em `chrome://extensions`, habilite o modo de desenvolvedor e carregue sem compactação o diretório `.output/chrome-mv3`. Ao clicar no ícone, revise a divulgação no Side Panel e selecione **Autorizar e iniciar análise** para iniciar a coleta. Siga [demo/README.md](demo/README.md) para iniciar a fixture local HTTP/HTTPS, gerar certificado temporário e verificar as oito regras e os dois idiomas. Os testes de navegador usam Chrome instalado e perfis temporários; os testes instrumentados não substituem o gesto nativo.
+Em `chrome://extensions`, habilite o modo de desenvolvedor e carregue sem compactação o diretório `.output/chrome-mv3`. Ao clicar no ícone, revise a divulgação no Side Panel e selecione **Autorizar e iniciar análise** para iniciar a coleta. Siga [demo/README.md](demo/README.md) para iniciar a fixture local HTTP/HTTPS, gerar certificado temporário e verificar as dez regras e os dois idiomas. Os testes de navegador usam Chrome instalado e perfis temporários; os testes instrumentados não substituem o gesto nativo.
 
 ### Permissões
 
@@ -65,7 +72,7 @@ São analisados apenas documento principal, áreas de storage acessíveis e refe
 
 Código: [MIT](LICENSE). Textos e traduções derivadas da OWASP: **CC-BY-SA-4.0**, com atribuições, revisão, licença e histórico de adaptações em [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). A procedência e a licença Apache-2.0 do modelo usado para os vetores estão em [MODEL-PROVENANCE.json](knowledge/model/provenance.json) e [LICENSE.txt](knowledge/model/LICENSE.txt); pesos do modelo não são distribuídos.
 
-V1.2.0 — Client-Side Security: oito regras implementadas. Próximas etapas dependem de autorização. Cabeçalhos, cookies, correlações e geração por IA não fazem parte da V1.
+V1.3.0 — Security Policy Validation: dez regras implementadas e revisão humana aprovada com limitações; publicação depende de autorização. Cabeçalhos, cookies, correlações e geração por IA não fazem parte da V1.
 
 ## English
 
@@ -73,16 +80,19 @@ WebSentinelKit is an open-source Chrome extension for passive, local analysis of
 
 ### Features
 
-- Eight deterministic rules: **SEC-005**, JWT-like structure in `localStorage`; **SEC-006**, in `sessionStorage`; **SEC-009**, an HTTP resource reference in an HTTPS document; and **SEC-010**, an external script without a nonempty SRI attribute; **SEC-002**, an applicable `'unsafe-eval'` declaration in CSP meta; **SEC-015**, a declared HTTP form or applicable `formaction` destination on an HTTPS page; **SEC-013**, a potentially permissive script `unsafe-inline` CSP meta declaration; **SEC-014**, potential sensitive credentials in Web Storage using explicit key/value heuristics.
+- Ten deterministic rules: **SEC-005**, JWT-like structure in `localStorage`; **SEC-006**, in `sessionStorage`; **SEC-009**, an HTTP resource reference in an HTTPS document; and **SEC-010**, an external script without a nonempty SRI attribute; **SEC-002**, an applicable `'unsafe-eval'` declaration in CSP meta; **SEC-015**, a declared HTTP form or applicable `formaction` destination on an HTTPS page; **SEC-013**, a potentially permissive script `unsafe-inline` CSP meta declaration; **SEC-014**, potential sensitive credentials in Web Storage using explicit key/value heuristics. **SEC-011 — CSP Ineffective Frame Ancestors**, frame-ancestors declared in an unsupported CSP meta delivery mechanism; **SEC-012 — Invalid Subresource Integrity**, nonempty integrity without a structurally usable supported SHA candidate.
 - Coverage, sanitized evidence, severity, evidence confidence and interpretation confidence, including explicit states when data is unavailable.
 - Offline deterministic recommendations and local semantic retrieval of OWASP excerpts, presented separately. There is no LLM generation.
 - en-US by default and optional pt-BR. Local translations are labeled and the English original remains available. Language preference lasts only for the panel session; changing it does not start a scan or retrieval.
+
+
+**New rules:** SEC-011 observes frame-ancestors in CSP meta and recommends delivery through the Content-Security-Policy response header; it does not inspect headers or establish missing clickjacking protection. SEC-012 accepts structurally usable SHA-256/384/512 candidates, mixed lists and supported tolerant representations; missing/empty integrity belongs to SEC-010. It never fetches resources, hashes scripts or establishes digest/content correspondence, execution or blocking. Severity/evidence/risk are MEDIUM/HIGH/LOW for SEC-011 and LOW/HIGH/LOW for SEC-012. PASSED, FAILED, NOT_APPLICABLE and NOT_EVALUATED preserve coverage and uncertainty.
 
 ### Architecture and privacy
 
 Before consent, the service worker reads only minimal tab, window, document and origin metadata to bind the request to the original page. The scanner does not read storage or DOM before the authorization button. After explicit consent, the worker runs bounded collectors in the original document and validates their responses. Collection minimizes data at the source: storage keys and values, token parts, complete resource/form URLs, form field values and raw CSP policies are not sent as evidence. Sanitized facts are communicated internally between extension components; analyzed data is not transmitted to external services. There is no backend, external database or result storage.
 
-**Chrome Web Store disclosure:** after explicit authorization, the extension inspects `localStorage` and `sessionStorage` values for JWT-compatible structures and potential passwords, API secrets and client secrets using explicit key/value heuristics, and inspects the active page's script, resource, form-destination and CSP meta declarations. It does not read field values or submit forms; only destination scheme/category and CSP meta unsafe-eval/unsafe-inline summaries without raw policy, nonces or hashes are retained. Source-context sanitization precedes any internal transport; raw credentials and sensitive key names are neither transported nor retained, and credentials are not externally validated. It also reads minimal tab, window, document and origin metadata to bind and validate the request. Processing is local; sanitized evidence is communicated only between extension components, and analyzed data is not transmitted externally. See the [Privacy Policy](PRIVACY.md), also published through [GitHub Pages](https://jucieltonsantos.github.io/websentinel-kit/privacy/), for details.
+**Chrome Web Store disclosure:** after explicit authorization, the extension inspects `localStorage` and `sessionStorage` values for JWT-compatible structures and potential passwords, API secrets and client secrets using explicit key/value heuristics, and inspects the active page's script, resource, form-destination and CSP meta declarations. It does not read field values or submit forms; only destination scheme/category and CSP meta unsafe-eval/unsafe-inline summaries without raw policy, nonces or hashes are retained. Source-context sanitization precedes any internal transport; raw credentials and sensitive key names are neither transported nor retained, and credentials are not externally validated. It also reads minimal tab, window, document and origin metadata to bind and validate the request. Processing is local; sanitized evidence is communicated only between extension components, and analyzed data is not transmitted externally. See the [Privacy Policy](PRIVACY.md), and its [public page](https://jucieltonsantos.github.io/websentinel-kit/privacy/), whose update for this version still requires publication authorization, for details.
 
 Retrieval preserves 193 chunks from four OWASP sources and four historical queries; an incremental overlay adds one TLS chunk and two fixed canonical queries. It uses cosine similarity and **Top-K = 3**. No embedding inference runs during a scan, and page data is not used as a query. For SEC-006, *Parent-Child Retrieval* adds the complete parents of retrieved hits as separately labeled context without their own score or a claimed OWASP statement specific to JWT in sessionStorage.
 
@@ -111,7 +121,7 @@ pnpm build
 pnpm test:browser
 ```
 
-Enable developer mode in `chrome://extensions` and load `.output/chrome-mv3` unpacked. Clicking the toolbar icon opens the disclosure; review it and choose **Authorize and start scan** to begin collection. Follow [demo/README.md](demo/README.md) to run the local HTTP/HTTPS fixture, generate a temporary certificate and check the eight rules and both languages. Browser tests use installed Chrome and temporary profiles; instrumented tests do not replace a native user gesture.
+Enable developer mode in `chrome://extensions` and load `.output/chrome-mv3` unpacked. Clicking the toolbar icon opens the disclosure; review it and choose **Authorize and start scan** to begin collection. Follow [demo/README.md](demo/README.md) to run the local HTTP/HTTPS fixture, generate a temporary certificate and check the ten rules and both languages. Browser tests use installed Chrome and temporary profiles; instrumented tests do not replace a native user gesture.
 
 ### Permissions
 
@@ -128,7 +138,7 @@ Only the main document, accessible storage areas and observed references are ana
 
 Code: [MIT](LICENSE). OWASP text and derived translations: **CC-BY-SA-4.0**, with attribution, revision, license and adaptation history in [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). Provenance and the Apache-2.0 license for the embedding model are in [provenance.json](knowledge/model/provenance.json) and [LICENSE.txt](knowledge/model/LICENSE.txt); model weights are not distributed.
 
-V1.2.0 — Client-Side Security: eight implemented rules. Further work requires authorization. Headers, cookies, correlations and generative AI are outside V1.
+V1.3.0 — Security Policy Validation: ten implemented rules; human review approved with documented limitations. Further work requires authorization. Headers, cookies, correlations and generative AI are outside V1.
 
 ### Canonical rule names / Nomes canônicos
 
@@ -139,6 +149,8 @@ V1.2.0 — Client-Side Security: eight implemented rules. Further work requires 
 | SEC-006 | Potential JWT in sessionStorage |
 | SEC-009 | HTTP resource reference in an HTTPS page |
 | SEC-010 | External script without declared SRI |
+| SEC-011 | CSP Ineffective Frame Ancestors |
+| SEC-012 | Invalid Subresource Integrity |
 | SEC-013 | Potential unsafe inline CSP declaration |
 | SEC-014 | Potential sensitive credentials in Web Storage |
 | SEC-015 | Insecure form submission destination |

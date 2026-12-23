@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "frozenOn": "2026-12-18",
+  "criteriaFrozenBeforeRanking": true,
+  "baseIndexSha256": "2214a995c819fa95e9d88f5f155c1687711414698b662903223dfabdd5ecee18",
+  "supplementalIndexSha256": "59d9e92301b9ee68c6e34d58211bdace4e1215c98d3ac5a8e83accf9bed9d06d",
+  "clientSideIndexSha256": "cd9ca68dba04a319293c07c4b5016a5ace82f8364a4f80a7830efc0b46109ae6",
+  "policy": "Relevante somente se o próprio chunk explica a limitação de entrega/remediação de frame-ancestors (SEC-011), ou declaração/manutenção de SRI para scripts de terceiros (SEC-012). Contexto genérico, referência isolada e exemplo de política geral não bastam. Relevância de remediação não prova detalhes normativos do parser nem proteção efetiva. Todos os demais IDs dos 194 chunks são negativos; não revisar rótulos após ranking.",
+  "thresholds": {
+    "hitAt3PerRule": 1,
+    "meanPrecisionAt3": 0.5
+  },
+  "canonical": [
+    {
+      "ruleId": "SEC-011",
+      "query": "Why is frame-ancestors ignored in CSP meta tags, and how should it be delivered in the Content-Security-Policy response header?",
+      "relevantChunkIds": [
+        "csp-014-002",
+        "csp-026-001",
+        "csp-034-001"
+      ],
+      "rationale": "Limite da meta, diretiva ignorada nesse canal e exemplos específicos de framing no header. csp-032-002 é exemplo genérico de política; csp-014-001 só ensina a declarar meta; csp-009-001 dá contexto de ataque, sem resolver entrega. Não constituem suporte específico pelo protocolo."
+    },
+    {
+      "ruleId": "SEC-012",
+      "query": "How should valid SHA-256, SHA-384, or SHA-512 integrity metadata be declared and maintained for third-party scripts?",
+      "relevantChunkIds": [
+        "third-party-js-015-001",
+        "third-party-js-015-002"
+      ],
+      "rationale": "Declaração de metadados com exemplo SHA-384 e manutenção diante de mudanças. Não documentam todos os algoritmos, decoding ou comprimentos; normas do research fundamentam o parser. Contexto genérico de SRI e referência isolada não bastam."
+    }
+  ],
+  "humanReview": "PENDING"
+}

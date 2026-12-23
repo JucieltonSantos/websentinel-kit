@@ -124,5 +124,35 @@
     "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
     "hash": "d49ef5d710231076a306ae46644fe53a058bc0b1b11fb9ea1ae0dbda7a990266",
     "text": "a visibilidade de um objeto a um caminho específico, como ocorre com o atributo path dos cookies HTTP; todos os objetos são compartilhados dentro de uma origem e protegidos pela Política de Mesma Origem. Evite hospedar várias aplicações na mesma origem: todas compartilhariam o mesmo objeto localStorage; use subdomínios diferentes."
+  },
+  "csp-014-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "0b24e99c415706af4c99f973e5c80b9e69f36f262bb8064f2e14d878d47047bc",
+    "text": "Às vezes você não pode usar o header Content-Security-Policy, por exemplo, ao publicar arquivos HTML em uma CDN na qual os headers estão fora do seu controle.\n\nNesse caso, ainda pode usar CSP especificando uma meta tag `http-equiv` na marcação HTML, assim:\n\n```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"...\">\n```"
+  },
+  "csp-034-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "425f3f833d2b24a51c8d6c5bb814870fde1bae38630f22c12f51a59a29f4aaa4",
+    "text": "- Para impedir todo framing do seu conteúdo, use:\n    - `Content-Security-Policy: frame-ancestors 'none';`\n- Para permitir o próprio site, use:\n    - `Content-Security-Policy: frame-ancestors 'self';`\n- Para permitir um domínio confiável, faça o seguinte:\n    - `Content-Security-Policy: frame-ancestors trusted.com;`"
+  },
+  "csp-014-002": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "b2feb55aba8034e1984a5a32295391a956100fe30796d36d612104b3c3ffc00b",
+    "text": "Quase tudo continua sendo suportado, incluindo defesas completas contra XSS. Porém, você não poderá usar [proteções contra framing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors), [sandboxing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/sandbox) ou um [endpoint de registro de violações CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/report-to)."
+  },
+  "csp-020-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "e4cef4046d99ab5d647d328a430332decbb4cca4c5001ab344426567f764e9e1",
+    "text": "Quando scripts inline são necessários, `script-src 'hash_algo-hash'` é outra opção para permitir a execução apenas de scripts específicos.\n\n```text\nContent-Security-Policy: script-src 'sha256-V2kaaafImTjn8RQTWZmF4IfGfQ7Qsqsw9GWaFjzFNPg='\n```\n\nPara obter o hash, veja nas ferramentas de desenvolvedor do Google Chrome violações como esta:"
+  },
+  "csp-031-001": {
+    "sourceId": "csp",
+    "revision": "f9bd7a92563e79f8e2e5c5da727ca0929fe4cd89",
+    "hash": "6ccd43bdb415fde7f7c2de8aef3403b05994c581ee9484b9478f87f2b734b3d6",
+    "text": "```text\nContent-Security-Policy:\n  script-src 'sha256-{HASHED_INLINE_SCRIPT}' 'strict-dynamic';\n  object-src 'none';\n  base-uri 'none';\n```"
   }
 }

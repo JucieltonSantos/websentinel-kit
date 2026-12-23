@@ -14,3 +14,13 @@ export function evaluateIntegrity(facts: ResourceObservation): RuleEvaluation['s
   if (facts.scriptCoverage !== 'COMPLETE') return 'NOT_EVALUATED';
   return applicable.length ? 'PASSED' : 'NOT_APPLICABLE';
 }
+
+// Existence of structural candidates only, never digest/content correspondence.
+export function evaluateInvalidIntegrity(
+  facts: import('../contracts/scan').SRIValidationSummary | undefined,
+  coverage = facts?.status ?? 'UNAVAILABLE',
+): RuleEvaluation['status'] {
+  if (facts?.invalidObserved && facts.status !== 'UNAVAILABLE' && coverage !== 'UNAVAILABLE') return 'FAILED';
+  if (!facts || facts.status !== 'COMPLETE' || coverage !== 'COMPLETE') return 'NOT_EVALUATED';
+  return facts.applicableObserved ? 'PASSED' : 'NOT_APPLICABLE';
+}

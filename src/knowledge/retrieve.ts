@@ -2,7 +2,8 @@ import { z } from 'zod';
 export type KnowledgeRuleId = 'SEC-005' | 'SEC-006' | 'SEC-009' | 'SEC-010';
 export type SupplementalRuleId = 'SEC-002' | 'SEC-015';
 export type ClientSideRuleId = 'SEC-013' | 'SEC-014';
-export type RetrievableRuleId = KnowledgeRuleId | SupplementalRuleId | ClientSideRuleId;
+export type PolicyValidationRuleId = 'SEC-011' | 'SEC-012';
+export type RetrievableRuleId = KnowledgeRuleId | SupplementalRuleId | ClientSideRuleId | PolicyValidationRuleId;
 
 export const canonicalQueries: Record<KnowledgeRuleId, string> = {
   'SEC-005': 'A JWT-like value is present in localStorage and may be accessible to JavaScript. What are the risks?',
@@ -17,6 +18,10 @@ export const supplementalCanonicalQueries: Record<SupplementalRuleId, string> = 
 export const clientSideCanonicalQueries: Record<ClientSideRuleId, string> = {
   'SEC-013': 'How can unsafe-inline in a script CSP be replaced with nonces, hashes, and external scripts or event listeners?',
   'SEC-014': 'Why should passwords, API secrets, and client secrets not be kept in localStorage or sessionStorage accessible to JavaScript?',
+};
+export const policyValidationCanonicalQueries: Record<PolicyValidationRuleId, string> = {
+  'SEC-011': 'Why is frame-ancestors ignored in CSP meta tags, and how should it be delivered in the Content-Security-Policy response header?',
+  'SEC-012': 'How should valid SHA-256, SHA-384, or SHA-512 integrity metadata be declared and maintained for third-party scripts?',
 };
 const digestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const revisionSchema = z.string().regex(/^[a-f0-9]{40}$/);
@@ -59,6 +64,14 @@ const clientSideIndexSchema = z.strictObject({
   }),
 });
 export type ClientSideKnowledgeManifest = { indexSha256: string; baseIndexSha256: string; supplementalIndexSha256: string };
+const policyValidationIndexSchema = z.strictObject({
+  version: z.literal(1), baseIndexSha256: digestSchema, supplementalIndexSha256: digestSchema, clientSideIndexSha256: digestSchema, model: modelSchema,
+  queries: z.strictObject({
+    'SEC-011': z.strictObject({ text: z.literal(policyValidationCanonicalQueries['SEC-011']), vector: vectorSchema }),
+    'SEC-012': z.strictObject({ text: z.literal(policyValidationCanonicalQueries['SEC-012']), vector: vectorSchema }),
+  }),
+});
+export type PolicyValidationKnowledgeManifest = ClientSideKnowledgeManifest & { clientSideIndexSha256: string };
 export type KnowledgeManifest = { indexSha256: string; sources: unknown[]; references: unknown[] };
 export type SupplementalKnowledgeManifest = { indexSha256: string; baseIndexSha256: string; sources: unknown[]; references: unknown[] };
 export type KnowledgeHit = { sourceId: string; revision: string; chunkId: string; section: string; score: number; text: string; title: string; url: string; license: string };
@@ -161,6 +174,35 @@ export async function createClientSideRetriever(
   if (chunks.length !== 194) throw new Error('Unexpected inherited chunk count');
   return ruleId => {
     if (!Object.hasOwn(clientSideCanonicalQueries, ruleId)) throw new Error('Unsupported client-side query');
+    return rankChunks(chunks, sources, queryIndex.queries[ruleId].vector);
+  };
+}
+
+// Independent query-only overlay. v1.2 is pinned, but its query bytes are not
+// needed to rank inherited chunks; failure in that route stays isolated.
+export async function createPolicyValidationRetriever(
+  baseText: string,
+  baseExpected: KnowledgeManifest,
+  supplementalText: string,
+  supplementalExpected: SupplementalKnowledgeManifest,
+  clientSideExpected: ClientSideKnowledgeManifest,
+  queryText: string,
+  queryExpected: PolicyValidationKnowledgeManifest,
+): Promise<(ruleId: PolicyValidationRuleId) => KnowledgeHit[]> {
+  const { index: base, sources } = await loadBaseIndex(baseText, baseExpected);
+  await createSupplementalRetriever(baseText, baseExpected, supplementalText, supplementalExpected);
+  if (queryText.length > 64 * 1024 || await sha256(queryText) !== queryExpected.indexSha256) throw new Error('Policy validation query integrity failure');
+  const queryIndex = policyValidationIndexSchema.parse(JSON.parse(queryText));
+  for (const candidate of [queryExpected, queryIndex, clientSideExpected]) {
+    if (candidate.baseIndexSha256 !== baseExpected.indexSha256 || candidate.supplementalIndexSha256 !== supplementalExpected.indexSha256) throw new Error('Policy validation query ancestry mismatch');
+  }
+  if (queryExpected.clientSideIndexSha256 !== clientSideExpected.indexSha256 || queryIndex.clientSideIndexSha256 !== clientSideExpected.indexSha256 || JSON.stringify(queryIndex.model) !== JSON.stringify(base.model)) throw new Error('Policy validation model or client-side ancestry mismatch');
+  const supplemental = supplementalIndexSchema.parse(JSON.parse(supplementalText));
+  for (const source of supplemental.sources) sources.set(source.sourceId, source);
+  const chunks = [...base.chunks, ...supplemental.chunks];
+  if (chunks.length !== 194) throw new Error('Unexpected inherited chunk count');
+  return ruleId => {
+    if (!Object.hasOwn(policyValidationCanonicalQueries, ruleId)) throw new Error('Unsupported policy validation query');
     return rankChunks(chunks, sources, queryIndex.queries[ruleId].vector);
   };
 }

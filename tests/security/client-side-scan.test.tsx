@@ -16,14 +16,14 @@ function inputs() {
     { ...base, evidenceId: id(7), kind: 'csp-inline', source: 'meta', facts: { context: 'SCRIPT_ATTRIBUTE', declarationObserved: true, effect: 'NO_EFFECTIVE_UNSAFE_INLINE', modifiers: ['NONCE_OR_HASH'] } },
   ];
   const cov = (source: Coverage['source']): Coverage => ({ source, status: 'COMPLETE', reason: 'Observed snapshot', limits: [] });
-  const coverage: Record<V1RuleId, Coverage> = Object.fromEntries(['SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-002', 'SEC-015', 'SEC-013', 'SEC-014'].map(rule => [rule, cov(['SEC-005', 'SEC-006', 'SEC-014'].includes(rule) ? 'storage' : ['SEC-002', 'SEC-013'].includes(rule) ? 'meta' : rule === 'SEC-015' ? 'form' : 'resource')])) as Record<V1RuleId, Coverage>;
+  const coverage: Record<V1RuleId, Coverage> = Object.fromEntries(v1RuleIds.map(rule => [rule, cov(['SEC-005', 'SEC-006', 'SEC-014'].includes(rule) ? 'storage' : ['SEC-002', 'SEC-011', 'SEC-013'].includes(rule) ? 'meta' : rule === 'SEC-015' ? 'form' : 'resource')])) as Record<V1RuleId, Coverage>;
   const findingIds = Object.fromEntries(Object.keys(coverage).map((rule, i) => [rule, id(i + 20)])) as Record<V1RuleId, string>;
   return { evidence, coverage, findingIds };
 }
 describe('eight-rule client-side scan integration', () => {
-  it('emits exactly eight unique evaluations and aggregates both credential areas', () => {
+  it('emits exactly ten unique evaluations and aggregates both credential areas', () => {
     const { evidence, coverage, findingIds } = inputs(); const result = evaluateScan(context, evidence, coverage, findingIds);
-    expect(v1RuleIds).toHaveLength(8); expect(new Set(result.evaluations.map(e => e.ruleId)).size).toBe(8);
+    expect(v1RuleIds).toHaveLength(10); expect(new Set(result.evaluations.map(e => e.ruleId)).size).toBe(10);
     expect(result.findings.map(f => f.ruleId)).toEqual(['SEC-005', 'SEC-006', 'SEC-013', 'SEC-014']);
     expect(result.findings.find(f => f.ruleId === 'SEC-013')).toMatchObject({ severity: 'MEDIUM', evidenceConfidence: 'HIGH', riskConfidence: 'MEDIUM', evidenceIds: [id(6)] });
     expect(result.findings.find(f => f.ruleId === 'SEC-014')).toMatchObject({ severity: 'MEDIUM', evidenceConfidence: 'HIGH', riskConfidence: 'LOW', evidenceIds: [id(4), id(5)] });
@@ -37,7 +37,7 @@ describe('eight-rule client-side scan integration', () => {
     const after = evaluateScan(context, changed, coverage, findingIds);
     const legacy = (result: typeof before) => ({ evaluations: result.evaluations.filter(e => !['SEC-013', 'SEC-014'].includes(e.ruleId)), findings: result.findings.filter(f => !['SEC-013', 'SEC-014'].includes(f.ruleId)) });
     expect(legacy(after)).toEqual(legacy(before));
-    expect(after.evaluations.slice(-2).map(e => e.status)).toEqual(['NOT_EVALUATED', 'NOT_EVALUATED']);
+    expect(after.evaluations.filter(e => ['SEC-013', 'SEC-014'].includes(e.ruleId)).map(e => e.status)).toEqual(['NOT_EVALUATED', 'NOT_EVALUATED']);
   });
   it('does not pass missing credential summaries, partial negatives, or duplicated areas', () => {
     const { evidence, coverage, findingIds } = inputs();

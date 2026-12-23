@@ -3,10 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { inspectStorage, type StorageFacts } from '../../src/collectors/storage';
 import { inspectMetaCsp } from '../../src/collectors/meta-csp';
-import { evaluateUnsafeInline } from '../../src/security/csp';
+import { evaluateFrameAncestors, evaluateUnsafeInline } from '../../src/security/csp';
 import { inspectResources } from '../../src/collectors/resources';
 import { evaluateCredentials, evaluateStorage } from '../../src/security/storage';
-import { evaluateMixedContent, evaluateIntegrity } from '../../src/security/resources';
+import { evaluateInvalidIntegrity, evaluateMixedContent, evaluateIntegrity } from '../../src/security/resources';
 
 // Functional DOM/storage and rule coverage only: this does not validate extension identity.
 test('collects and evaluates the four rules in installed Chrome using controlled fixture resources', async () => {
@@ -37,7 +37,7 @@ test('collects and evaluates the four rules in installed Chrome using controlled
     expect(await page.evaluate<StorageFacts, 'localStorage'>(inspectStorage, 'localStorage')).toMatchObject({ status: 'COMPLETE', jwtLike: false });
     expect(await page.evaluate<StorageFacts, 'sessionStorage'>(inspectStorage, 'sessionStorage')).toMatchObject({ status: 'COMPLETE', jwtLike: false });
     const clean = await page.evaluate(inspectResources);
-    expect(clean).toEqual({ resources: [], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE' });
+    expect(clean).toEqual({ resources: [], resourceCoverage: 'COMPLETE', scriptCoverage: 'COMPLETE', integrityValidation: { applicableObserved: false, invalidObserved: false, status: 'COMPLETE' } });
     expect(await page.evaluate(`(${evaluateMixedContent.toString()})('https', ${JSON.stringify(clean)})`)).toBe('PASSED');
     expect(await page.evaluate(evaluateIntegrity, clean)).toBe('NOT_APPLICABLE');
     await page.goto('http://127.0.0.1:4179/integrity.html');
@@ -83,6 +83,69 @@ test('checks client-side CSP contexts and credential heuristics in native Chrome
     expect(session.credentialClasses).toEqual(['API_SECRET_CANDIDATE', 'CLIENT_SECRET_CANDIDATE']);
     expect(evaluateCredentials([local, session], 'COMPLETE')).toBe('FAILED');
     expect(JSON.stringify([local, session])).not.toMatch(/11111111|aaaaaaaaa|ClientCanary|password|api_key|client_secret|eyJ/);
+    await context.close();
+  } finally { await browser.close(); }
+});
+
+test('validates policy declarations in real Chrome without fetching or hashing the declared scripts', async () => {
+  test.skip(!existsSync('/usr/bin/google-chrome'), 'Installed Chrome unavailable; no download.');
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, timeout: 10000 });
+  try {
+    const context = await browser.newContext();
+    const requests: string[] = [];
+    await context.route('**/*', async route => {
+      requests.push(route.request().url());
+      if (route.request().url() === 'https://127.0.0.1:4443/policy-validation') await route.fulfill({ contentType: 'text/html', body: '<html><head></head><body>Controlled DOM</body></html>' });
+      else await route.abort();
+    });
+    const page = await context.newPage();
+    await page.goto('https://127.0.0.1:4443/policy-validation');
+    const metadata: [string, string][] = [];
+    for (const [algorithm, size] of [[256, 32], [384, 48], [512, 64]]) {
+      const value = Buffer.alloc(size!, 255).toString('base64');
+      for (const representation of [value, value.replace(/=+$/, ''), value.replace(/\//g, '_').replace(/\+/g, '-')]) metadata.push([`sha${algorithm}-${representation}`, 'PASSED']);
+      metadata.push([`sha-${algorithm}-${value}?future=value`, 'PASSED']);
+    }
+    metadata.push(
+      ['sha256-' + 'A'.repeat(42) + 'B=', 'PASSED'],
+      ['sha256-' + 'A'.repeat(43) + '= INVALID', 'PASSED'],
+      ['sha512-AA sha256-' + 'A'.repeat(43) + '=', 'PASSED'],
+      ['SHA256-' + 'A'.repeat(43) + '=', 'FAILED'],
+      ['sha256-!!', 'FAILED'], ['sha256-AAAA', 'FAILED'], ['sha999-AAAA', 'FAILED'],
+      ['sha256-' + 'A'.repeat(43) + '==', 'FAILED'],
+      ['ed25519-AAAA', 'NOT_EVALUATED'], ['sha256-AAAA\vsha256-AAAA', 'NOT_EVALUATED'],
+      ['x'.repeat(16385), 'NOT_EVALUATED'], [Array(257).fill('bad').join(' '), 'NOT_EVALUATED'],
+      ['', 'NOT_APPLICABLE'], [' \n\t', 'NOT_APPLICABLE'],
+    );
+    for (const [integrity, expected] of metadata) {
+      await page.evaluate(value => {
+        document.body.replaceChildren();
+        const script = document.createElement('script');
+        script.type = 'application/json'; script.src = 'https://unrequested.invalid/RAW_URL_CANARY'; script.integrity = value;
+        document.body.append(script);
+      }, integrity);
+      const result = await page.evaluate(inspectResources);
+      expect(evaluateInvalidIntegrity(result.integrityValidation), integrity.slice(0, 100)).toBe(expected);
+      expect(evaluateIntegrity(result)).toBe(expected === 'NOT_APPLICABLE' ? 'FAILED' : 'PASSED');
+      expect(JSON.stringify(result)).not.toMatch(/RAW_URL_CANARY|sha256|sha384|sha512|unrequested/);
+    }
+    for (const [policies, expected] of [
+      [["FRAME-ANCESTORS 'none'", "frame-ancestors 'self'"], 'FAILED'],
+      [["default-src 'self', frame-ancestors 'none'"], 'PASSED'],
+      [["frame-src 'none'; frame-ancestors=none"], 'PASSED'],
+      [["frame-ancestors é; frame-ancestors 'none'"], 'FAILED'],
+      [[], 'NOT_APPLICABLE'],
+      [['x'.repeat(65537)], 'NOT_EVALUATED'],
+    ] as [string[], string][]) {
+      await page.evaluate(values => {
+        document.body.replaceChildren();
+        for (const value of values) { const meta = document.createElement('meta'); meta.httpEquiv = 'Content-Security-Policy'; meta.content = value; document.body.append(meta); }
+      }, policies);
+      const result = await page.evaluate(inspectMetaCsp);
+      expect(evaluateFrameAncestors(result.frameAncestors)).toBe(expected);
+      expect(JSON.stringify(result)).not.toMatch(/frame-ancestors|default-src/);
+    }
+    expect(requests).toEqual(['https://127.0.0.1:4443/policy-validation']);
     await context.close();
   } finally { await browser.close(); }
 });

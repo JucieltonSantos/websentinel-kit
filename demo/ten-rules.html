@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>WebSentinelKit ten-rule local fixture</title><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:4180; frame-ancestors 'self'"></head><body>
+<h1>WebSentinelKit ten-rule local fixture</h1>
+<p>This controlled page stores synthetic JWT-like data in both storage areas and references a local external script without SRI.</p>
+<p>On HTTPS, the declared HTTP resources also demonstrate SEC-009. Resource references do not establish successful loading.</p>
+<p><a href="/clean.html">Clean page</a> · <a href="/integrity.html">Declared SRI control</a></p>
+<p>This HTTPS-only ten-rule demonstration also declares unsafe-inline, potential synthetic password storage, unsafe-eval in CSP meta and an HTTP submitter override. No form is submitted; all values are synthetic.</p>
+<section lang="pt-BR"><h2>Dez regras</h2><p>Em HTTPS, a CSP meta declara unsafe-inline e unsafe-eval, e o storage contém uma possível senha sintética e o controle declara formaction HTTP. Nenhum formulário é enviado; todos os valores são sintéticos.</p></section>
+<form action="/secure-submit" onsubmit="return false">
+<label>Synthetic value / Valor sintético <input name="synthetic-field" value="SYNTHETIC_FORM_VALUE"></label>
+<button type="submit" formaction="http://127.0.0.1:4180/synthetic-submit?synthetic=1">Synthetic submit (disabled by fixture) / Envio bloqueado pela fixture</button>
+</form>
+<img src="http://127.0.0.1:4180/pixel.svg" alt="Controlled local resource" width="24" height="24">
+<section lang="pt-BR"><h2>Demonstração positiva</h2><p>Esta página controlada armazena dados sintéticos com estrutura semelhante a JWT nas duas áreas de armazenamento e referencia um script externo local sem SRI.</p><p>Em HTTPS, as referências HTTP também demonstram SEC-009. Uma referência não comprova carregamento nem exploração.</p></section>
+<script>
+const synthetic = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMifQ.';
+localStorage.removeItem('synthetic-fixture');
+localStorage.setItem('synthetic-local-fixture', synthetic);
+sessionStorage.setItem('synthetic-session-fixture', synthetic);
+// Synthetic-only credential candidate for SEC-014; no external validation.
+localStorage.setItem('account_password', 'SYNTHETIC_DEMO_PASSWORD_120');
+</script>
+<script src="http://127.0.0.1:4180/controlled.js"></script>
+<section><h2>Policy validation / Validação de políticas</h2>
+<p>SEC-011 observes frame-ancestors in the CSP meta; no conclusion about clickjacking defenses. SEC-012 observes an invalid nonempty SRI declaration. Inert external declarations below do not fetch scripts.</p>
+<p>SEC-011 observa frame-ancestors em meta CSP, sem concluir sobre proteção contra clickjacking. SEC-012 observa uma declaração SRI preenchida inválida. As declarações inertes abaixo não buscam scripts.</p>
+</section>
+<script type="application/json" src="http://127.0.0.1:4180/invalid-sri.json" integrity="sha256-invalid"></script>
+<script type="application/json" src="http://127.0.0.1:4180/valid-sri.json" integrity="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= unknown-ignored"></script>
+</body></html>
