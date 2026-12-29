@@ -1,3 +1,4 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Finding } from '../contracts/results';
 import type { Evidence } from '../contracts/scan';
 import { dictionaries, localizeText, recommendation, type Locale } from '../i18n/dictionaries';
@@ -5,6 +6,10 @@ import type { RetrievableRuleId } from '../knowledge/retrieve';
 import type { V1RuleId } from '../security/scanner';
 import type { CompleteState } from './protocol';
 import { RelatedKnowledge } from './related-knowledge';
+import { Overview } from './overview';
+import { RuleDetails } from './rule-details';
+import { evaluationStatuses, findingSeverities, filterRules, presentRules, summarizeAnalysis, type SeverityFilter, type StatusFilter } from './presentation';
+import { createPresentationState, updatePresentationState, type PresentationAction, type PresentationTab } from './presentation-state';
 
 const knowledgeRuleIds = new Set<RetrievableRuleId>(['SEC-002', 'SEC-005', 'SEC-006', 'SEC-009', 'SEC-010', 'SEC-015', 'SEC-013', 'SEC-014', 'SEC-011', 'SEC-012']);
 function hasKnowledge(ruleId: V1RuleId): ruleId is RetrievableRuleId { return knowledgeRuleIds.has(ruleId as RetrievableRuleId); }
@@ -66,7 +71,7 @@ function FindingCard({ finding, evidence, locale }: Readonly<{ finding: Finding;
       <span className="rule-label">{finding.ruleId} · {t.potential}</span>
       <span className={`severity-label severity-${finding.severity.toLowerCase()}`}>{locale === 'pt-BR' ? `${t.severity} ${severity}` : `${severity} ${t.severity}`}</span>
     </div>
-    <h3>{info.title}</h3><p>{localizeText(locale, finding.technicalJustification)}</p>
+    <h3>{info.title}</h3><h4>{t.potentialRisk}</h4><p>{localizeText(locale, finding.technicalJustification)}</p>
     <p><strong>{t.confidence}</strong> {t.evidence} {t[finding.evidenceConfidence]}; {t.interpretation} {t[finding.riskConfidence]}.</p>
     <h4>{t.sanitized}</h4>
     {finding.evidenceIds.slice(0, 3).map(id => { const item = evidence.find(entry => entry.evidenceId === id); return item ? <EvidenceSummary key={id} item={item} locale={locale} /> : null; })}
@@ -83,21 +88,69 @@ function FindingCard({ finding, evidence, locale }: Readonly<{ finding: Finding;
 }
 
 export function Results({ state, locale = 'en-US' }: Readonly<{ state: CompleteState; locale?: Locale }>) {
-  const { result, evidence } = state; const t = dictionaries[locale];
+  // A new accepted scan gets a new presentation boundary; locale changes keep it mounted.
+  return <ResultPresentation key={state.result.context.scanId} state={state} locale={locale} />;
+}
+
+function ResultPresentation({ state, locale }: Readonly<{ state: CompleteState; locale: Locale }>) {
+  const { result, evidence } = state;
+  const t = dictionaries[locale];
+  const id = useId();
+  const rules = useMemo(() => presentRules(result), [result]);
+  const summary = useMemo(() => summarizeAnalysis(result), [result]);
+  const knownIds = useMemo(() => rules.map(rule => rule.ruleId), [rules]);
+  const [presentation, setPresentation] = useState(() => createPresentationState(result.context.scanId));
+  const focusRule = useRef<string | null>(null);
+  const dispatch = (action: PresentationAction) => setPresentation(current => updatePresentationState(current, action, knownIds));
+  const visibleIds = new Set(filterRules(rules, presentation.severityFilter, presentation.statusFilter).map(rule => rule.ruleId));
+  useEffect(() => {
+    if (!focusRule.current) return;
+    const target = document.getElementById(`rule-${focusRule.current}`);
+    focusRule.current = null;
+    target?.focus();
+    target?.scrollIntoView({ block: 'nearest' });
+  }, [presentation]);
+  function selectFinding(ruleId: string) {
+    focusRule.current = ruleId;
+    dispatch({ type: 'select', ruleId });
+  }
+  function changeTab(tab: PresentationTab, focus = false) {
+    dispatch({ type: 'tab', tab });
+    if (focus) document.getElementById(`${id}-${tab}-tab`)?.focus();
+  }
   return <>
-    <p>{t.origin}: <strong>{result.context.origin ?? t.unavailable}</strong></p>
+    <p className="result-origin">{t.origin}: <strong>{result.context.origin ?? t.unavailable}</strong></p>
     {result.incomplete && <p className="notice">{t.incomplete}</p>}
-    <div className="evaluations">{result.evaluations.map(evaluation => <article className="rule" key={evaluation.ruleId}>
-      <div className="row"><strong>{evaluation.ruleId}</strong><span className={`badge ${evaluation.status.toLowerCase()}`}>{t[evaluation.status]}</span></div>
-      <h3>{recommendation(locale, evaluation.ruleId as V1RuleId).title}</h3>
-      <p>{localizeText(locale, evaluation.reason)}</p>
-      {evaluation.ruleId === 'SEC-013' && evaluation.evidenceIds.map(id => { const item = evidence.find(entry => entry.evidenceId === id); return item?.kind === 'csp-inline' ? <EvidenceSummary key={id} item={item} locale={locale} /> : null; })}
-      <small>{t.coverage}: {t[evaluation.coverage.status]} · {localizeText(locale, evaluation.coverage.reason)}</small>
-      {evaluation.coverage.limits.length > 0 && <details><summary>{t.limits}</summary><ul>{evaluation.coverage.limits.map(limit => <li key={limit}>{localizeText(locale, limit)}</li>)}</ul></details>}
-    </article>)}</div>
-    <h3 className="section-title">{t.findings} ({result.findings.length})</h3>
-    {result.findings.length === 0 && <p>{t.noFindings}</p>}
-    {result.findings.map(finding => <FindingCard key={finding.findingId} finding={finding} evidence={evidence} locale={locale} />)}
+    <div className="result-tabs" role="tablist" aria-label={t.resultNavigation}>
+      {(['overview', 'details'] as const).map((tab, index) => <button type="button" role="tab" key={tab} id={`${id}-${tab}-tab`} aria-controls={`${id}-${tab}-panel`} aria-selected={presentation.activeTab === tab} tabIndex={presentation.activeTab === tab ? 0 : -1} onClick={() => changeTab(tab)} onKeyDown={event => {
+        let next: PresentationTab | undefined;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = index === 0 ? 'details' : 'overview';
+        else if (event.key === 'Home') next = 'overview';
+        else if (event.key === 'End') next = 'details';
+        if (next) { event.preventDefault(); changeTab(next, true); }
+      }}>{t[tab]}</button>)}
+    </div>
+    <div role="tabpanel" id={`${id}-overview-panel`} aria-labelledby={`${id}-overview-tab`} hidden={presentation.activeTab !== 'overview'}>
+      <Overview summary={summary} findings={result.findings} locale={locale} onSelect={selectFinding} />
+    </div>
+    <div role="tabpanel" id={`${id}-details-panel`} aria-labelledby={`${id}-details-tab`} hidden={presentation.activeTab !== 'details'}>
+      <div className="result-filters">
+        <div className="filter-field"><label htmlFor={`${id}-severity`}>{t.filterSeverity}</label><select id={`${id}-severity`} value={presentation.severityFilter} onChange={event => dispatch({ type: 'severity', severity: event.target.value as SeverityFilter })}>
+          <option value="ALL">{t.allSeverities}</option>{findingSeverities.map(severity => <option key={severity} value={severity}>{t[severity]}</option>)}
+        </select></div>
+        <div className="filter-field"><label htmlFor={`${id}-status`}>{t.filterStatus}</label><select id={`${id}-status`} value={presentation.statusFilter} onChange={event => dispatch({ type: 'status', status: event.target.value as StatusFilter })}>
+          <option value="ALL">{t.allStatuses}</option>{evaluationStatuses.map(status => <option key={status} value={status}>{t[status]}</option>)}
+        </select></div>
+        <button type="button" className="clear-filters" onClick={() => dispatch({ type: 'clear' })}>{t.clearFilters}</button>
+      </div>
+      <RuleDetails rules={rules} visibleRuleIds={visibleIds} expandedRuleIds={presentation.expandedRuleIds} locale={locale} onToggle={ruleId => dispatch({ type: 'toggle', ruleId })} onBulk={expanded => dispatch({ type: 'bulk', ruleIds: [...visibleIds], expanded })} renderBody={({ evaluation, findings }) => <>
+        <p>{localizeText(locale, evaluation.reason)}</p>
+        {evaluation.ruleId === 'SEC-013' && evaluation.evidenceIds.map(evidenceId => { const item = evidence.find(entry => entry.evidenceId === evidenceId); return item?.kind === 'csp-inline' ? <EvidenceSummary key={evidenceId} item={item} locale={locale} /> : null; })}
+        <small>{t.coverage}: {t[evaluation.coverage.status]} · {localizeText(locale, evaluation.coverage.reason)}</small>
+        {evaluation.coverage.limits.length > 0 && <details><summary>{t.limits}</summary><ul>{evaluation.coverage.limits.map(limit => <li key={limit}>{localizeText(locale, limit)}</li>)}</ul></details>}
+        {findings.map(finding => <FindingCard key={finding.findingId} finding={finding} evidence={evidence} locale={locale} />)}
+      </>} />
+    </div>
     <details className="limitations"><summary>{t.analysisLimits}</summary><ul>{result.limitations.map(limit => <li key={limit}>{localizeText(locale, limit)}</li>)}</ul><p>{t.bundled}</p></details>
   </>;
 }

@@ -81,7 +81,7 @@ function App() {
       setResult({ phase: 'INTERRUPTED', reason: 'CONNECTION_LOST' });
     }
   }
-  return <main className="app">
+  return <main className={displayed ? 'app has-results' : 'app'}>
     <header className="brand">
       <img className="brand-icon" src="/icons/websentinelkit-48.png" width="40" height="40" alt="" aria-hidden="true" />
       <div className="brand-copy"><h1>WebSentinelKit</h1><p>Detect. Understand. Secure.</p></div>

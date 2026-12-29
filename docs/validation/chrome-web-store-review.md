@@ -1,6 +1,18 @@
-# Chrome Web Store review preparation — WebSentinelKit 1.3.0
+# Chrome Web Store review preparation — WebSentinelKit 1.3.1
 
-## v1.3.0 disclosure / divulgação
+## v1.3.1 — User Experience Improvements
+
+Prepared locally on 2026-12-28; T001–T006 and human visual review approved. **511 automated tests** (498 Vitest + 13 Playwright/Chrome). See [release-1.3.1.md](release-1.3.1.md) for final checks and the package checksum. No store submission or publication has been performed.
+
+Listing update (EN): Overview opens by default with consolidated status/severity indicators, a native CSS chart and compact findings. Details shows ten cards collapsed by default, individual/visible-card bulk expansion/collapse, severity/status filters and direct navigation from each finding. Sticky tabs, keyboard/focus, contrast and responsive 320px/420px layouts retain the original binocular logo and dark theme. Language changes preserve expansion and filters. Visual interactions do not initiate additional collection or semantic retrieval. Ten rules, 194 OWASP chunks, ten queries, four permissions and zero host permissions remain unchanged.
+
+Atualização da descrição (PT): Resumo abre por padrão, com indicadores consolidados por status/severidade, gráfico CSS nativo e achados compactos. Detalhes mostra dez cards recolhidos por padrão, expansão/recolhimento individual e coletivo dos visíveis, filtros por severidade/status e navegação direta de cada achado. Abas acessíveis durante rolagem, teclado/foco, contraste e layout em 320px/420px preservam binóculos e tema escuro. Troca de idioma mantém expansão e filtros. Interações visuais não iniciam coleta ou recuperação semântica adicional. Dez regras, 194 chunks OWASP, dez queries, quatro permissões e zero hosts preservados.
+
+This is a presentation-only release. PRIVACY.md remains byte-for-byte unchanged, and the collection/Data Usage disclosures below are preserved; no new data handling, permissions, dependency or persistence was introduced. Existing publication-time checks remain pending until authorized. Esta release altera somente apresentação; política e declarações de coleta permanecem sem mudança, sem novas permissões, dependências, persistência ou tratamento de dados.
+
+Reviewer UX procedure: after explicit consent, verify Overview with ten checks/ten findings (eight MEDIUM and two LOW on ten-rules.html); switch to Details and confirm all cards are collapsed. Check both filters, expand/collapse visible cards and select a finding in Overview to open only its detail. Switch EN/PT, inspect original English OWASP excerpts, navigate by keyboard and inspect 320px/420px. A new authorized valid scan must reset presentation; navigation/context invalidation must discard old results. PASSED, FAILED, NOT_APPLICABLE and NOT_EVALUATED retain distinct meanings; no security score or exploitability claim is added.
+
+## Preserved v1.3.0 disclosure / divulgação preservada
 
 After explicit consent, bounded collectors apply explicit key/value heuristics to potential passwords, API secrets and client secrets in Web Storage, and inspect contextual unsafe-inline CSP meta declarations as well as declared form actions/applicable submitter overrides and CSP meta source lists. They do not read form field values, submit forms, inspect HTTP headers or infer a combined effective CSP. Only destination scheme/category, credential categories and normalized CSP summaries leave collectors; full destinations, queries, policy text and nonces are omitted. The manifest still has the same four permissions and no host permissions. Sanitization in the origin context precedes any internal transport. Raw credentials, sensitive key names, nonces and hashes are not transported or retained; credentials are not externally validated. This document prepares review; it does not submit or publish anything.
 
@@ -87,7 +99,7 @@ Expected results for the ten-rule HTTPS fixture (automated Chrome coverage and m
 | SEC-011 — CSP Ineffective Frame Ancestors | `FAILED` |
 | SEC-012 — Invalid Subresource Integrity | `FAILED` |
 
-Check that the panel presents exactly ten evaluations, the current origin, coverage/limitations, and findings with the expected severity/confidence and deterministic recommendation. Expect ten findings and 30 semantic excerpts, in addition to SEC-006 parent contexts. Evidence must not expose raw integrity/digests/options, storage keys/values, token parts, full resource URLs, query strings, form field values, CSP policy text/nonces/hashes, raw credentials, sensitive keys, script bodies, or page HTML. These outcomes are potential-risk findings, not proof of exploitation.
+Check Overview for totals/statuses/severities, then open Details and expand the visible cards to inspect exactly ten evaluations, the current origin, coverage/limitations, and findings with the expected severity/confidence and deterministic recommendation. Expect ten findings and 30 semantic excerpts, in addition to SEC-006 parent contexts. Evidence must not expose raw integrity/digests/options, storage keys/values, token parts, full resource URLs, query strings, form field values, CSP policy text/nonces/hashes, raw credentials, sensitive keys, script bodies, or page HTML. These outcomes are potential-risk findings, not proof of exploitation.
 
 ### 3. Check clean and SRI-control pages
 
@@ -106,7 +118,7 @@ The fixture's clean/control pages remove only its named synthetic storage entrie
 
 ### 4. Check language and local knowledge
 
-Use the EN/PT selector in the disclosure and Side Panel. Confirm that labels and the original-text control work and that changing the language does not authorize or start a scan. After authorization and page load, recommendations and packaged OWASP retrieval should work offline; opening an OWASP source link requires ordinary browser network access. No remote analysis service is needed.
+Use the EN/PT selector in the disclosure and Side Panel. In Details, expand the target card before inspecting its OWASP excerpts; expansion/filters must survive language changes. Confirm that labels and the original-text control work and that changing the language does not authorize or start a scan. After authorization and page load, recommendations and packaged OWASP retrieval should work offline; opening an OWASP source link requires ordinary browser network access. No remote analysis service is needed.
 
 ### 5. Reviewer boundaries
 
@@ -120,6 +132,6 @@ Use the EN/PT selector in the disclosure and Side Panel. Confirm that labels and
 
 For detailed fixture behavior, see [`demo/README.md`](../../demo/README.md). For privacy questions, use the public contact channel in [`PRIVACY.md`](../../PRIVACY.md) and do not submit sensitive information.
 
-## Release evidence
+## Historical v1.3.0 release evidence / evidências históricas
 
 See [release-1.3.0.md](release-1.3.0.md) for final checks and package checksum; [release-1.2.0.md](release-1.2.0.md) and the feature validation retain historical timeout failures and separate rerun evidence. Human review is APPROVED WITH DOCUMENTED LIMITATIONS on 2026-12-23. New-query Hit@3 is 100%; mean Precision@3 is 50%, with SEC-012 individual precision 1/3 and two nonrelevant CSP hits retained. Parser norms are separate from these retrieved excerpts. Publication, the hosted privacy update and store submission have not been performed. SEC-013/014 are heuristic/declarative observations, not validated secrets, whole-policy authorization or exploitable XSS. Header CSP and style-only inline CSP remain outside scope. The three SEC-014 semantic hits share one OWASP Local Storage section; chunk-boundary limits remain. Public policy deployment, live Dashboard answers and store approval still require the publication step.

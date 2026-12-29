@@ -1,3 +1,4 @@
+import { showAllDetails } from './helpers/results';
 import { chromium, expect, test } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -67,6 +68,7 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
       await panel.setViewportSize({ width: 420, height: 900 });
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);
       await panel.setViewportSize({ width: 420, height: 900 });
@@ -121,6 +123,7 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
       await expect(panel.getByRole('button', { name: 'Português', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await expect(panel.locator('html')).toHaveAttribute('lang', 'pt-BR');
       await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.getByText('Tradução para português pelo WebSentinelKit; não é tradução oficial da OWASP.')).toHaveCount(14);
       await expect(panel.locator('.knowledge-excerpt').first()).toContainText('html5-006-002');
       await panel.setViewportSize({ width: 320, height: 900 });
@@ -153,6 +156,7 @@ test('retrieves packaged knowledge after bilingual explicit consent in installed
         expect(await panel.evaluate(() => (globalThis as typeof globalThis & { __wskIndexReads: unknown[] }).__wskIndexReads)).toEqual([]);
         await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
         await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+        await showAllDetails(panel);
         await expect(panel.locator('.finding')).toHaveCount(4);
       await expect(panel.getByText('Related knowledge is unavailable. The deterministic analysis and offline recommendation above remain available.')).toHaveCount(4);
       await expect(panel.getByText('Recommendation · Offline deterministic', { exact: true })).toHaveCount(4);
@@ -226,6 +230,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await expect(panel.locator('.finding')).toHaveCount(0);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.rule')).toHaveCount(10);
       await expect(panel.locator('.finding')).toHaveCount(2);
       for (const ruleId of ['SEC-002', 'SEC-015']) {
@@ -265,6 +270,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       expect(reads.every(read => read.status === 200 && read.url.startsWith(`chrome-extension://${id}/assets/`))).toBe(true);
       await panel.getByRole('button', { name: 'Português', exact: true }).click();
       await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.getByText('Tradução para português pelo WebSentinelKit; não é tradução oficial da OWASP.')).toHaveCount(6);
       for (const row of evaluation.results) {
         const excerpts = panel.locator('.finding').filter({ hasText: row.ruleId }).locator('.knowledge-excerpt');
@@ -302,6 +308,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
       await panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true }).click();
       await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.rule .badge.failed')).toHaveCount(8);
       await expect(panel.locator('.finding')).toHaveCount(8);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(24);
@@ -318,6 +325,7 @@ test('retrieves both new rules offline after consent without transporting synthe
         await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
         await panel.getByRole('button', { name: 'Autorizar e iniciar análise', exact: true }).click();
         await expect(panel.getByText('Análise concluída', { exact: true })).toBeVisible();
+        await showAllDetails(panel);
         await expect(panel.locator('.rule')).toHaveCount(10);
         for (const ruleId of ['SEC-011', 'SEC-012']) {
           const rule = panel.locator('.rule').filter({ has: panel.getByText(ruleId, { exact: true }) });
@@ -349,6 +357,7 @@ test('retrieves both new rules offline after consent without transporting synthe
       await cdp.send('Extensions.triggerAction', { id, targetId: target!.targetId });
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.rule')).toHaveCount(10);
       await expect(panel.locator('.finding')).toHaveCount(10);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(24);

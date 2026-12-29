@@ -1,3 +1,29 @@
+# WebSentinelKit v1.3.1 — User Experience Improvements
+
+Preparação local autorizada em 2026-12-28; T001–T006 concluídas e aceite visual humano aprovado. Sem staging, commit, push, tag, publicação ou submissão à Chrome Web Store.
+
+## Português brasileiro
+
+- Nova aba **Resumo**, padrão após análise válida, com indicadores consolidados por status e severidade, gráfico CSS nativo e lista compacta de achados reais.
+- Nova aba **Detalhes**, com dez cards recolhidos por padrão, expansão individual/coletiva dos visíveis e filtros combinados de severidade/status.
+- Navegação direta do achado ao detalhe, abrindo somente o card correspondente. Abas/filtros não repetem análise, coleta ou recuperação; expansão/filtros permanecem na troca EN/PT e reiniciam em novo scan válido.
+- Binóculos e tema escuro mantidos; abas acessíveis durante rolagem, teclado/foco e contraste verificados em EN/PT, 320px/420px e zoom 200%, sem overflow horizontal ou áreas de rolagem aninhadas adicionais.
+- **511 testes automatizados: 498 Vitest + 13 Playwright/Chrome**; 28 novos, 483 históricos preservados. [Validação, ZIP e checksum](docs/validation/release-1.3.1.md).
+- Dez regras, 194 chunks OWASP, dez queries, quatro permissões e zero hosts preservados. Nenhuma dependência, persistência, alteração de motor/contratos/sanitização/consentimento ou corpus/embeddings/rankings/scores. NOT_APPLICABLE/NOT_EVALUATED não são aprovados; riscos potenciais não são vulnerabilidades confirmadas.
+- Política de privacidade e declarações de coleta preservadas. Limitações semânticas e histórico de timeouts das versões anteriores permanecem documentados; não são declarados corrigidos por esta atualização de interface.
+
+## English
+
+- New **Overview** tab, selected after a valid completed analysis, with consolidated status/severity indicators, native CSS chart and compact list derived from real findings.
+- New **Details** tab with ten cards collapsed by default, individual/visible-card bulk expansion and collapse, and combined severity/status filters.
+- Direct finding-to-detail navigation opens only the corresponding card. Tabs/filters do not repeat analysis, collection or retrieval; EN/PT changes preserve filters/expansion, while a new valid scan resets them.
+- Original binocular logo and dark theme retained; sticky tabs, keyboard/focus and contrast verified at 320px/420px in EN/PT and 200% zoom without horizontal overflow or additional nested scrolling.
+- **511 automated tests: 498 Vitest + 13 Playwright/Chrome**; 28 new tests preserve the previous 483. [Validation, ZIP and checksum](docs/validation/release-1.3.1.md).
+- Ten rules, 194 OWASP chunks, ten queries, four permissions and zero host permissions remain unchanged. No new dependency or persistence; no changes to the scanner, security contracts, sanitization, consent, corpus, embeddings, rankings or scores. Inapplicable/unevaluated checks are not passed checks, and potential risks are not confirmed vulnerabilities.
+- Privacy policy and collection disclosures remain unchanged. Prior semantic limitations and timeout history remain documented. Prepared locally; publication and store submission have not been authorized or performed.
+
+---
+
 # WebSentinelKit v1.3.0 — Security Policy Validation
 
 Preparada localmente em 2026-12-23. **APPROVED WITH DOCUMENTED LIMITATIONS** pelo responsável; seis tarefas concluídas. Sem staging, commit, push, tag, publicação ou submissão à Chrome Web Store.

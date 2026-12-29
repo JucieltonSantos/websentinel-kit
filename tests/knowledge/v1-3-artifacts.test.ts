@@ -26,9 +26,10 @@ describe('v1.3 frozen semantic increment', () => {
     for (const [path, digest] of Object.entries(freeze.historicalFiles)) {
       const text = read(path);
       if (path === 'package.json') {
-        expect(JSON.parse(text).version).toBe('1.3.0');
+        // The v1.3.1 release authorizes only another version bump; keep the v1.3 ledger immutable.
+        expect(JSON.parse(text).version).toBe('1.3.1');
         expect(manifest.authorizedHistoricalChanges['package.json']).toMatchObject({ fromVersion: '1.2.0', toVersion: '1.3.0', approvedOn: '2026-12-23', change: 'version only', baselineSha256: digest });
-        expect(hash(text.replace('"version": "1.3.0"', '"version": "1.2.0"'))).toBe(digest);
+        expect(hash(text.replace('"version": "1.3.1"', '"version": "1.2.0"'))).toBe(digest);
       } else expect(hash(text)).toBe(digest);
     }
     expect(evaluation.historicalFilesPreserved).toBe(38);

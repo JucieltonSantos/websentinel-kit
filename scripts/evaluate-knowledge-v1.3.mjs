@@ -23,9 +23,9 @@ for (const [path, digest] of Object.entries(freeze.historicalFiles)) {
   const text = await read(path);
   if (hash(text) === digest) { historicalFilesPreserved++; continue; }
   const change = authorizedHistoricalChanges?.[path];
-  // The release approval allows only the package version bump. Keep the
-  // pre-ranking ledger immutable and prove every other package byte unchanged.
-  if (path !== 'package.json' || change?.fromVersion !== '1.2.0' || change.toVersion !== '1.3.0' || change.approvedOn !== '2026-12-23' || change.change !== 'version only' || change.baselineSha256 !== digest || manifest.humanReviewRecord?.decision !== 'APPROVED' || JSON.parse(text).version !== '1.3.0' || hash(text.replace('"version": "1.3.0"', '"version": "1.2.0"')) !== digest) throw new Error(`Historical bytes changed without strict release authorization: ${path}`);
+  // The v1.3.1 release approval allows only the current package version bump.
+  // Keep the v1.3 approval record/ledger immutable and prove every other byte unchanged.
+  if (path !== 'package.json' || change?.fromVersion !== '1.2.0' || change.toVersion !== '1.3.0' || change.approvedOn !== '2026-12-23' || change.change !== 'version only' || change.baselineSha256 !== digest || manifest.humanReviewRecord?.decision !== 'APPROVED' || JSON.parse(text).version !== '1.3.1' || hash(text.replace('"version": "1.3.1"', '"version": "1.2.0"')) !== digest) throw new Error(`Historical bytes changed without strict release authorization: ${path}`);
 }
 const translations = await json('src/i18n/owasp-pt.json');
 if (hash(JSON.stringify(Object.fromEntries(freeze.historicalTranslations.entryIds.map(id => [id, translations[id]])))) !== freeze.historicalTranslations.sha256) throw new Error('Historical translations changed');

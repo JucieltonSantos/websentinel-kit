@@ -27,3 +27,23 @@ describe('scanner results UI', () => {
     expect(output).not.toContain('Offline deterministic');
   });
 });
+
+describe('tabbed results', () => {
+  it('selects overview by default and leaves all ten rule bodies collapsed', () => {
+    const output = renderToStaticMarkup(<Results state={completeState()} />);
+    expect(output).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>Overview/);
+    expect(output).toMatch(/role="tabpanel"[^>]*hidden=""/);
+    expect(output.match(/data-rule-id=/g)).toHaveLength(10);
+    expect(output.match(/aria-expanded="false"/g)).toHaveLength(10);
+    expect(output).not.toContain(' open=""');
+  });
+  it('keeps existing evidence, two confidence dimensions and guidance mounted in both locales', () => {
+    for (const locale of ['en-US', 'pt-BR'] as const) {
+      const output = renderToStaticMarkup(<Results state={completeState()} locale={locale} />);
+      expect(output).toContain(locale === 'en-US' ? 'Sanitized evidence' : 'Evidência sanitizada');
+      expect(output).toContain(locale === 'en-US' ? 'risk interpretation low' : 'interpretação do risco baixa');
+      expect(output).toContain(locale === 'en-US' ? 'Potential risk' : 'Risco potencial');
+      expect(output).toContain('class="related-knowledge"');
+    }
+  });
+});

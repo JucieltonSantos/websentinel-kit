@@ -1,3 +1,4 @@
+import { showAllDetails } from './helpers/results';
 import { chromium, expect, test } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -232,6 +233,7 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       expect(await panel.evaluate(() => (globalThis as any).privacyFetches)).toEqual([]);
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(18);
       const panelData = await panel.evaluate(() => ({ messages: (globalThis as any).privacyMessages, fetches: (globalThis as any).privacyFetches, text: document.body.innerText }));
       const workerData = await worker.evaluate(() => ({ logs: (globalThis as any).privacyLogs, fetches: (globalThis as any).privacyFetches, returns: (globalThis as any).privacyReturns }));
@@ -310,6 +312,7 @@ test('checks synthetic canaries at worker, port, storage and retrieval boundarie
       await expect(panel.getByRole('button', { name: 'Authorize and start scan', exact: true })).toBeVisible();
       await panel.getByRole('button', { name: 'Authorize and start scan', exact: true }).click();
       await expect(panel.getByText('Analysis complete', { exact: true })).toBeVisible();
+      await showAllDetails(panel);
       await expect(panel.locator('.rule')).toHaveCount(10);
       await expect(panel.locator('.finding')).toHaveCount(6);
       await expect(panel.locator('.knowledge-excerpt')).toHaveCount(12);

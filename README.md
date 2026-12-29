@@ -1,18 +1,25 @@
-# WebSentinelKit v1.3.0 — Security Policy Validation
+# WebSentinelKit v1.3.1 — User Experience Improvements
 
-**Versão preparada localmente em 2026-12-23:** dez regras, 194 chunks OWASP e dez queries canônicas. Revisão humana **APPROVED WITH DOCUMENTED LIMITATIONS**: Hit@3 de 100% por query nova e Precision@3 média de 50%; SEC-012 mantém dois hits CSP não relevantes e precisão individual de 1/3. [Revisão integral](knowledge/v1.3/REVIEW.md) · [Validação da versão](docs/validation/release-1.3.0.md). Publicação ainda não autorizada.
+**Versão preparada localmente em 2026-12-28:** novas abas Resumo/Detalhes, indicadores consolidados, cards recolhidos, filtros e navegação direta; **511 testes automatizados**. T001–T006 concluídas e aceite visual humano aprovado. Dez regras, 194 chunks OWASP, dez queries e quatro permissões sem hosts preservados. [Validação da release](docs/validation/release-1.3.1.md). Sem publicação ou submissão à loja.
 
-**Prepared locally on 2026-12-23:** ten rules, 194 OWASP chunks and ten canonical queries. Human review **APPROVED WITH DOCUMENTED LIMITATIONS**: 100% Hit@3 per new query and 50% mean Precision@3; SEC-012 retains two nonrelevant CSP hits and individual precision of 1/3. No release publication or store submission has been performed.
+**Prepared locally on 2026-12-28:** new Overview/Details tabs, consolidated indicators, collapsed cards, filters and direct navigation; **511 automated tests**. T001–T006 completed with human visual approval. Ten rules, 194 OWASP chunks, ten queries and four permissions without host permissions are preserved. Publication and store submission remain pending authorization.
+
+A revisão semântica da v1.3.0 permanece **APPROVED WITH DOCUMENTED LIMITATIONS**: Hit@3 de 100% por query incremental, Precision@3 média de 50% e precisão individual SEC-012 de 1/3 com dois hits CSP não relevantes. A v1.3.1 não reavalia nem altera esses resultados. / The v1.3.0 semantic review remains **APPROVED WITH DOCUMENTED LIMITATIONS**: 100% Hit@3 per incremental query, 50% mean Precision@3 and SEC-012 precision of 1/3 with two nonrelevant CSP hits. Version 1.3.1 does not change these results. [Revisão / Review](knowledge/v1.3/REVIEW.md) · [Histórico / History](docs/validation/release-1.3.0.md).
 
 ![WebSentinelKit geometric binocular symbol](public/icons/websentinelkit-128.png)
 
-[Português](#português) · [English](#english) · [release notes / notas das versões 1.3.0, 1.2.0, 1.1.0, 1.0.1 e 1.0.0](RELEASE_NOTES.md)
+[Português](#português) · [English](#english) · [release notes / notas das versões 1.3.1, 1.3.0, 1.2.0, 1.1.0, 1.0.1 e 1.0.0](RELEASE_NOTES.md)
 
 ## Português
 
 WebSentinelKit é uma extensão Chrome de código aberto para análise passiva e local de riscos potenciais em aplicações web. O ícone abre o Side Panel; antes da coleta, o painel divulga os dados e pede autorização explícita. Findings não comprovam exploração nem vulnerabilidades confirmadas.
 
 ### Funcionalidades
+
+- **Resumo por padrão:** total de verificações e achados, quatro status separados (PASSED, FAILED, NOT_APPLICABLE e NOT_EVALUATED), distribuição por severidade em gráfico CSS e lista compacta de achados. Inaplicáveis/não avaliadas não são aprovadas; não há score artificial de segurança.
+- **Detalhes:** dez cards recolhidos por padrão, expansão individual ou de todos os visíveis, filtros combinados por severidade/status e clique no achado para abrir exclusivamente seu detalhe.
+- Layout compacto com binóculos e tema escuro preservados, abas acessíveis durante rolagem, teclado/foco e validação em 320px/420px, EN/PT e zoom de 200%, sem overflow horizontal ou rolagem interna adicional. Trocar abas/filtros/idioma não repete análise, coleta ou recuperação; filtros/expansão sobrevivem à troca de idioma.
+- **511 testes automatizados:** 498 Vitest e 13 Playwright/Chrome, preservando os 483 anteriores. [Evidências e pacote](docs/validation/release-1.3.1.md).
 
 - Dez regras determinísticas: **SEC-005** estrutura semelhante a JWT em `localStorage`; **SEC-006** em `sessionStorage`; **SEC-009** referência HTTP em documento HTTPS; **SEC-010** script externo sem atributo SRI preenchido; **SEC-002** declaração `'unsafe-eval'` aplicável em CSP meta; **SEC-015** destino HTTP declarado em formulário ou `formaction` aplicável em página HTTPS; **SEC-013** declaração CSP meta `unsafe-inline` potencialmente permissiva para scripts; **SEC-014** possíveis credenciais sensíveis em Web Storage por heurísticas explícitas de chave e valor. **SEC-011 — CSP Ineffective Frame Ancestors:** diretiva frame-ancestors em meta, canal que não a suporta; **SEC-012 — Invalid Subresource Integrity:** integrity não vazio sem candidato SHA suportado estruturalmente utilizável.
 - Cobertura, evidência sanitizada, severidade, confiança da evidência e confiança da interpretação, com estados explícitos inclusive para ausência de dados.
@@ -72,13 +79,18 @@ São analisados apenas documento principal, áreas de storage acessíveis e refe
 
 Código: [MIT](LICENSE). Textos e traduções derivadas da OWASP: **CC-BY-SA-4.0**, com atribuições, revisão, licença e histórico de adaptações em [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). A procedência e a licença Apache-2.0 do modelo usado para os vetores estão em [MODEL-PROVENANCE.json](knowledge/model/provenance.json) e [LICENSE.txt](knowledge/model/LICENSE.txt); pesos do modelo não são distribuídos.
 
-V1.3.0 — Security Policy Validation: dez regras implementadas e revisão humana aprovada com limitações; publicação depende de autorização. Cabeçalhos, cookies, correlações e geração por IA não fazem parte da V1.
+V1.3.1 — User Experience Improvements: melhorias exclusivamente de apresentação, com aceite visual humano e dez regras preservadas; publicação depende de autorização. Cabeçalhos, cookies, correlações e geração por IA não fazem parte da V1.
 
 ## English
 
 WebSentinelKit is an open-source Chrome extension for passive, local analysis of potential web application security risks. The toolbar icon opens the Side Panel; before collection, the panel discloses the data handling and requests explicit authorization. Findings do not prove exploitation or confirmed vulnerabilities.
 
 ### Features
+
+- **Overview by default:** total checks/findings, separate PASSED, FAILED, NOT_APPLICABLE and NOT_EVALUATED counts, a native CSS severity chart and compact findings list. Inapplicable/unevaluated checks are not passed checks; no artificial security score.
+- **Details:** ten cards collapsed by default, individual or visible-card bulk expansion/collapse, combined severity/status filters and direct finding navigation that opens only its corresponding detail.
+- Compact layout with the original binocular logo/dark theme, sticky tabs, keyboard/focus support and validation at 320px/420px in EN/PT and 200% zoom without horizontal overflow or additional nested scrolling. Tabs/filters/language do not repeat analysis, collection or retrieval; filters/expansion survive language changes.
+- **511 automated tests:** 498 Vitest and 13 Playwright/Chrome, preserving the previous 483. [Evidence and package](docs/validation/release-1.3.1.md).
 
 - Ten deterministic rules: **SEC-005**, JWT-like structure in `localStorage`; **SEC-006**, in `sessionStorage`; **SEC-009**, an HTTP resource reference in an HTTPS document; and **SEC-010**, an external script without a nonempty SRI attribute; **SEC-002**, an applicable `'unsafe-eval'` declaration in CSP meta; **SEC-015**, a declared HTTP form or applicable `formaction` destination on an HTTPS page; **SEC-013**, a potentially permissive script `unsafe-inline` CSP meta declaration; **SEC-014**, potential sensitive credentials in Web Storage using explicit key/value heuristics. **SEC-011 — CSP Ineffective Frame Ancestors**, frame-ancestors declared in an unsupported CSP meta delivery mechanism; **SEC-012 — Invalid Subresource Integrity**, nonempty integrity without a structurally usable supported SHA candidate.
 - Coverage, sanitized evidence, severity, evidence confidence and interpretation confidence, including explicit states when data is unavailable.
@@ -138,7 +150,7 @@ Only the main document, accessible storage areas and observed references are ana
 
 Code: [MIT](LICENSE). OWASP text and derived translations: **CC-BY-SA-4.0**, with attribution, revision, license and adaptation history in [ATTRIBUTION.md](knowledge/ATTRIBUTION.md). Provenance and the Apache-2.0 license for the embedding model are in [provenance.json](knowledge/model/provenance.json) and [LICENSE.txt](knowledge/model/LICENSE.txt); model weights are not distributed.
 
-V1.3.0 — Security Policy Validation: ten implemented rules; human review approved with documented limitations. Further work requires authorization. Headers, cookies, correlations and generative AI are outside V1.
+V1.3.1 — User Experience Improvements: presentation improvements with human visual approval and ten unchanged rules. Publication requires authorization. Headers, cookies, correlations and generative AI are outside V1.
 
 ### Canonical rule names / Nomes canônicos
 

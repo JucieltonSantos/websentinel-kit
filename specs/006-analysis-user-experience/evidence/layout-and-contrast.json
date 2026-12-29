@@ -1,0 +1,402 @@
+[
+  {
+    "locale": "en",
+    "width": 320,
+    "zoom": 1,
+    "viewport": 320,
+    "content": 320,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "width": 320,
+    "zoom": 2,
+    "viewport": 320,
+    "content": 320,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "width": 420,
+    "zoom": 1,
+    "viewport": 420,
+    "content": 420,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "width": 420,
+    "zoom": 2,
+    "viewport": 420,
+    "content": 420,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "pt",
+    "width": 320,
+    "zoom": 1,
+    "viewport": 320,
+    "content": 320,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "pt",
+    "width": 320,
+    "zoom": 2,
+    "viewport": 320,
+    "content": 320,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "pt",
+    "width": 420,
+    "zoom": 1,
+    "viewport": 420,
+    "content": 420,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  },
+  {
+    "locale": "pt",
+    "width": 420,
+    "zoom": 2,
+    "viewport": 420,
+    "content": 420,
+    "nestedScrollers": 0,
+    "ratios": [
+      {
+        "selector": ".overview dt",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".finding-link-title",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".finding-link-risk",
+        "ratio": 7.302184824417838
+      },
+      {
+        "selector": ".severity-legend dt",
+        "ratio": 6.520447261280718
+      },
+      {
+        "selector": ".rule-title",
+        "ratio": 15.88845163358305
+      },
+      {
+        "selector": ".badge.failed",
+        "ratio": 5.305753724981388
+      },
+      {
+        "selector": ".severity-label.severity-medium",
+        "ratio": 8.220411859963649
+      },
+      {
+        "selector": ".severity-label.severity-low",
+        "ratio": 7.849693411604933
+      },
+      {
+        "selector": ".bulk-controls button",
+        "ratio": 17.090652895776767
+      },
+      {
+        "selector": ".result-tabs [aria-selected=\"true\"]",
+        "ratio": 8.739812339756797
+      }
+    ]
+  }
+]
